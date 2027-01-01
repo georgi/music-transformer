@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDI training data · Threshold explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#142c2b;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1070px;margin:auto;padding:38px 28px}
+header,section,footer{margin-bottom:20px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(30px,5vw,47px);line-height:1.05;letter-spacing:-.05em;margin:8px 0 10px}
+h2{font-size:19px;letter-spacing:-.02em;margin:0 0 4px}p{margin:3px 0;color:#475f5a}a{color:#086959;text-underline-offset:3px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+small,label{display:block;color:#46605b;font-size:13px;font-weight:600}.cap{font:600 11px/1.6 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:#09685b}
+section{background:white;border:1px solid #d6dfd9;border-radius:16px;padding:24px}.row,.cards{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+select{font:inherit;font-weight:500;max-width:100%;width:100%;color:#142c2b;background:#f7faf8;border:1px solid #bacbc5;border-radius:8px;padding:12px;margin:6px 0}
+#help{font-size:14px;min-height:44px;margin:8px 0}#chart{display:flex;align-items:flex-end;gap:4px;height:176px;border-bottom:1px solid #c1d5ce;position:relative;background:repeating-linear-gradient(to top,#eff3f1 0,#eff3f1 1px,transparent 1px,transparent 25%)}
+button{border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:end;flex:1;height:100%}button span{display:block;width:100%;border-radius:4px 4px 0 0;background:#c4d6d1}button.on span{background:#087567}button:hover span,button:focus span{background:#b24c26}
+#barinfo{font-size:13px;min-height:24px;text-align:right}#axis{display:flex;justify-content:space-between;font-size:12px;color:#526b65;margin:6px 0 15px}
+.flex{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:#087567;margin:14px 0 4px}output{color:#087567;font-size:23px;font-weight:650}
+.cards{grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}.card{border-radius:13px;background:#133e37;color:white;padding:19px}.card b{font-size:clamp(21px,3vw,32px);display:block;letter-spacing:-.035em}.card span{font-size:14px;color:#d9ece7}.card em{font-size:14px;color:#ace4c5;font-style:normal}
+#detail,#miss,footer{font-size:14px}#detail{color:#153b32;margin:14px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;padding:10px 0;border-bottom:1px solid #e2e8e5}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:#46605b}footer{color:#526a65}
+@media(max-width:650px){main{padding:24px 12px}.row,.cards{grid-template-columns:1fr;gap:8px}section{padding:16px}.card{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:12px}.card b{font-size:22px}.card span{width:100%}#chart{gap:2px;height:124px}table{font-size:12px}th{font-size:11px}}
+</style></head>
+<body><main>
+<header><div><div class="cap">Score &nbsp; / &nbsp; Pretraining audit</div><h1>How much music is affected?</h1>
+<p>Explore a screening rule without removing any files.</p></div><nav><!-- CASE_LINK --><a href="review.csv">Review queue</a><a href="distributions.csv">Distributions</a><a href="replay.csv">Grid replay</a></nav></header>
+<section>
+<div class="row"><label>Property<select id="metric"></select></label><label>Training source<select id="source"><option value="all">All training songs</option><option value="clean">Lakh Clean</option><option value="pdmx">PDMX</option><option value="lmd-full">Lakh Full supplement</option></select></label></div>
+<p id="help"></p>
+<div class="flex"><h2>Song counts by range</h2><p id="barinfo"></p></div>
+<div id="chart" aria-label="Histogram of song counts. Select a bin to set the threshold."></div><div id="axis"></div>
+<div class="flex"><label for="cut">Flag values at or above</label><output id="value" for="cut"></output></div>
+<input type="range" min="0" id="cut" step="1"><p id="miss"></p>
+</section>
+<div class="cards" id="cards" aria-live="polite"></div>
+<section><h2>Exposure by training source</h2><p>Each percentage uses that source’s own total.</p><table>
+<thead><tr><th>Source</th><th>Songs</th><th>Song share</th><th>Note share</th><th>Target share</th></tr></thead><tbody id="sources"></tbody></table>
+<p id="detail"></p></section>
+<footer>Performed notes include copies. Targets count prediction rows after compression, excluding padding and fully silent windows. Neither count measures gradient size. The full training pool combines Lakh Clean with the wide supplement. Held-out songs are excluded. The candidate list uses several review rules and stays fixed as you explore.</footer>
+</main><script>
+const data=__METRICS__;
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString("en-US"),
+ pct=(n,total)=>total?(100*n/total).toFixed(n&&n/total<.001?3:2)+'%':'—',
+ names={'clean':'Lakh Clean','pdmx':'PDMX','lmd-full':'Lakh Full','all':'Combined'};
+const m=el('metric'),s=el('source'),cut=el('cut');
+data.forEach((v,i)=>m.add(new Option(v.title,i)));
+function sumBins(g,i){return g.bins.slice(i).reduce((a,b)=>a.map((v,k)=>v+b[k]),g.totals.map(()=>0))}
+function draw(reset){
+ const item=data[+m.value],g=item.groups[s.value],f=v=>item.percent?fmt(v*100)+'%':fmt(v);
+ if(reset){cut.max=item.cuts.length-1;cut.value=item.index}
+ const i=+cut.value, q=sumBins(g,i), max=Math.max(1,...g.bins.map(b=>b[0])), miss=g.totals[0]-sumBins(g,0)[0];
+ el('help').textContent=item.help;el('value').textContent=f(item.cuts[i]);
+ el('chart').replaceChildren();
+ g.bins.forEach((v,j)=>{
+   const b=document.createElement('button'),fill=document.createElement('span');
+   const label=f(item.cuts[j])+(j+1===g.bins.length?' and up':' to below '+f(item.cuts[j+1]))+' · '+fmt(v[0])+' songs';
+   b.setAttribute('aria-label',label);b.title=label;b.className=j>=i?'on':'';
+   fill.style.height=v[0]?'max(2px,'+(100*v[0]/max)+'%)':'0';b.append(fill);
+   b.onfocus=b.onmouseenter=()=>el('barinfo').textContent=label;
+   b.onclick=()=>{cut.value=j;draw(false)};el('chart').append(b);
+ });
+ el('barinfo').textContent='Peak bin · '+fmt(max)+' songs';
+ el('axis').innerHTML=item.cuts.map((v,j)=>'<span style="flex:1;text-align:center">'+(j%4===0?f(v):'')+'</span>').join('');
+ el('miss').textContent=fmt(g.totals[0])+' songs in scope · '+fmt(miss)+' with missing or undefined values · Dark bars meet the threshold.';
+ el('cards').innerHTML=['Flagged songs','Performed notes','Prediction targets'].map((name,k)=>'<div class="card"><span>'+name+'</span><b>'+fmt(q[k])+'</b><em>'+pct(q[k],g.totals[k])+' of total</em></div>').join('');
+ el('sources').innerHTML=['clean','pdmx','lmd-full','all'].map(src=>{
+   const z=item.groups[src],r=sumBins(z,i);
+   return '<tr><td>'+names[src]+'</td><td>'+fmt(r[0])+'</td>'+[0,1,2].map(j=>'<td>'+pct(r[j],z.totals[j])+'</td>').join('')+'</tr>'
+ }).join('');
+ el('detail').textContent='Among flagged songs, '+fmt(q[3])+' of '+fmt(q[6])+' with readable MIDI events make zero played switches. The selection contains '+pct(q[4],g.totals[4])+' of timing mergers and '+pct(q[5],g.totals[5])+' of attribute conflicts in this source.';
+}
+m.onchange=()=>draw(true);s.onchange=cut.oninput=()=>draw(false);draw(true);
+</script></body></html>

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classical study · Music Transformer</title>
+<style>
+:root{
+ --paper:oklch(97.8% .008 90);--sheet:oklch(99.1% .005 89);--ink:oklch(24% .03 184);
+ --soft:oklch(43% .023 184);--line:oklch(85.2% .013 151);--light:oklch(94.8% .014 151);
+ --green:oklch(40% .084 175);--orange:oklch(51% .157 40);--select:oklch(91.4% .038 166);
+ --mono:ui-monospace,SFMono-Regular,Consolas,monospace
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1190px,100%);margin:auto;padding:0 40px 30px}
+header,nav,.line,.filters,.toolbar,.showing,.axes,.track,.key{display:flex;align-items:center;gap:14px}
+header,.line,.showing,.axes{justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--line);margin-bottom:36px}
+.brand{font-weight:650;font-size:17px;display:flex;align-items:center;gap:12px;letter-spacing:-.03em}
+.brand svg{height:32px;width:42px}
+button,input,select,a{font:inherit;color:inherit}
+button,select{cursor:pointer}
+a{color:var(--green);text-underline-offset:3px}
+button{border:0;background:transparent;padding:0}
+button:hover,a:hover{color:var(--green)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,audio:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+small,.tiny,.kicker,th,.axes,.time,.count{font:12px/1.4 var(--mono);letter-spacing:.015em;color:var(--soft)}
+.kicker{font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--green)}
+nav{gap:26px;height:100%}nav a{font-size:15px;text-decoration:none;font-weight:550;display:flex;height:100%;align-items:center;border-bottom:3px solid transparent;padding:3px 1px 0;color:var(--soft)}
+nav a[aria-current]{color:var(--green);border-color:var(--green)}
+h1,h2,h3,p{margin:0}
+h1{font-size:35px;font-weight:570;letter-spacing:-.04em;line-height:1.18}
+h2{font-size:24px;letter-spacing:-.035em;font-weight:560}
+.lead{max-width:71ch;font-size:15px;color:var(--soft);margin-top:7px}
+.panel{display:grid;grid-template-columns:264px minmax(0,1fr);gap:38px;align-items:start}
+@media(min-width:721px) and (min-height:760px){.piece{position:sticky;top:20px}}
+aside{border-right:1px solid var(--line);padding-right:20px}
+aside .kicker{margin:24px 0 9px 10px}
+aside .kicker:first-child{margin-top:3px}
+.track{width:100%;text-align:left;gap:10px;padding:12px 10px;line-height:1.35;border-radius:6px;margin-bottom:3px}
+.track span{min-width:0;display:block}
+.track b{font-weight:580;font-size:14.5px;line-height:1.4;display:block}
+.track small{display:block;margin-top:3px;font-size:11.5px}
+.track:hover,.flat:hover{background:var(--light)}
+.track[aria-pressed=true]{color:var(--green);background:var(--select)}
+.track svg{flex-shrink:0;margin-left:auto}
+.track[aria-pressed=false] svg{visibility:hidden}
+.line{flex-wrap:wrap;margin-bottom:15px}
+.flat,.action,select,input{border-radius:6px;padding:8px 13px;font-size:14px;min-height:39px;border:1px solid var(--line);background:var(--sheet);text-decoration:none;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.action{background:var(--green);color:var(--sheet);border-color:transparent}
+.action:hover{background:var(--ink);color:var(--sheet)}
+.piece{min-width:0}
+.roll{margin:22px 0 0;background:var(--sheet);border-radius:8px;border:1px solid var(--line);position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:280px;cursor:crosshair;touch-action:pan-y}
+#cursor{position:absolute;top:0;bottom:0;background:var(--orange);width:2px;pointer-events:none}
+#cursor:before{content:"";display:block;width:10px;height:8px;background:var(--orange);position:absolute;left:-4px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.axes{padding:7px 0 3px 0;font-size:11px}
+.toolbar{margin:7px 0 16px}
+audio{width:100%;height:46px;color-scheme:light}
+#parts{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#parts button{font-size:13px;border-radius:5px;padding:5px 7px;display:flex;align-items:center;gap:7px}
+#parts button:hover,#parts button[aria-pressed=true]{background:var(--light);color:var(--ink)}
+#parts:has([aria-pressed=true]) button[aria-pressed=false]{color:var(--soft)}
+.dot{width:10px;height:10px;display:inline-block;background:var(--colour);border-radius:2px}
+.explain,footer{font-size:13px;color:var(--soft);max-width:76ch;line-height:1.6}
+.explain{margin-top:12px}
+footer{border-top:1px solid var(--line);max-width:none;margin-top:36px;padding:18px 0 0}
+#library .line,#learning .line{margin:0}
+.filters{margin:25px 0 15px;flex-wrap:wrap;gap:10px}
+input{min-width:0;flex:1;max-width:420px;color:var(--ink);font-weight:400}
+.showing{margin:18px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:12px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--light);font-weight:600}th:nth-last-child(-n+3),td:nth-last-child(-n+3){text-align:right;font-variant-numeric:tabular-nums}
+td:first-child{width:49%;overflow-wrap:anywhere}td b{display:block;font-weight:570;margin-bottom:2px}td small{font-family:inherit;font-size:13px}
+tr:hover td{background:var(--sheet)}
+td button{color:var(--green);font-size:14px;font-weight:530;min-height:32px;display:inline-flex;gap:6px;align-items:center}
+td button:hover{text-decoration:underline}
+#chart{display:block;width:100%;height:338px;margin:6px 0 4px;overflow:visible}
+#chart text{font:12px var(--mono);fill:var(--soft)}
+.key{margin-top:24px;flex-wrap:wrap;font-size:13px;gap:12px 24px}.key span{display:inline-flex;align-items:center;gap:8px}
+#curve{background:var(--sheet);margin-top:13px;padding:15px 20px 10px 12px;border:1px solid var(--line);border-radius:8px}
+#learning h2{margin-top:26px;margin-bottom:7px}
+#learning p{max-width:74ch}
+#learning td:first-child{width:auto;overflow-wrap:normal}
+#patterns .line{margin:28px 0 12px;gap:12px}
+#patterns h2{margin:0}
+#patterns td small{margin-top:2px;display:block}
+#patterns th:first-child{text-align:left}
+#patterns select{flex:none}
+.downloads{display:flex;gap:6px}
+#pair{font-size:14px;color:var(--green);font-weight:550;padding:9px 0 4px;text-decoration:underline;text-underline-offset:4px}
+#message{font-size:14px;color:var(--orange)}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ main{padding:0 22px 26px}.panel{grid-template-columns:210px minmax(0,1fr);gap:20px}aside{padding-right:12px}.track{padding:10px 8px}h1{font-size:29px}nav{gap:16px}
+}
+@media(max-width:720px){
+ main{padding:0 16px 21px}header{height:auto;display:block;padding-top:15px;margin-bottom:24px}.brand{font-size:16px}.brand svg{height:27px}
+ nav{margin-top:10px;gap:24px;height:44px}nav a{font-size:14px}.line{gap:10px;margin-bottom:10px}
+ .panel{display:flex;flex-direction:column-reverse;gap:22px}aside,.piece{width:100%;padding:0;border:0}
+ .track{border-bottom:1px solid var(--line);border-radius:3px;margin:0;padding:9px 10px}.track[aria-pressed=true]{border:0}
+ aside .kicker{margin-left:2px}canvas{height:210px}.roll{margin-top:16px}.toolbar{margin:6px 0 12px}
+ .lead{font-size:14px}#parts{gap:4px}#parts button{font-size:12px;padding:6px}
+ .explain{margin-top:7px;font-size:12px}.showing{gap:8px;flex-wrap:wrap}.flat,.action,select,input{font-size:13px;padding:8px 10px}
+ #library .line{align-items:flex-start;gap:12px}
+ input{flex-basis:100%;max-width:100%;font-size:16px}
+ .filters{gap:7px}select{flex:1;max-width:49%;padding:7px}
+ td,th{font-size:13px;padding:11px 5px}td small{font-size:12px}td:first-child{width:65%}
+ #library tr>*:nth-child(2),#library tr>*:nth-child(3),#library tr>*:nth-child(5){display:none}
+ #curve{padding:8px}#chart{height:255px}.key{gap:9px 14px}#chart text{font-size:10px}
+}
+</style></head>
+<body><main>
+<header>
+<div class="brand"><svg viewBox="0 0 42 32" fill="none" stroke="currentColor" stroke-width="3.7" aria-hidden="true"><path d="M1 22h12M6 9h6m2 6h9M16 27h7M25 5h15m-9 10h10m-15 7h5"/></svg>Classical study</div>
+<nav aria-label="Study"><a href="#listen">Listen</a><a href="#library">MIDI library</a><a href="#learning">Training</a></nav>
+</header>
+<section id="listen">
+<div class="panel">
+<aside id="playlist" aria-label="Select an excerpt"></aside>
+<article class="piece">
+<div class="line"><span class="kicker" id="origin"></span><div class="downloads"><a class="flat" download id="mp3" aria-label="Download audio">MP3 ↓</a><a class="flat" download id="midi" aria-label="Download score">MIDI ↓</a></div></div>
+<h1 id="title"></h1><p class="lead" id="description"></p>
+<div class="roll"><canvas id="notes" aria-label="Pitch over time. Click to seek."></canvas><div id="cursor"></div></div>
+<div class="axes" id="axis"></div>
+<div class="toolbar"><audio id="audio" preload="metadata" controls></audio></div>
+<div class="tiny" id="detail"></div>
+<button id="pair" hidden></button>
+<p id="constraint" class="explain" hidden></p>
+<div id="parts"></div>
+<p class="explain">Click the score to seek. Select a part to highlight its notes while the whole ensemble plays. Each recording starts at the beginning of the MIDI file.</p>
+</article>
+</div>
+</section>
+<section id="library" hidden>
+<div class="line"><h1>MIDI library</h1><button class="action" id="archive">Download collection ↓</button></div>
+<p class="lead" id="libraryIntro"></p>
+<div class="filters">
+<input id="query" type="search" aria-label="Search works and composers" placeholder="Search composer or work">
+<select id="type" aria-label="Collection"><option value="">All collections</option><option>Quartet</option><option>Orchestra</option><option>Lieder</option></select>
+<select id="split" aria-label="Partition"><option value="">All splits</option><option value="train">Training</option><option value="validation">Validation</option><option value="test">Test</option></select>
+</div>
+<p role="status" id="message"></p>
+<table><thead><tr><th>Work and composer</th><th>Collection</th><th>Split</th><th>Bars</th><th>Notes</th><th>File</th></tr></thead><tbody id="list"></tbody></table>
+<div class="showing"><span id="results" class="count"></span><div class="key" style="margin:0;gap:8px"><button class="flat" id="prev">Previous</button><button class="flat" id="next">Next</button></div></div>
+</section>
+<section id="learning" hidden>
+<div class="line"><h1>Pretraining loss</h1><span id="status" class="count"></span></div>
+<p class="lead" id="headline"></p>
+<div class="key"><span><i class="dot" style="--colour:var(--green)"></i>Training, 10 logged updates</span><span><i class="dot" style="--colour:var(--orange)"></i>Full validation</span></div>
+<div id="curve"><svg id="chart" role="img" aria-label="Bits per note by optimization step"></svg></div>
+<p class="explain">Lower values mean less surprise per note. The training curve averages ten logged batches. Each validation point covers all held-out validation works.</p>
+<h2>Classical scores only</h2>
+<p class="lead">The model started from random weights. It reads up to 8,192 score events per window, keeps distinct players on separate tracks and can refer to an earlier bar for the same player.</p>
+<table style="margin-top:18px"><thead><tr><th>Split</th><th>Pieces</th><th>Notes</th><th>Loss</th></tr></thead><tbody id="partition"></tbody></table>
+<p class="explain">The validation minimum selects the checkpoint. The test set is reserved for the final measurement. Pieces from the same work stay together.</p>
+<div id="patterns" hidden>
+<div class="line"><h2>Do melodies return?</h2><select id="span" aria-label="Length of comparison"></select></div>
+<table><thead><tr><th>Music</th><th>In scale</th><th>Large leaps</th><th>Returns</th></tr></thead><tbody id="comparison"></tbody></table>
+<p class="explain">A return means the same part played an eight-note pattern at least eight bars earlier, with the same rhythm and intervals. A leap is a move larger than a fifth between single notes. Scale fit counts notes in the closest diatonic scale every four bars.</p>
+<p class="explain">Samples have a requested length and no musical prompt. We compare them with equally long openings from validation works. The groups differ in instrumentation, and none of these numbers measures musical quality on its own.</p>
+</div>
+</section>
+<footer>Music Transformer · OpenScore classical collection. Playback uses synthesized instruments at 100 quarter notes per minute. All audio, MIDI files and charts are available offline.</footer>
+</main>
+<script>
+const data=__PAYLOAD__,zip='__ARCHIVE__';
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US'),el=(tag,txt,cls)=>{let v=document.createElement(tag);if(txt!=null)v.textContent=txt;if(cls)v.className=cls;return v};
+const tones=['oklch(50% .096 176)','oklch(55% .138 41)','oklch(52% .131 263)','oklch(48% .13 321)','oklch(54% .094 81)','oklch(52% .091 229)','oklch(51% .15 5)','oklch(52% .106 133)'];
+let chosen=0,highlight=-1,frame=0;
+const audio=$('audio'),plot=$('notes');
+const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function setup(){
+ let last='';
+ const newest=Math.max(...data.pieces.map(s=>s.step||0));
+ data.pieces.forEach((s,i)=>{
+  const section=s.source!=='Model'?'Training examples':s.step<newest?'Earlier checkpoint':s.meterMass?'Meter correction':s.limited?'With part limits':'Generated music';
+  if(section!==last)$('playlist').append(el('div',section,'kicker'));
+  last=section;let b=el('button',null,'track'),t=el('span');
+  t.append(el('b',s.title),el('small',s.source==='Model'?s.subtitle.split(' · ').slice(0,2).join(' · '):s.subtitle.split(' · ')[0]));b.append(t);
+  b.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 14 14" width="14" height="14" fill="currentColor"><path d="M2 1L13 7 2 13Z"/></svg>');
+  b.onclick=()=>{load(i);if(matchMedia('(max-width:720px)').matches)document.querySelector('.piece').scrollIntoView()};$('playlist').append(b)
+ });
+}
+function load(i){
+ const s=data.pieces[i];chosen=i;highlight=-1;audio.pause();
+ for(const [j,b] of document.querySelectorAll('.track').entries())b.setAttribute('aria-pressed',j===i);
+ const origin=s.source==='Model'?(s.finished?'Generated':'Generated section'):'Training example';
+ $('origin').textContent=origin+' · '+time(s.seconds)+(s.excerpt?' excerpt':'');
+ const other=data.pieces.findIndex((t,j)=>s.source==='Model'&&j!==i&&s.seed===t.seed&&s.length===t.length&&(s.step!==t.step||s.limited!==t.limited||s.meterMass!==t.meterMass));
+ $('constraint').hidden=!s.limited&&!s.meterMass&&!s.warning;
+ $('constraint').textContent=s.warning;
+ if(s.meterMass)$('constraint').textContent='When the model predicts an onset beyond the bar, the sampler makes another note in this bar less likely. The trained weights stay the same.';
+ if(s.limited&&s.redraws)$('constraint').textContent+=' The sampler redrew '+fmt(s.redraws)+' choices to stay within the pitch ranges and chord sizes observed in training.';
+ $('pair').hidden=other<0;
+ if(other>=0){
+  const alt=data.pieces[other];
+  $('pair').textContent=alt.step===s.step?(alt.limited||alt.meterMass?'Hear the correction →':'Hear the original →'):'Same seed at step '+fmt(alt.step)+' →';
+  $('pair').onclick=()=>load(other)
+ }
+ $('title').textContent=s.title;$('description').textContent=s.subtitle;$('detail').textContent=s.detail;
+ audio.src='data:audio/mpeg;base64,'+s.mp3;$('midi').download=s.filename+'.mid';$('midi').href='data:audio/midi;base64,'+s.midi;
+ $('mp3').href=audio.src;$('mp3').download=s.filename+'.mp3';
+ $('axis').replaceChildren();for(let i=0;i<5;i++)$('axis').append(el('span',time(s.seconds*i/4)));
+ $('parts').replaceChildren();s.voices.forEach(([name],i)=>{
+  let b=el('button');const dot=el('i',null,'dot');dot.style.setProperty('--colour',tones[i%tones.length]);b.append(dot,name);
+  b.onclick=()=>{highlight=highlight===i?-1:i;draw()};$('parts').append(b)
+ });
+ draw();move()
+}
+function draw(){
+ if($('listen').hidden)return;
+ const s=data.pieces[chosen],w=plot.clientWidth,h=plot.clientHeight,d=window.devicePixelRatio||1;
+ plot.width=w*d;plot.height=h*d;const c=plot.getContext('2d');c.scale(d,d);
+ const pitches=s.voices.flatMap(t=>t[1].map(n=>n[2]));
+ const low=Math.min(...pitches)-2,high=Math.max(...pitches)+2;
+ const thick=Math.min(8,Math.max(1.7,(h-18)/(high-low+1)*.86));
+ const y=k=>h-9-(h-18)*(k-low)/(high-low);
+ const grid='oklch(92.2% .012 150)';
+ c.fillStyle=grid;for(let j=Math.ceil(low/12)*12;j<=high;j+=12)c.fillRect(0,Math.round(y(j)),w,1);
+ for(let i=1;i<8;i++){c.fillStyle=i%2?'oklch(95.5% .008 140)':grid;c.fillRect(Math.floor(w*i/8),0,1,h)}
+ for(const i of [...s.voices.keys()].sort((a,b)=>(a===highlight)-(b===highlight))){
+   c.fillStyle=tones[i%tones.length];
+   for(const [t,len,k,v] of s.voices[i][1]){
+     c.globalAlpha=highlight!==-1&&i!==highlight?.105:Math.min(1,.52+v/205);
+     c.fillRect(t/s.seconds*w,Math.round(y(k)-thick/2),Math.max(1.4,len/s.seconds*w-.8),thick)
+   }
+ }
+ c.globalAlpha=1;
+ [...$('parts').children].forEach((b,i)=>b.setAttribute('aria-pressed',highlight===i))
+}
+function move(){
+ cancelAnimationFrame(frame);
+ $('cursor').style.left=Math.min(100,audio.currentTime/data.pieces[chosen].seconds*100)+'%';
+ if(!audio.paused&&!audio.ended)frame=requestAnimationFrame(move)
+}
+for(const ev of ['play','timeupdate','seeked','pause','ended'])audio.addEventListener(ev,move);
+plot.onclick=e=>{audio.currentTime=e.offsetX/plot.clientWidth*data.pieces[chosen].seconds;move()};
+let bytes=null,page=0;
+function archiveBytes(){
+ if(!bytes)bytes=Uint8Array.from(atob(zip),c=>c.charCodeAt(0));
+ return bytes
+}
+function download(file,name){
+ const link=el('a'),url=URL.createObjectURL(file);link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
+}
+$('archive').onclick=()=>download(new Blob([archiveBytes()],{type:'application/zip'}),'classical-midi.zip');
+async function extract(row){
+ const compressed=archiveBytes().slice(row[6],row[6]+row[7]);
+ return new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()
+}
+const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const map={train:'Training',validation:'Validation',test:'Test'};
+const library=data.catalog.map(row=>({row,search:clean(row.slice(0,4).join(' '))})).sort((a,b)=>a.row[0].localeCompare(b.row[0])||a.row[1].localeCompare(b.row[1],undefined,{numeric:true}));
+$('libraryIntro').textContent=fmt(data.catalog.length)+' scores from OpenScore. Download an individual MIDI or the full collection with its catalogue and split assignments.';
+function filter(reset=true){
+ if(reset)page=0;const words=clean($('query').value.trim()).split(/\s+/);
+ const matches=library.filter(({row:r,search})=>(!$('type').value||r[2]===$('type').value)&&(!$('split').value||r[3]===$('split').value)&&words.every(w=>search.includes(w)));
+ const start=page*12,end=Math.min(start+12,matches.length);
+ $('message').textContent=matches.length?'':'No scores match. Try a shorter title or clear a filter.';
+ $('results').textContent=matches.length?fmt(start+1)+'–'+fmt(end)+' of '+fmt(matches.length):'0 matches';
+ $('prev').disabled=!page;$('next').disabled=end>=matches.length;
+ $('list').replaceChildren();
+ for(const {row:r}of matches.slice(start,end)){
+   const tr=el('tr'),name=el('td'),cell=el('td'),btn=el('button','MIDI ↓');
+   name.append(el('b',r[1]),el('small',r[0]));
+   btn.setAttribute('aria-label','Download '+r[1]+' by '+r[0]);
+   btn.onclick=async()=>{try{download(await extract(r),(r[0].split(',')[0]+' '+r[1].slice(0,60)+' '+r[8]+'.mid').replaceAll('/','-'))}catch{$('message').textContent='Use Download collection for all MIDI files. This browser cannot extract individual tracks.'}};
+   cell.append(btn);tr.append(name,el('td',r[2]),el('td',map[r[3]]),el('td',fmt(r[4])),el('td',fmt(r[5])),cell);$('list').append(tr)
+ }
+}
+for(const id of ['query','type','split'])$(id).oninput=()=>filter();
+for(const [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{page+=n;filter(false);$('library').scrollIntoView()};
+const train=data.points.filter(r=>r[1]!==null),val=data.points.filter(r=>r[2]!==null).map(r=>[r[0],r[2]]);
+const smooth=train.slice(9).map(([step],i)=>[step,train.slice(i,i+10).reduce((a,r)=>a+r[1],0)/10]);
+const best=val.reduce((a,b)=>b[1]<a[1]?b:a,[0,Infinity]);
+$('headline').textContent=val.length?'Lowest validation loss was '+best[1].toFixed(3)+' bits per note at step '+fmt(best[0])+'.':'Waiting for the first validation pass.';
+$('status').textContent=fmt(train.at(-1)[0])+' / '+fmt(+data.steps)+' steps';
+for(const id of ['train','validation','test']){
+ const s=data.totals[id],r=el('tr'),v=id==='train'?null:id==='test'?data.test:best[1];
+ r.append(el('td',map[id]),el('td',fmt(s.songs)),el('td',fmt(s.notes)),el('td',Number.isFinite(v)?v.toFixed(3):'–'));$('partition').append(r)
+}
+function comparison(){
+ const groups=data.panels[$('span').value],pct=x=>x==null?'–':(100*x).toFixed(1)+'%';
+ $('comparison').replaceChildren();
+ const order=k=>k==='validation'?Infinity:Number(k.slice(5));
+ for(const name of Object.keys(groups).sort((a,b)=>order(a)-order(b))){
+   const stat=groups[name],row=el('tr'),label=el('td');
+   label.append(el('b',name==='validation'?'Validation':'Step '+fmt(order(name))),el('small',stat.pieces+' pieces'));
+   row.append(label,el('td',pct(stat.in_local_scale)),el('td',pct(stat.leaps_over_fifth)),el('td',pct(stat.distant_return_8)));
+   $('comparison').append(row)
+ }
+}
+for(const length of Object.keys(data.panels))$('span').add(new Option(length+' bars',length));
+if($('span').options.length){$('patterns').hidden=false;$('span').onchange=comparison;comparison()}
+function graph(){
+ if($('learning').hidden)return;
+ const svg=$('chart'),w=svg.clientWidth,h=svg.clientHeight;
+ const top=30,bottom=h-36,right=w-19,left=33;
+ const all=smooth.concat(val),max=Math.max(2,...all.map(r=>Math.ceil(r[1]/2)*2));
+ const last=train.at(-1)[0],x=v=>left+v/last*(right-left),y=v=>bottom-v/max*(bottom-top);
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren();
+ function add(tag,attrs,t=null){
+   const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+   for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);
+   if(t!==null)el.textContent=t;svg.append(el);return el
+ }
+ add('text',{x:0,y:11},'bits per note');
+ for(let i=0;i<=max;i+=max>10?4:2){
+  add('path',{d:'M'+left+' '+y(i)+'H'+right,stroke:'var(--line)'});
+  add('text',{x:left-10,y:y(i)+4,'text-anchor':'end'},i)
+ }
+ for(let step=0;step<=last;step+=last<=1000?(w>620?125:250):(w>620?500:1000)){
+  add('text',{x:x(step),y:h-10,'text-anchor':'middle'},fmt(step))
+ }
+ for(const [series,color,dash] of [[smooth,'var(--green)','none'],[val,'var(--orange)','4 4']]){
+  add('polyline',{points:series.map(([s,v])=>x(s)+','+y(v)).join(' '),fill:'none',stroke:color,'stroke-width':2,'stroke-dasharray':dash,'stroke-linejoin':'round'});
+ }
+ for(const [s,v]of val){
+  const node=add('circle',{cx:x(s),cy:y(v),r:best[0]===s?5:3.3,fill:'var(--orange)'});
+  let t=document.createElementNS(svg.namespaceURI,'title');t.textContent='Step '+fmt(s)+' · '+v.toFixed(3)+' bits per note';node.append(t);
+ }
+}
+function route(){
+ const id=['library','learning'].includes(location.hash.slice(1))?location.hash.slice(1):'listen';
+ if(id!=='listen')audio.pause();
+ for(const a of document.querySelectorAll('nav a')){
+  const active=a.hash==='#'+id;$(a.hash.slice(1)).hidden=!active;
+  if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ }
+ if(id==='listen')draw();if(id==='learning')graph();if(id==='library')filter(false);
+ window.scrollTo(0,0)
+}
+window.onhashchange=route;
+window.addEventListener('resize',()=>{draw();graph()});
+setup();load(0);route();
+</script></body></html>

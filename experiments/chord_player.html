@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the guitar remembers</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ee;--fg:#142d32;--muted:#52666b;--green:#00675c;--coral:#b33a20;--rule:#c7cfca;--light:#e9eee9}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1060px;padding:34px;background:var(--bg);color:var(--fg);font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+nav,small,.label,.detail,#tick{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.02em}
+nav,.line,.downloads{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+nav{border-bottom:1px solid;padding-bottom:18px}
+nav b{text-transform:uppercase;letter-spacing:.09em}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(39px,6.6vw,74px);font-weight:600;line-height:1.04;letter-spacing:-.06em;margin:40px 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,4vw,36px);line-height:1.12;font-weight:580;letter-spacing:-.04em;margin:8px 0 16px}
+h3{font-size:16px;font-weight:600;line-height:1.3}
+header p{font-size:19px;max-width:700px}
+p{color:var(--muted);max-width:745px}
+p+p{margin-top:12px}
+strong{color:var(--fg)}
+.detail,small{color:var(--muted)}
+section{padding:36px 0;border-top:1px solid var(--rule)}
+header{margin-bottom:28px}
+button,select{font:inherit;font-weight:550;font-size:15px;cursor:pointer;background:transparent;color:inherit;border:1px solid #90a19b;border-radius:6px;min-height:43px;padding:9px 13px}
+button:hover,select:hover{background:#e2e8e1}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.primary{background:var(--fg);color:white;border-color:var(--fg)}
+.primary:hover{background:var(--green)}
+.toolbar,.take,.options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.take button{font-size:19px;padding:0;width:42px}
+.toolbar label{font-size:14px;color:var(--muted);margin-left:3px;white-space:nowrap;cursor:pointer}
+input{accent-color:var(--green)}
+input[type=checkbox]{width:17px;height:17px;vertical-align:-3px}
+.layout{display:grid;grid-template-columns:27% 1fr;gap:32px;margin:25px 0 16px}
+#arms{display:flex;flex-direction:column;gap:7px}
+#arms button{text-align:left;display:flex;align-items:center;gap:13px;border-color:transparent;padding:10px 12px}
+#arms span{font:13px ui-monospace,monospace;border-radius:50%;border:1px solid var(--rule);width:29px;height:29px;display:grid;place-items:center;flex-shrink:0}
+#arms button[aria-pressed=true]{background:var(--light);border-color:var(--green);color:var(--green)}
+#arms button[aria-pressed=true] span{background:var(--green);color:white;border-color:var(--green)}
+.score{min-width:0}
+.score h3{margin-bottom:3px}
+#explain{min-height:47px;font-size:15px}
+#roll{height:228px;width:100%;display:block;margin:10px 0 6px}
+.downloads{font-size:13px}
+a{color:var(--green);text-underline-offset:3px}
+.downloads a+a{margin-left:12px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+.legend span:before{display:inline-block;content:'';border-radius:1px;width:13px;height:7px;margin-right:5px;background:var(--tone)}
+.below{font-size:14px;max-width:860px;margin-top:18px}
+.label{text-transform:uppercase;color:var(--green);letter-spacing:.07em}
+.numbers{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:24px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 6px;text-align:right;border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+th{font-weight:600}
+tr.active{color:var(--green);background:#dfebe2;font-weight:600}
+.statistics{font-size:16px}
+.statistics p strong{color:var(--green)}
+.options{margin:21px 0 10px}
+.options select{max-width:100%;font-size:14px}
+#plot{display:block;width:100%;height:166px;cursor:crosshair}
+#cursor{width:100%;cursor:ew-resize}
+#readout{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px}
+#pitchdata{display:grid;gap:9px;align-content:start}
+.metric{font-size:14px;display:grid;grid-template-columns:116px auto 62px;gap:8px;align-items:center}
+.metric b{text-align:right;font-size:14px}
+.track{background:#dce1dc;height:11px}
+.track i{display:block;background:var(--green);height:100%}
+footer{border-top:1px solid var(--rule);padding:18px 0 0;font-size:13px;color:var(--muted)}
+@media(max-width:770px){
+ body{padding:22px}.layout,.numbers,#readout{grid-template-columns:1fr;gap:21px}
+ .line{gap:16px}.take{order:-1}
+ #arms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #arms button{display:block;padding:7px 5px;text-align:center;font-size:13px;overflow-wrap:anywhere}
+ #arms span{margin:auto auto 6px}
+ #explain{min-height:0}section{padding:29px 0}
+ #roll{height:208px}.toolbar{gap:7px}
+ .options select{width:100%}header p{font-size:17px}
+}
+@media(max-width:450px){
+ body{padding:16px}nav{font-size:11px}h1{margin-top:30px}
+ .toolbar button{font-size:14px;padding:8px 11px}.toolbar label{font-size:13px}
+ .metric{grid-template-columns:108px auto 58px}
+ td,th{font-size:13px;padding:7px 3px}
+}
+</style>
+<nav><b>Inside the music transformer</b><span>29M &nbsp; / &nbsp; Electric guitar &nbsp; / &nbsp; Bar 61</span></nav>
+<header>
+ <h1>What the guitar remembers</h1>
+ <p>One chord sets the guitar going. Lower its B to B♭, then give one attention head its old memory of B. Listen for the change in the chords that follow.</p>
+</header>
+<section>
+ <div class="line">
+  <div class="toolbar">
+   <button id="sequence" class="primary">▶ Play A · B · C</button>
+   <button id="play">▶ Selected</button>
+   <label><input id="slow" type="checkbox"> Slow</label>
+  </div>
+  <div class="take">
+   <button id="prev" aria-label="Previous take">‹</button>
+   <select id="seed" aria-label="Take"></select>
+   <button id="next" aria-label="Next take">›</button>
+  </div>
+ </div>
+ <div class="layout">
+  <div id="arms" aria-label="Choose a version"></div>
+  <div class="score">
+   <h3 id="title"></h3>
+   <p id="explain"></p>
+   <canvas id="roll" role="img" aria-label="Guitar notes in this bar"></canvas>
+   <div class="legend">
+    <span style="--tone:#142d32">Supplied</span><span style="--tone:#00675c">B3</span>
+    <span style="--tone:#b33a20">B♭3</span><span style="--tone:#849791">Other new notes</span>
+   </div>
+   <div class="downloads" style="margin-top:12px">
+    <div id="status" aria-live="polite"></div><div><a id="midi">MIDI</a><a id="mp3">MP3</a></div>
+   </div>
+  </div>
+ </div>
+ <p id="note" class="below"></p>
+ <p class="below">The six dark notes start the bar. The model can add more notes even at the first instant. We count only later attacks. You hear the guitar alone at 120 beats per minute. All five versions of each take use the same random seed. The music up to this bar comes from the model.</p>
+</section>
+<section>
+ <div class="label">64 paired draws</div>
+ <h2>One saved value changed the reply</h2>
+ <div class="numbers">
+  <div>
+   <table><thead><tr><th>Version</th><th>B3</th><th>B♭3</th><th>Attacks</th></tr></thead><tbody id="results"></tbody></table>
+   <p class="below">Average number of later attacks containing each pitch, followed by the total number of later attacks.</p>
+  </div>
+  <div class="statistics">
+   <p>The B♭ chord led to 0.23 later B notes per take. Restoring one saved value raised that to <strong>1.47</strong>. Restoring just the key raised it to 0.36.</p>
+   <p>The value carries information from one earlier note. The key helps a later note find it. Here both came from layer 8, head 2.</p>
+   <p>In <strong id="unchanged"></strong> the value change left the guitar exactly as it was. <a id="nullcase" href="#">Hear one of those draws</a>.</p>
+  </div>
+ </div>
+</section>
+<section>
+ <div class="label">Inside the forecast</div>
+ <h2>Where does the next B come from?</h2>
+ <p>Now hold the played music fixed across eight bars. At 63 guitar attacks, stop just before the third of the chord. Compare the chance of B3 when the earlier thirds were B or B♭. The rest of the ensemble stays the same.</p>
+ <div class="options">
+  <select id="model" aria-label="Model"><option value="augmented">Dynamics · 29M</option><option value="score">Score · 29M</option><option value="scale">Scale · 66M</option></select>
+  <select id="patch" aria-label="Restore a signal">
+   <option value="values">Restore earlier B values</option><option value="last">Only the latest B value</option>
+   <option value="older">Only older B values</option><option value="keys">Restore earlier B keys</option>
+   <option value="neighbor">Restore neighboring note values</option><option value="whole">Restore the entire head output</option>
+  </select>
+ </div>
+ <canvas id="plot" role="img" aria-label="Probability of B across 63 attacks from zero to one"></canvas>
+ <input id="cursor" type="range" min="0" max="62" value="1" aria-label="Select guitar attack">
+ <div class="line"><strong id="tick"></strong><small>Slide to inspect any attack</small></div>
+ <div id="readout"><div id="pitchdata"></div><p id="detail"></p></div>
+ <p class="below">The first four bars select a head. The last four measure its effect on later decisions in this passage. Each line shows the pitch probability before sampling. The intervention changes the calculation only at the selected query. In the audio experiment above, the model keeps the changed value while it plays the rest of the part.</p>
+</section>
+<footer>Dynamics pretraining · 11,000 updates · Listening seed 7 · Guitar program 26. The comparisons describe one passage. Each take uses the trained weights without updating them.</footer>
+<audio id="audio" preload="auto"></audio>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const colors=['#142d32','#b33a20','#00675c'],audio=$('audio');
+const modes=[
+ ['major','Original','G major','The model hears a six-note guitar chord containing B3 and finishes the part.'],
+ ['minor','Lower B','G minor','One of the six supplied notes moves down a semitone. Everything before that chord stays fixed.'],
+ ['value','Restore value','G minor with the old value','Keep B♭ in the guitar. After the chord, replace one 64-number value vector at the edited note with the vector from the major chord.'],
+ ['key','Restore key','G minor with the old key','Keep B♭. This time restore only the vector used to find the original note.'],
+ ['softer','Play softer','G major at a lower velocity','Keep all six original pitches and lower their velocities by two levels.']
+];
+let n=data.n,m=0,playing=false,queue=[],epoch=0;
+const pad=n=>String(n).padStart(2,'0'),letter=i=>'ABCDE'[i];
+const take=()=>data.draws[n],clip=()=>data.clips[take()[modes[m][0]]];
+const pct=p=>(100*p).toFixed(1)+'%';
+const buttons=[];
+for(const [i,t] of data.draws.entries()){
+ const opt=document.createElement('option'); opt.value=i;opt.textContent='Take '+pad(i+1)+' of '+data.draws.length;$('seed').add(opt);
+}
+for(const [i,[k,title]] of modes.entries()){
+ const b=document.createElement('button');b.innerHTML='<span>'+letter(i)+'</span>'+title;
+ b.onclick=()=>{stop();show(i);run([i])};buttons.push(b);$('arms').append(b);
+ const row=$('results').insertRow(),v=data.means[k];
+ for(const field of [letter(i)+' · '+title,v.B.toFixed(2),v.Bb.toFixed(2),v.attacks.toFixed(2)])row.insertCell().textContent=field;
+}
+const identical=data.draws.filter(t=>t.minor===t.value);
+$('unchanged').textContent=identical.length+' of '+data.draws.length+' takes';
+$('nullcase').onclick=e=>{e.preventDefault();change(data.draws.indexOf(identical[0]));$('arms').scrollIntoView({block:'center'});run([1,2])};
+function surface(id){
+ const el=$(id),w=el.clientWidth,h=el.clientHeight,dpr=Math.min(devicePixelRatio,2);
+ if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr)}
+ const c=el.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.font='11px ui-monospace,monospace';
+ return[c,w,h];
+}
+function roll(){
+ const[c,w,h]=surface('roll'),notes=clip().events;
+ const high=Math.max(68,...notes.map(r=>r[1])),low=Math.min(41,...notes.map(r=>r[1]));
+ const unit=(w-39)/16,dy=(h-25)/(high-low+1),x=t=>36+t*unit,y=p=>18+(high-p)*dy;
+ c.fillStyle='#e2e6df';c.fillRect(36,y(59),w-39,2*dy);
+ for(let i=0;i<16;i++){
+  c.fillStyle=i%4?'#e1e4dc':'#c3ccc4';c.fillRect(x(i),17,1,h-22);
+  if(i%4===0){c.fillStyle='#52666b';c.fillText(String(i/4+1),x(i)+2,11)}
+ }
+ c.fillStyle='#52666b';
+ for(let p=48;p<high;p+=12)if(Math.abs(p-59)>3)c.fillText('C'+(p/12-1),2,y(p)+4);
+ c.fillStyle=colors[2];c.fillText('B3',2,y(59)+1);
+ c.fillStyle=colors[1];c.fillText('B♭3',2,y(58)+11);
+ for(const [i,[t,p,v,d]]of notes.entries()){
+  c.fillStyle=i<6?colors[0]:p===59?colors[2]:p===58?colors[1]:'#849791';
+  c.globalAlpha=.5+.5*v/127;
+  c.fillRect(x(t)+1,y(p)+.5,Math.min(16-t,d)*unit-2,Math.max(1.7,dy-1));
+ }
+ c.globalAlpha=1;
+ if(playing){c.fillStyle='#b98119';c.fillRect(x(Math.min(16,8*audio.currentTime)),17,2,h-22)}
+}
+function show(i){
+ m=i;
+ $('seed').value=n;
+ buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);$('results').rows[j].classList.toggle('active',j===i)});
+ $('title').textContent=letter(i)+' · '+modes[i][2];$('explain').textContent=modes[i][3];
+ const t=take(),f=clip(),suffix='guitar-'+t.seed+'-'+modes[i][0];
+ audio.src='data:audio/mpeg;base64,'+f.audio;
+ $('mp3').href=audio.src;$('mp3').download=suffix+'.mp3';
+ $('midi').href='data:audio/midi;base64,'+f.midi;$('midi').download=suffix+'.mid';
+ const b=p=>f.events.filter(e=>e[0]>0&&e[1]===p).length;
+ $('status').textContent='Later attacks with B3 · '+b(59)+'    /    B♭3 · '+b(58);
+ $('roll').setAttribute('aria-label',modes[i][2]+'. '+$('status').textContent);
+ $('note').textContent='Seed '+t.seed+'. '+(n===data.n?'I picked take 18 because all 30 notes after the first chord are identical in A and C, down to their lengths and loudness. B and C both begin in minor.':t.minor===t.value?'B and C are identical in this draw.':t.seed==='864005'?'This draw has the biggest change in the number of later B notes. Listen for the difference in rhythm too.':'This is one of the 64 paired draws. The model chooses how many notes to play and when to stop.');
+ roll();
+}
+function stop(){
+ epoch++;audio.pause();audio.currentTime=0;queue=[];playing=false;
+ $('play').textContent='▶ Selected';$('sequence').textContent='▶ Play A · B · C';roll();
+}
+function run(indices){
+ stop();queue=indices.slice();playing=true;
+ $('play').textContent='■ Stop';if(queue.length>1)$('sequence').textContent='■ Stop';
+ const id=epoch;
+ const frame=()=>{if(id===epoch&&playing){roll();requestAnimationFrame(frame)}};
+ async function step(){
+  if(id!==epoch)return;
+  if(!queue.length){stop();return}
+  show(queue.shift());audio.playbackRate=$('slow').checked?.68:1;
+  try{await audio.play()}catch(err){if(epoch===id){stop();$('status').textContent='Playback failed. Try the MP3 download.'}}
+ }
+ audio.onended=()=>{if(id===epoch)setTimeout(step,200)};
+ step();frame();
+}
+function change(i){stop();n=(i+data.draws.length)%data.draws.length;show(m)}
+$('seed').onchange=()=>change(Number($('seed').value));
+$('prev').onclick=()=>change(n-1);$('next').onclick=()=>change(n+1);
+$('play').onclick=()=>playing?stop():run([m]);
+$('sequence').onclick=()=>playing?stop():run([0,1,2]);
+$('slow').onchange=()=>audio.playbackRate=$('slow').checked?.68:1;
+function forecast(){
+ const d=data.memory[$('model').value],i=Number($('cursor').value);
+ const patch=$('patch').value,curves=['major','minor',patch].map(k=>d.forecasts[k].B);
+ const[c,w,h]=surface('plot'),k=curves[0].length,split=d.bar.indexOf(d.split);
+ const x=j=>44+(w-49)*j/(k-1),y=p=>17+(h-37)*(1-p);
+ c.fillStyle='#e5ebe5';c.fillRect(x(split-.5),y(1),w-x(split-.5)-5,y(0)-y(1));
+ c.fillStyle='#52666b';c.fillText('Head selection',x(0),11);c.fillText('Later bars',x(split)+4,11);
+ for(const v of [0,.5,1]){c.fillStyle='#52666b';c.fillText(Math.round(100*v)+'%',2,y(v)+3);c.fillStyle='#c7cfca';c.fillRect(44,y(v),w-49,1)}
+ c.fillStyle='#b98119';c.fillRect(x(i),14,1.5,h-25);
+ $('pitchdata').replaceChildren();
+ curves.forEach((ys,j)=>{
+  c.strokeStyle=colors[j];c.lineWidth=1.6;c.beginPath();ys.forEach((p,z)=>c.lineTo(x(z),y(p)));c.stroke();
+  c.fillStyle=colors[j];c.beginPath();c.arc(x(i),y(ys[i]),4,0,Math.PI*2);c.fill();
+  const el=document.createElement('div');el.className='metric';el.innerHTML='<span>'+['Original','Lowered B','Restored'][j]+'</span><div class="track"><i style="background:'+colors[j]+';width:'+pct(ys[i])+'"></i></div><b>'+pct(ys[i])+'</b>';
+  $('pitchdata').append(el);
+ });
+ $('tick').textContent='Attack '+(i+1)+' of '+k+' · Bar '+d.bar[i]+' · Step '+(d.tick[i]+1);
+ const mean=ys=>pct(ys.slice(split).reduce((a,b)=>a+b,0)/(k-split));
+ const[l,head]=d.head.split('.');
+ $('detail').textContent='Layer '+l+', head '+head+'. Across the last '+(k-split)+' attacks the average chance of B was '+mean(curves[0])+' in the original and '+mean(curves[1])+' after lowering B. The selected restoration brought it to '+mean(curves[2])+'.';
+}
+$('plot').onclick=e=>{const el=e.currentTarget;$('cursor').value=Math.round((e.clientX-el.getBoundingClientRect().left-44)/(el.clientWidth-49)*62);forecast()};
+$('cursor').oninput=forecast;$('model').onchange=forecast;$('patch').onchange=forecast;
+window.addEventListener('resize',()=>{roll();forecast()});
+show(0);forecast();
+</script>
+</html>

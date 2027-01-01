@@ -1,0 +1,64 @@
+{
+  "clean": {
+    "sha256": "de1bb64cbc0cf35545a05b5c3e786aa6890cfa144edffc4b827ff41bf8c33dc5",
+    "source": "clean",
+    "files": 17256,
+    "statuses": {
+      "ok": 17026,
+      "bad_data": 166,
+      "no_running_status": 7,
+      "truncated": 31,
+      "bad_chunk": 18,
+      "bad_vlq": 7,
+      "unsupported_division": 1
+    },
+    "splits": {
+      "train": 14827,
+      "validation": 844,
+      "test": 273,
+      "unused": 1312
+    },
+    "seconds": 50.7
+  },
+  "pdmx": {
+    "sha256": "e444f9b466f02c9a054d31478c9886847f39c575a65ec45a0aaa1a5ee088c1d1",
+    "source": "pdmx",
+    "files": 254035,
+    "statuses": {
+      "ok": 254035
+    },
+    "splits": {
+      "unused": 243810,
+      "train": 9969,
+      "reserved": 256
+    },
+    "seconds": 64.6
+  },
+  "lmd-full": {
+    "sha256": "6fcfe2ac49ca08f3f214cec86ab138d4fc4dabcd7f27f491a838dae6db45a12b",
+    "source": "lmd-full",
+    "files": 178561,
+    "statuses": {
+      "ok": 175557,
+      "bad_data": 1316,
+      "truncated": 601,
+      "bad_chunk": 946,
+      "system_status": 10,
+      "no_running_status": 55,
+      "bad_vlq": 66,
+      "unsupported_division": 4,
+      "unsupported_format": 6
+    },
+    "splits": {
+      "unused": 125982,
+      "train": 52323,
+      "reserved": 256
+    },
+    "seconds": 264.9
+  },
+  "score": {
+    "context": 8192,
+    "songs": 77119,
+    "seconds": 303.5
+  }
+}

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pretraining runs · Music Transformer</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ee;--fg:#142d32;--muted:#52666b;--green:#00675c;--coral:#b33a20;--rule:#ccd3ce;--light:#e8ede7}
+*{box-sizing:border-box}
+body{margin:auto;padding:36px 36px 60px;background:var(--bg);color:var(--fg);font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:1112px;font-variant-numeric:tabular-nums}
+a{color:inherit;text-underline-offset:3px}
+nav,.cap,.kicker,small,code,summary,th,svg text{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.015em}
+nav,nav div,.row,.tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav,.row{justify-content:space-between}
+nav{border-bottom:1px solid var(--fg);padding-bottom:18px}
+nav strong{font-weight:650;letter-spacing:.08em}nav div{gap:18px}
+h1,h2,p{margin:0}header{margin:52px 0 42px}
+h1{font-size:clamp(39px,6.6vw,76px);line-height:1.04;font-weight:600;letter-spacing:-.063em;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.13;font-weight:590;letter-spacing:-.04em;margin:10px 0 16px}
+p{max-width:72ch}p+p{margin-top:12px}
+header p{font-size:18px;color:var(--muted);max-width:720px;margin-top:18px}
+section{padding:36px 0 44px;border-top:1px solid var(--rule)}
+.kicker{font-weight:620;color:var(--green);text-transform:uppercase;letter-spacing:.09em}
+.cap,small{color:var(--muted);display:block}.cap{margin:14px 0 0}
+.tools{gap:10px;margin:18px 0}
+select,button{font:inherit;font-size:14px;color:var(--fg);cursor:pointer;padding:7px 12px;border:1px solid #879691;border-radius:4px;background:var(--bg);max-width:100%}
+button{border-radius:24px;padding:7px 12px}
+button::before,.dot::before{content:"";display:inline-block;background:var(--hue);width:10px;height:10px;border-radius:50%;margin-right:7px}
+button[aria-pressed=false]{opacity:.66;text-decoration:line-through}
+button[aria-pressed=false]::before{background:transparent;outline:1px solid var(--hue)}
+:focus-visible{outline:3px solid #be4622;outline-offset:3px}
+figure{margin:0}svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--muted);user-select:none}svg line{stroke:var(--rule)}
+#chart{touch-action:pan-y;cursor:crosshair}
+#point{border-left:3px solid var(--green);padding:4px 12px;font-size:14px}
+.container{overflow-x:auto;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:right;border-bottom:1px solid var(--rule);padding:10px 14px;white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+th{padding-top:2px;color:var(--muted)}td:first-child{font-weight:550}
+progress{accent-color:var(--green);height:8px;width:62px;vertical-align:2px;margin-right:10px}
+#panelChart td:nth-child(2){width:34%;min-width:120px}
+.meter{height:16px;position:relative;background:#e1e6e0}
+.meter::before{content:"";position:absolute;background:var(--coral);top:-4px;bottom:-4px;width:2px;left:var(--ref);z-index:1}
+.meter.signed::after{content:"";position:absolute;top:-2px;bottom:-2px;left:var(--zero);width:1px;background:var(--fg)}
+.meter i{height:100%;display:block;background:var(--green)} .baseline i{background:#799090}
+.refer{color:var(--coral);font-weight:600}
+#definition{min-height:50px}
+details{margin-top:22px;border-top:1px solid var(--rule);padding-top:14px}
+summary{cursor:pointer;color:var(--green)}code{display:block;margin:10px 0 20px;overflow-wrap:anywhere}
+[hidden]{display:none}
+@media(max-width:640px){body{padding:22px 18px}nav div{gap:11px}header{margin:38px 0 30px}
+header p{font-size:16px}.row{align-items:flex-start;gap:0}h2{margin-bottom:12px}section{padding:26px 0 35px}
+.tools{gap:8px}td,th{padding:9px 10px}.container{padding-bottom:7px}progress{display:none}
+#point{min-height:54px}.tools>select{font-size:16px}}
+</style>
+</head>
+<body>
+<nav><strong>MUSIC TRANSFORMER</strong><div><a href="inside-the-transformer.html">Activations</a><a href="../data/research/listen/index.html">Listen</a><a href="pretraining-research.md">Methods</a></div></nav>
+<header><h1>Pretraining runs</h1>
+<p>Follow the loss through training, then check what happens when each model writes a song from scratch. Every result here comes from a saved run.</p></header>
+<main>
+<section id="loss"><div class="kicker">01 &nbsp; / &nbsp; Learning curves</div>
+<div class="row"><h2>Full validation loss</h2><select aria-label="Horizontal axis" id="axis"><option value="1">By epoch</option><option value="0">By optimizer step</option></select></div>
+<p>Bits per sounding note, including the cost of the other events. Each run uses its own encoding. An epoch covers one pass through that run’s training windows.</p>
+<div class="tools" id="legend" aria-label="Visible runs"></div>
+<figure><svg id="chart" role="img" aria-label="Full validation loss in bits per sounding note"></svg>
+<figcaption id="point" aria-live="polite"></figcaption></figure>
+<div class="container"><table><thead><tr><th>Run</th><th>Recorded steps</th><th>Last full check</th><th>Best step</th><th>Best bits/note</th></tr></thead><tbody id="latest"></tbody></table></div>
+<small class="cap">This snapshot excludes short validation checks. Open a run in the table for its local loss log. A lower value means the encoded score was easier to predict.</small>
+<details id="commands"><summary>Recorded training commands</summary></details>
+</section>
+<section id="generation"><div class="kicker">02 &nbsp; / &nbsp; Unprompted songs</div>
+<h2>How do the songs compare?</h2>
+<div class="tools">
+<select aria-label="Group of runs" id="group"></select>
+<select aria-label="Measure" id="measure"></select>
+</div>
+<p id="definition"></p>
+<div class="row"><div id="subtitle" class="cap"></div><div class="cap refer" id="real"></div></div>
+<div class="container"><table id="panelChart"><thead><tr><th>Run</th><th></th><th id="stat"></th><th>Change</th><th>95% interval</th></tr></thead><tbody id="bars"></tbody></table></div>
+<p class="cap" id="notes"></p>
+<details><summary>Panel and checkpoint fingerprints</summary><div id="hashes"></div></details>
+</section>
+<section id="likelihood"><div class="kicker">03 &nbsp; / &nbsp; Recorded music</div>
+<h2>Predicting the same notes</h2>
+<p>All runs in this table use the same cleaned songs for each split. The strict set removes songs that share an eligible eight-bar passage with training. The scan requires matching meter, onset, program and pitch. It can miss transpositions and other variants.</p>
+<div class="container"><table><thead><tr><th>Run</th><th>Split</th><th>Step</th><th>All songs</th><th>Strict set</th><th>Strict change</th><th>95% interval</th></tr></thead><tbody id="bpn"></tbody></table></div>
+<small class="cap" id="pop"></small>
+<details id="eventDetails" hidden><summary>What does planning cost?</summary>
+<p class="cap">Strict-set bits per sounding note, grouped by the row being predicted. Headers include length, instruments and any reuse profile. Start means a new part. A reference can play many notes at once. The last column subtracts only the predicted bar-by-bar outline from the total so you can compare the remaining decisions.</p>
+<div class="container"><table><thead><tr><th>Model and split</th><th>Header</th><th>Outline</th><th>Meter</th><th>Start</th><th>Reference</th><th>Note</th><th>End</th><th>Without outline cost</th></tr></thead><tbody id="byEvent"></tbody></table></div></details>
+<details><summary>Where the bits go</summary><p class="cap">Each field contributes to total bits per sounding note on the strict set. Score models reuse fields for different decisions, such as selecting a reference or writing a pitch.</p><div id="fieldCosts"></div></details>
+<details><summary>Checkpoint fingerprints</summary><div id="evalHashes"></div></details>
+</section>
+</main><nav><strong>RESEARCH LOG</strong><div><a href="#loss">Loss</a><a href="#generation">Songs</a><a href="#likelihood">Held-out data</a></div></nav>
+<script>
+"use strict";
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString("en-US");
+const esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const code=(node,title,text)=>{const p=document.createElement("code");p.textContent=title+"  "+text;node.append(p)};
+const palette=["#5b7275","#00675c","#b33a20","#675195","#1f69a5","#895f00","#953f6a","#176e37","#a74800","#364587","#694e3a"];
+const runs=Object.entries(data.runs).map(([id,r],i)=>({...r,id,color:palette[i%palette.length],show:true}));
+const tags={confirmation:"Confirmation seeds",development:"Model development",sampling:"Decoding experiments"};
+const metrics={
+ sustained_32:["Return after contrast · 32 bars","A four-bar phrase returns after at least four active, contrasting bars. The middle must differ in pitches or instrumentation and stay distinct even if the beat pattern shifts. Short songs count as misses."],
+ sustained_64:["Return after contrast · 64 bars","The same return test over 64 complete bars. A song must reach 64 bars to count as a success."],
+ return_32:["Phrase return · 32 bars","A four-bar phrase comes back at least eight bars later with a contrasting passage in between. This test can count a repeating figure that shifts phase."],
+ pitched_loop:["Short loops","Share of analyzed bars in a repeated one- to four-bar pitched pattern lasting at least three cycles. A deliberate ostinato can count."],
+ section_cycles:["Longer loops","Three adjacent blocks of 5–32 bars each have at least 80% mean overlap in every pairwise comparison. Counts bars in the last two blocks and excludes bars counted as short loops. Repeated choruses can count."],
+ eos:["End token","Share of samples in which the model ended the song before reaching the generation limit. An end token alone cannot establish musical closure."],
+ tail_loop:["Ends in a loop","At the last pitched attack, the preceding four or more bars repeat at a local lag of one to four bars. Each bar must have ≥80% pitched overlap, with at least three cycles. Requires a complete piece and at least eight bars."],
+ middle_loop:["Loop in the middle","The same short-loop test at the middle played bar with eight or more bars through that point and eight still to come."],
+ last_attack_hold:["Last pitched attack · beats","Median note duration at the final pitched onset in each completed piece, in notated beats. A long note can sustain across the barline."],
+ middle_attack_hold:["Interior attack · beats","Median duration at the last pitched onset of an interior control bar, in notated beats."],
+ last_attack_space:["Final space · beats","Distance from the final pitched onset to the next barline in notated beats. Instruments may still be sounding."],
+ middle_attack_space:["Interior space · beats","Distance to the barline after the last pitched onset of an interior control bar."],
+ last_density_ratio:["Final attack density","Pitched attacks per beat in the last played pitched bar relative to the preceding four bars. Requires a completed piece and a nonzero reference density."],
+ middle_density_ratio:["Interior attack density","Pitched attacks per beat in an interior control bar relative to the preceding four bars."],
+ last_velocity_ratio:["Final velocity","Mean pitched MIDI velocity in the last played pitched bar relative to the preceding four bars. Velocity is a performance instruction, not a loudness measurement."],
+ middle_velocity_ratio:["Interior velocity","Mean pitched MIDI velocity in an interior control bar relative to the preceding four bars."],
+ bars:["Song length","Total bars started, including any unfinished last bar."],
+ eligible_64:["Reached 64 bars","Songs with 64 complete bars and at least one pitched note in the first 64."],
+ active_64:["Pitched activity · 64 bars","Bars with a pitched onset out of the first 64. Missing bars after an early ending count as silent."],
+ no_pitch_16:["Late or absent pitched entry","No pitched note starts in the first 16 bars. This includes songs that end earlier with no pitched onset."],
+ drum_only_16:["Long drum-only passages","At least 16 consecutive complete bars with drum attacks and no pitched attacks. A silent bar interrupts the run. A held pitched note plays through without a new attack."],
+ notes_per_bar:["Notes per bar","Notes divided by total bars started. This counts drum hits and notes played through references."],
+ programs:["Instruments per song","Distinct MIDI programs heard in a song. Drums count as a single program."],
+ rare_programs:["Rare instruments","Programs that play fewer than five notes across the entire song."],
+ instruments_in_bar:["Instruments per bar","Mean number of programs starting at least one note in each bar, including silent bars."],
+ program_turnover:["Instrument turnover","Programs that enter or leave across neighboring bars divided by the combined programs across those bars."],
+ semitone_pairs:["Adjacent pitch classes","Fraction of simultaneous pitch-class pairs a semitone apart, including the octave boundary. Held notes keep sounding for their written durations."],
+ chroma_same:["Pitch coordination · together","Cosine similarity of pitch-class attack counts across pairs of pitched instruments. Both must play in two adjacent bars of the same meter."],
+ chroma_swap:["Pitch coordination · shifted","The same pairs, with one instrument’s two bars exchanged. This preserves its pitches and rhythm."],
+ chroma_gain:["Pitch coordination · difference","Same-bar pitch-class similarity minus the exchanged-bar comparison, averaged over songs. Static backing parts contribute zero difference."],
+ onset_same:["Rhythmic coordination · together","Cosine similarity of occupied grid positions for pairs of instruments, including drums. Both must play in two adjacent bars of the same meter."],
+ onset_swap:["Rhythmic coordination · shifted","The same pairs, with one instrument’s two bars exchanged."],
+ onset_gain:["Rhythmic coordination · difference","Same-bar onset similarity minus the exchanged-bar comparison. Steady grooves can score zero."],
+ triad_fit:["Triad coverage","Share of sounding pitch-class time covered by the best major or minor triad in bars containing at least three pitch classes."],
+ harmonic_repeat:["Stable harmony","Adjacent sounding bars whose pitch-class distributions differ by at most 5% in total variation."]
+};
+const natural=new Set(["bars","notes_per_bar","programs","rare_programs","instruments_in_bar","last_attack_hold","last_attack_space","middle_attack_hold","middle_attack_space"]);
+const path=r=>r.id==="v2"?"../data/lakh-eval/compound-v2/loss.html":"../data/research/"+encodeURIComponent(r.id)+"/loss.html";
+for(const r of runs){
+ const b=document.createElement("button");b.style.setProperty("--hue",r.color);b.textContent=r.label;b.setAttribute("aria-pressed","true");
+ b.onclick=()=>{if(r.show&&runs.filter(d=>d.show).length===1)return;r.show=!r.show;b.setAttribute("aria-pressed",r.show);draw()};
+ $("legend").append(b);
+ const last=r.curve.at(-1),tr=document.createElement("tr");
+ tr.innerHTML='<td><a class="dot" style="--hue:'+r.color+'" href="'+path(r)+'">'+esc(r.label)+'</a></td><td><progress aria-label="Training progress" value="'+r.steps+'" max="'+r.planned+'"></progress>'+fmt(r.steps)+' / '+fmt(r.planned)+'</td><td>'+last[2].toFixed(4)+'</td><td>'+fmt(r.best[0])+'</td><td>'+r.best[2].toFixed(4)+'</td>';
+ $("latest").append(tr);
+ if(r.command)code($("commands"),r.label,r.command);
+}
+$("commands").hidden=!runs.some(r=>r.command);
+const chart=$("chart");
+function draw(){
+ const visible=runs.filter(r=>r.show),i=+$("axis").value,flat=visible.flatMap(r=>r.curve),W=Math.max(chart.clientWidth,245),H=W<550?242:295;
+ chart.setAttribute("viewBox","0 0 "+W+" "+H);
+ const L=39,R=W-20,U=14,D=H-35;
+ const lo=Math.floor(Math.min(...flat.map(c=>c[2]))*2)/2,hi=Math.max(lo+.5,Math.ceil(Math.max(...flat.map(c=>c[2]))*2)/2);
+ const big=Math.max(...flat.map(c=>c[i])), unit=i?Math.max(.5,Math.ceil(big/(W<550?4:8)*2)/2):Math.max(1000,Math.ceil(big/(W<550?4:8)/1000)*1000), end=Math.ceil(big/unit)*unit||unit;
+ const x=a=>L+(R-L)*a/end,y=b=>D-(D-U)*(b-lo)/(hi-lo);
+ let html="";
+ for(let n=0;n<6;n++){const val=lo+(hi-lo)*n/5,a=y(val);html+='<line x1="'+L+'" x2="'+R+'" y1="'+a+'" y2="'+a+'"/><text x="'+(L-8)+'" y="'+(a+4)+'" text-anchor="end">'+val.toFixed(1)+'</text>'}
+ for(let k=0;k<end+.0001;k+=unit)html+='<text x="'+x(k)+'" y="'+(D+20)+'" text-anchor="middle">'+(i?k:k/1000+"k")+'</text>';
+ const pts=[];
+ for(const r of visible){
+  const coords=r.curve.map(c=>{const a=x(c[i]),b=y(c[2]);pts.push({a,b,r,c});return a+","+b});
+  html+='<polyline stroke="'+r.color+'" fill="none" stroke-width="2.3" stroke-linejoin="round" points="'+coords.join(" ")+'"/>';
+ }
+ for(const p of pts)html+='<circle cx="'+p.a+'" cy="'+p.b+'" r="3" fill="'+p.r.color+'"/>';
+ chart.innerHTML=html+'<circle id="focusMark" r="5.6" stroke="white" stroke-width="1.6"/>';
+ function point(p){
+  const m=$("focusMark");m.setAttribute("cx",p.a);m.setAttribute("cy",p.b);m.setAttribute("fill",p.r.color);
+  $("point").style.borderColor=p.r.color;
+  $("point").textContent=p.r.label+"  ·  Step "+fmt(p.c[0])+"  ·  Epoch "+p.c[1].toFixed(2)+"  ·  "+p.c[2].toFixed(4)+" bits/note";
+ }
+ point(pts.at(-1));
+ chart.onpointermove=chart.onpointerdown=e=>{
+  const box=chart.getBoundingClientRect(),a=(e.clientX-box.left)*W/box.width,b=(e.clientY-box.top)*H/box.height;
+  const distance=p=>(p.a-a)**2+(p.b-b)**2;
+  point(pts.reduce((m,p)=>distance(p)<distance(m)?p:m));
+ };
+ chart.setAttribute("tabindex","0");chart.setAttribute("aria-label","Full validation loss in bits per note. Use arrow keys to visit checkpoints.");
+ let current=pts.length-1;
+ chart.onkeydown=e=>{
+  if(!["ArrowRight","ArrowLeft"].includes(e.key))return;e.preventDefault();
+  current=(current+(e.key==="ArrowRight"?1:-1)+pts.length)%pts.length;point(pts[current]);
+ };
+}
+$("axis").onchange=draw;window.addEventListener("resize",draw);draw();
+for(const g in data.panels)$("group").add(new Option(tags[g]||g,g));
+for(const [k,[label]] of Object.entries(metrics))$("measure").add(new Option(label,k));
+function songs(){
+ const g=$("group").value,p=data.panels[g],k=$("measure").value;
+ if(!p){$("generation").hidden=true;return}
+ const name=data.medians.includes(k)?"Median":"Mean", raw=natural.has(k);
+ const f=(v,d=false)=>v==null?"—":(d&&v>0?"+":"")+(v*(raw?1:100)).toFixed(raw?2:1)+(raw?"":d?" pp":"%");
+ const reference=p.reference[k],values=[reference,...p.rows.map(r=>r.scores[k])].filter(Number.isFinite),min=Math.min(0,...values)*1.04,max=Math.max(.001,...values)*1.04;
+ const x=v=>100*(v-min)/(max-min);
+ $("definition").textContent=metrics[k][1];$("stat").textContent=name;
+ $("real").textContent="Validation songs   "+f(reference);
+ $("bars").replaceChildren();$("hashes").replaceChildren();
+ const control=p.rows.find(r=>r.id===p.control);
+ $("subtitle").textContent=p.rows[0].n+" seeds per run   ·   "+control.label+" is the control";
+ for(const r of p.rows){
+  const tr=document.createElement("tr"),value=r.scores[k],d=r.paired[k],base=r===control;
+  if(base)tr.className="baseline";
+  const ci=d?"["+f(d.low,true)+", "+f(d.high,true)+"]":"—";
+  const bar='<div class="meter'+(min<0?' signed':'')+'" style="--zero:'+x(0)+'%;--ref:'+(Number.isFinite(reference)?x(reference)+'%':'-5px')+'"><i style="margin-left:'+x(Math.min(0,value||0))+'%;width:'+Math.abs(x(value||0)-x(0))+'%"></i></div>';
+  tr.innerHTML='<td>'+esc(r.label)+'</td><td>'+bar+'</td><td>'+f(value)+'</td><td>'+(base?'Control':d?f(d.mean_change??d.median_change,true):"—")+'</td><td>'+ci+'</td>';
+  $("bars").append(tr);code($("hashes"),r.label,"Panel "+r.sha256+"  ·  Weights "+r.weights);
+ }
+ $("notes").textContent="The red mark shows the same statistic on 844 validation songs. Changes and 95% bootstrap intervals compare matched seeds with the control. "+(raw?"":"Changes use percentage points (pp). ")+"Undefined measurements are omitted in pairs. Intervals describe sampling variation for these checkpoints. They exclude training variation and do not adjust for multiple comparisons.";
+}
+$("measure").onchange=$("group").onchange=songs;songs();
+$("likelihood").hidden=!data.likelihood.length;
+const pop=new Map();
+for(const e of data.likelihood){
+ const tr=document.createElement("tr"),d=e.paired,sign=n=>(n>0?"+":"")+n.toFixed(4);
+ tr.innerHTML="<td>"+esc(e.label)+"</td><td>"+esc(e.split)+"</td><td>"+fmt(e.step)+"</td><td>"+e.full.toFixed(4)+"</td><td>"+e.strict.toFixed(4)+"</td><td>"+(d?sign(d.change):"Control")+"</td><td>"+(d?"["+sign(d.low)+", "+sign(d.high)+"]":"—")+"</td>";
+ $("bpn").append(tr);code($("evalHashes"),e.label+" · "+e.split,e.weights);
+ if(e.arranger_weights)code($("evalHashes"),"Arranger · "+e.split+" · "+fmt(e.arranger_step),e.arranger_weights);
+ if(e.events){
+  $("eventDetails").hidden=false;
+  const cost=document.createElement("tr");
+  const values=["plan","outline","meter","start_part","reference","note","end"].map(k=>e.events[k]);
+  cost.innerHTML="<td>"+esc(e.label+" · "+e.split)+"</td>"+[...values,e.strict-e.events.outline].map(x=>"<td>"+x.toFixed(4)+"</td>").join("");
+  $("byEvent").append(cost);
+ }
+ code($("fieldCosts"),e.label+" · "+e.split+"   ",Object.entries(e.fields).map(([k,v])=>k.replaceAll("_"," ")+" "+v.toFixed(4)).join("   ·   "));
+ pop.set(e.split,e.split[0].toUpperCase()+e.split.slice(1)+" ("+e.precision+") includes "+fmt(e.n)+" songs and "+fmt(e.notes)+" notes. "+fmt(e.remaining)+" songs remain in the strict set.");
+}
+$("pop").textContent="Values are bits per sounding note. "+[...pop.values()].join(" ")+" Intervals resample songs in pairs against the control of each split, dividing total bits by total notes after resampling.";
+</script></body></html>

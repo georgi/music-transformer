@@ -1,0 +1,1 @@
+The first 96 renders used the original full-score length check. The next score had a final note release at 97 seconds and a non-note event at 117 seconds. The 97.15-second audio contained every note. For remaining songs I check the last actual note release. The synthesizer, encoding, excerpt rule, model and split are unchanged.

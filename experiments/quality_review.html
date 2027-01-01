@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>By ear · MIDI review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#242b28;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1060px,94%);margin:2.5rem auto}header{border-bottom:1px solid #bec4bb;padding-bottom:1.2rem;margin-bottom:1.5rem}h1{font:500 clamp(40px,6vw,65px)/1 Georgia,serif;letter-spacing:-.03em;margin:.4rem 0 1rem}
+small,.meta{font:600 12px/1.45 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#43594d}
+p{margin:.65rem 0}a{color:#23554d;text-underline-offset:3px}button,select{font:inherit;border:1px solid #b2bdb6;border-radius:6px;color:inherit;background:#fffef9;padding:.5rem .78rem;cursor:pointer}
+button:hover,select:hover{border-color:#225949}button:focus-visible,select:focus-visible{outline:3px solid #ce8b41}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1rem}#counter{margin-left:auto}
+.layout{display:grid;grid-template-columns: minmax(290px, .87fr) 1.25fr;gap:2.2rem}
+#items{max-height:58vh;overflow:auto;scrollbar-width:thin;margin:0;padding:0}
+.pick{width:100%;display:grid;grid-template-columns:64px 1fr 60px;gap:.5rem;text-align:left;padding:.8rem;border:0;border-bottom:1px solid #dbded5;border-radius:0;background:transparent;align-items:center}
+.pick[aria-current=true],button.on{color:white;background:#225949}button.on:hover{background:#183f35}
+.pick:hover:not([aria-current=true]){background:#e5ebe3}.pick span:last-child{text-align:right;font-feature-settings:"tnum"}#card{padding:1.6rem 0}h2{font:500 32px Georgia,serif;margin:.7rem 0}
+#note{font:normal clamp(19px,2.4vw,25px)/1.45 Georgia,serif;min-height:4em;color:#303c34;margin:1.2rem 0}
+audio{width:100%;margin:.6rem 0}#cuts{display:flex;gap:.5rem;flex-wrap:wrap}#cuts button{font-size:.92em}#context,footer{font-size:14px;color:#4f6156}footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #bec4bb}
+.bad{color:#923d26}.borderline{color:#805723}[aria-current=true] *{color:white}
+@media(max-width:700px){main{margin:1rem auto}.layout{grid-template-columns:1fr;gap:1rem}#items{max-height:31vh}#card{grid-row:1;padding:.2rem 0}#note{min-height:0;margin:.6rem 0}button,select{font-size:14px;max-width:100%}.filters{margin-bottom:.8rem}#counter{margin-left:0}header{margin-bottom:1rem}}
+</style>
+<main><header><small>By ear &nbsp; / &nbsp; 150 arrangements</small><h1>Which scores need review?</h1>
+<p id="intro"></p><p>Higher scores mean a higher review priority. Select a song to compare the classifier with the listening note.</p></header>
+<div class="filters">
+<select aria-label="Sample" id="sample"><option value="assessment">Held out</option><option value="fit">Fit · out of fold</option><option value="">All songs</option></select>
+<select aria-label="Judgment" id="verdict"><option value="">All judgments</option><option>bad</option><option>borderline</option><option>keep</option></select>
+<select aria-label="Listen mode" id="mode"><option value="">Both formats</option><option>Full</option><option>Excerpts</option></select>
+<select aria-label="Sort order" id="sort"><option value="high">Highest score</option><option value="low">Lowest score</option><option value="id">Song ID</option></select>
+<small aria-live="polite" id="counter"></small></div>
+<div class="layout"><div id="items" aria-label="Recordings"></div>
+<section id="card" aria-live="polite"><div class="meta" id="meta"></div><h2 id="title"></h2>
+<p id="note"></p>
+<audio id="sound" controls preload="none"></audio><div id="cuts"></div>
+<p id="context"></p><a id="link" download>Save MIDI</a></section></div>
+<footer>These are the training renditions at 120 BPM. One AI listener heard 50 songs in full and two four-second excerpts from the other 100. Audio and MIDI links require the local workspace. <a href="labels.csv">Labels</a> · <a href="README.md">Results</a> · <a href="gbt.json">Classifier</a></footer>
+</main><script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id), sound=el('sound'), set=(id,x)=>el(id).textContent=x;
+const s=data.summary;
+set('intro',s.top_ten.tp+' of the 10 highest-ranked held-out songs were judged bad. Across the 40 held-out songs, '+s.bad+' were judged bad.');
+let stop=Infinity;
+function reset(){stop=Infinity;document.querySelectorAll('#cuts button').forEach(x=>x.classList.remove('on'))}
+sound.addEventListener('timeupdate',()=>{if(sound.currentTime>=stop){sound.pause();reset()}});
+function select(row,btn){
+sound.pause();reset();document.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-current',String(x===btn)));
+const base='../../data/research/quality/auditions/'+row.uid;
+sound.src=base+'.mp3';el('link').href=base+'.mid';
+set('meta',row.uid+'  /  '+row.source+'  /  '+row.mode);
+set('title',row.label[0].toUpperCase()+row.label.slice(1)+'  ·  '+row.score.toFixed(3));set('note',row.note);
+set('context',row.set==='fit'?'Out-of-fold score averaged over five splits.':'Held-out score from the frozen classifier.');
+el('cuts').replaceChildren();if(row.mode==='Excerpts')row.spans.forEach(([a,b],i)=>{
+const x=document.createElement('button');x.textContent='Play excerpt '+(i+1)+' · '+Math.floor(a/60)+':'+String(Math.floor(a%60)).padStart(2,'0');
+x.onclick=()=>{reset();stop=b;sound.currentTime=a;x.classList.add('on');sound.play().catch(()=>{reset();set('context','Open this page from the workspace with the audio files available.')})};el('cuts').append(x)});
+}
+function refresh(){
+sound.pause();reset();const f=el('sample').value,l=el('verdict').value,m=el('mode').value,t=el('sort').value;
+const rows=data.rows.filter(r=>(!f||r.set===f)&&(!l||r.label===l)&&(!m||r.mode===m)).sort((a,b)=>t==='id'?a.uid.localeCompare(b.uid):t==='high'?b.score-a.score:a.score-b.score);
+el('card').hidden=!rows.length;el('items').replaceChildren();set('counter',rows.length+' songs');
+rows.forEach((r,i)=>{const b=document.createElement('button');b.className='pick';for(const val of [r.uid,r.label,r.score.toFixed(3)]){const c=document.createElement('span');c.textContent=val;if(val===r.label)c.className=r.label;b.append(c)}b.onclick=()=>select(r,b);el('items').append(b);if(!i)select(r,b)});
+el('items').scrollTop=0;}
+document.querySelectorAll('select').forEach(x=>x.onchange=refresh);refresh();
+</script></html>

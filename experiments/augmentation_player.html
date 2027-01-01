@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One hook, five edits · Music Transformer</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f4f2e9;--ink:#172a27;--gray:#56655f;--line:#c5ccc1;--teal:#08684f;--lime:#d8f48c;--dark:#102a26}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1030px,93%);margin:0 auto;padding:36px 0}
+header,.row,.foot,.transport,.switch,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,.foot,.legend{justify-content:space-between}
+.small,header,.tag,time,.legend{font:600 12px/1.5 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+header{text-transform:uppercase;letter-spacing:1.6px;color:var(--teal);border-bottom:1px solid var(--ink);padding-bottom:13px}
+h1{font:normal clamp(40px,6.6vw,78px)/1.07 Georgia,serif;letter-spacing:-.05em;margin:28px 0 7px}
+h2{font-size:23px;margin:0;letter-spacing:-.03em}
+p{margin:4px 0 0;max-width:76ch;color:var(--gray)}
+button,a{font:inherit;font-weight:600;cursor:pointer}
+a{color:var(--teal);text-underline-offset:4px}
+button{color:inherit;background:transparent;font-size:14px;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;touch-action:manipulation}
+button:hover{border-color:var(--teal)}
+button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+:focus-visible{outline:3px solid #ec8c36;outline-offset:3px}
+#choose{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:26px 0 16px}
+#choose button{padding:9px 5px}
+#choose span{display:block;color:var(--gray);font:normal 11px/1.6 ui-monospace,Menlo,monospace}
+#choose [aria-pressed=true] span{color:#daf2dd}
+.mix{background:var(--dark);padding:22px;border-radius:16px;color:#edfff6}
+.mix button{border-color:#507169;min-height:42px}
+.mix button:hover{border-color:#dcf6c4}
+.mix button[aria-pressed=true],#play{background:var(--lime);color:var(--dark);border-color:transparent}
+#play{min-width:94px}
+time{font-size:14px;min-width:97px}
+#jump{margin-left:auto}
+.legend{color:#d8e8d9;margin-top:20px;gap:4px}
+#labels{display:flex;gap:4px;margin:18px 0 3px;padding-left:61px}
+#labels button{font-size:13px;font-weight:500;line-height:1.35;padding:7px 3px;flex:1;min-height:34px;background:#1a3b34;border-color:transparent;color:#c7e4d7}
+#labels button[aria-current=true]{background:#325749;color:white}
+canvas{display:block;width:100%;height:251px;cursor:crosshair;touch-action:pan-y}
+.track{position:relative}
+#needle{position:absolute;height:calc(100% - 23px);width:2px;bottom:0;background:#fff;pointer-events:none;z-index:1}
+#needle:before{content:"";position:absolute;top:-3px;left:-3px;width:8px;height:8px;background:white;border-radius:50%}
+.card{margin-top:20px;padding:0 2px}
+.tag{color:var(--teal);font-size:13px}
+#description{min-height:3em}
+.foot{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;font-size:14px}
+small{display:block;color:var(--gray);margin-top:14px;max-width:92ch;font-size:13px}
+#msg{color:#ffeea0}
+@media(max-width:780px){
+main{padding-top:17px}
+#choose{grid-template-columns:repeat(4,1fr)}
+#choose span{display:none}
+#choose button{font-size:13px}
+#choose button:last-child{grid-column:span 2}
+.transport{gap:7px}
+.switch{gap:7px}
+#jump{margin-left:0}
+.mix{padding:14px}
+#labels{padding-left:45px}
+#labels button{font-size:12px}
+canvas{height:220px}
+.legend{font-size:11px}
+header{font-size:11px;gap:0}
+}
+@media(max-width:428px){
+h1{font-size:38px}
+p{font-size:15px}
+#choose{grid-template-columns:repeat(3,1fr)}
+#choose button:last-child{grid-column:auto}
+#choose button:nth-child(5){grid-column:span 2}
+#play{min-width:79px}
+.transport button{padding:6px 11px;font-size:13px}
+.mix{padding:12px}
+header{letter-spacing:.8px}
+}
+</style>
+<main>
+<header><span>Music Transformer</span><span>Pretraining &nbsp;/&nbsp; 01</span></header>
+<h1>One hook, five edits</h1>
+<p>Choose an edit, then switch to the original while it plays. Each take follows the same twelve bars. Click a phrase to jump there.</p>
+<nav id="choose" aria-label="Select a take"></nav>
+<section class="mix" aria-label="Listen and compare">
+<div class="transport">
+<button id="play">▶ Play</button>
+<time id="clock">0:00 / 0:24</time>
+<button id="ab" aria-pressed="false">Original</button>
+<button id="jump">Jump to edit</button>
+<button id="loop" aria-pressed="false">Loop phrase</button>
+</div>
+<div id="msg" role="status"></div>
+<div id="labels"><button>Opening</button><button>Break</button><button>Return</button></div>
+<div class="track">
+<canvas id="notes" tabindex="0" role="slider" aria-label="Seek by bar" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"></canvas>
+<div id="needle"></div>
+</div>
+<div class="legend"><span id="position">BAR 1 / 12</span><span id="count"></span><span>120 BPM · 4/4</span></div>
+</section>
+<section class="card" aria-live="polite">
+<div class="row"><h2 id="title"></h2><span class="tag" id="delta"></span></div>
+<p id="description"></p>
+</section>
+<div class="foot">
+<span>Download this take &nbsp; <a id="mp3">MP3</a> &nbsp; <a id="midi">MIDI</a></span>
+<span class="small">Space to play &nbsp;·&nbsp; A to compare</span>
+</div>
+<small>This original study demonstrates the training code. It was written for this comparison and contains no model output or excerpts from the corpus. Each row represents an instrument. Brighter notes have higher velocity. Faint outlines show where the original differed. MP3s use the same SoundFont and individual peak normalization.</small>
+</main>
+<script>
+const data=__DEMO__, $=x=>document.getElementById(x);
+const {takes,lanes}=data, N=24, W=192;
+const palette=['#9ebcb3','#c8dcf3','#a0dad6','#e9ed88','#ffab74'];
+const buttons=[], labels=[...$('labels').querySelectorAll('button')], canvas=$('notes');
+const sounds=[], original=takes[0].notes;
+let active=1, last=1, running=false, loop=false, offset=0, start=0, node, ctx, id=0, raf;
+let left=60, width=0;
+function audioContext(){return ctx ||= new (window.AudioContext||window.webkitAudioContext)()}
+function now(){
+ if(!running)return offset;
+ const t=Math.max(0,ctx.currentTime-start);
+ return loop?Math.floor(offset/8)*8+((offset%8+t)%8):Math.min(N,offset+t)
+}
+function fitBars(raw){
+ // SoundFont release tails differ by instrument. Trim or pad the tail
+ // without changing the speed or alignment of any attacks.
+ const frames=Math.round(raw.sampleRate*N), fade=Math.round(raw.sampleRate*.035);
+ const buffer=ctx.createBuffer(raw.numberOfChannels,frames,raw.sampleRate);
+ const stop=Math.min(raw.length,frames);
+ for(let c=0;c<raw.numberOfChannels;c++){
+  const y=buffer.getChannelData(c);
+  y.set(raw.getChannelData(c).subarray(0,stop));
+  for(let k=0;k<fade;k++)y[stop-1-k]*=k/fade
+ }
+ return buffer
+}
+function soundsFor(i){
+ if(!sounds[i]){const bytes=Uint8Array.from(atob(takes[i].audio),c=>c.charCodeAt(0));
+ sounds[i]=audioContext().decodeAudioData(bytes.buffer).then(fitBars).catch(e=>{sounds[i]=null;throw e})}
+ return sounds[i]
+}
+function retire(){
+ if(!node)return;
+ let t=ctx.currentTime;
+ node.gain.gain.cancelScheduledValues(t);
+ node.gain.gain.setTargetAtTime(0,t,.006);
+ node.source.stop(t+.04);
+ node=null;
+}
+function stop(end=false){
+ ++id;offset=end?0:now();running=false;retire();cancelAnimationFrame(raf);
+ $('play').textContent='▶ Play'; refresh()
+}
+async function startPlaying(at=null){
+ const mine=++id;
+ try {
+ const context=audioContext();
+ const resume=context.resume();
+ const buffer=await soundsFor(active);await resume;
+ if(mine!==id)return;
+ let t=at===null?now():at;
+ if(t>=N-.002)t=0;
+ retire();cancelAnimationFrame(raf);
+ const source=context.createBufferSource(), gain=context.createGain();
+ source.buffer=buffer;
+ if(loop){source.loop=true;source.loopStart=Math.floor(t/8)*8;source.loopEnd=source.loopStart+8}
+ source.connect(gain);gain.connect(context.destination);
+ gain.gain.value=0;gain.gain.setTargetAtTime(.9,context.currentTime,.005);
+ node={source,gain};start=context.currentTime;offset=t;running=true;
+ source.onended=()=>{if(node?.source===source && !source.loop)stop(true)};
+ source.start(0,t);$('play').textContent='Ⅱ Pause';$('msg').textContent='';tick()
+ } catch(e){if(mine===id){stop();$('msg').textContent='Playback unavailable. Download this take below.'}}
+}
+function seek(t){t=Math.max(0,Math.min(N-.01,t));if(running)startPlaying(t);else{offset=t;refresh()}}
+function refresh(){
+ const t=now(),b=Math.floor(Math.min(23.999,t)/2)+1;
+ const time='0:'+String(Math.floor(t)).padStart(2,'0');
+ $('clock').textContent=time+' / 0:24';
+ $('position').textContent='BAR '+b+' / 12';
+ $('needle').style.left=(left+t/N*width)+'px';
+ canvas.setAttribute('aria-valuenow',t.toFixed(2));
+ canvas.setAttribute('aria-valuetext',time+' · bar '+b);
+ labels.forEach((v,i)=>v.setAttribute('aria-current',i===Math.floor((b-1)/4)))
+}
+function tick(){refresh();if(running)raf=requestAnimationFrame(tick)}
+function switchTo(i){
+ if(i)last=i;active=i;
+ const t=takes[i];
+ buttons.forEach((btn,j)=>btn.setAttribute('aria-pressed',j===i));
+ $('title').textContent=t.title;
+ $('delta').textContent=t.delta;
+ $('description').textContent=t.description;
+ $('count').textContent=t.notes.length+' NOTES';
+ $('ab').textContent=i?'Hear original':'Hear '+takes[last].title.toLowerCase();
+ $('ab').setAttribute('aria-pressed',!i);
+ $('jump').textContent=i?'Jump to edit':'Jump to return';
+ for(const [key,ext,mime,field] of [['mp3','mp3','audio/mpeg','audio'],['midi','mid','audio/midi','midi']]){
+ const link=$(key);link.download='example-'+t.key+'.'+ext;link.href='data:'+mime+';base64,'+t[field]
+ }
+ redraw(); if(running)startPlaying();
+}
+function redraw(){
+ const d=window.devicePixelRatio||1,r=canvas.getBoundingClientRect(),ctx=canvas.getContext('2d');
+ canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.scale(d,d);
+ left=parseInt(getComputedStyle($('labels')).paddingLeft);
+ width=r.width-left-2;
+ const h=(r.height-23)/5,notes=takes[active].notes;
+ ctx.font='11px ui-monospace,monospace';ctx.textBaseline='middle';
+ for(let i=0;i<5;i++){
+ const y=23+(4-i)*h;ctx.fillStyle=palette[i];ctx.fillText(lanes[i],0,y+h/2);
+ ctx.fillStyle=i%2?'#14372f':'#193d35';ctx.fillRect(left,y,width,h-1)
+ }
+ for(let b=0;b<=12;b++){
+ const x=left+b*width/12;
+ ctx.fillStyle=b%4?'#36584f':'#678379';ctx.fillRect(x,23,1,h*5);
+ if(b<12){ctx.fillStyle='#bad6c7';ctx.fillText(b+1,x+2,11)}
+ }
+ const scale=lanes.map((_,i)=>{const all=takes.flatMap(v=>v.notes.filter(n=>n[0]===i).map(n=>n[3]));return [Math.min(...all),Math.max(...all)]});
+ function block([i,t,n,p,v],ghost){
+ const range=scale[i], y=23+(4-i)*h+4+(h-12)*(range[1]-p)/(range[1]-range[0]||1);
+ const x=left+t*width/W, w=Math.max(1,n*width/W-1);
+ ctx.globalAlpha=ghost ? .37 : .18+.82*(v/127);
+ if(ghost){ctx.strokeStyle=palette[i];ctx.strokeRect(x,y,w,3)}
+ else {ctx.fillStyle=palette[i];ctx.fillRect(x,y,w,3.8)}
+ }
+ const live=new Set(notes.map(n=>n.join()));
+ if(active)original.filter(n=>!live.has(n.join())).forEach(n=>block(n,true));
+ notes.forEach(n=>block(n,false));ctx.globalAlpha=1;
+ refresh()
+}
+takes.forEach((t,i)=>{
+ const b=document.createElement('button');const s=document.createElement('span');
+ s.textContent='0'+(i+1);b.append(s,t.title);b.onclick=()=>switchTo(i);buttons.push(b);$('choose').appendChild(b)
+});
+labels.forEach((v,i)=>v.onclick=()=>seek(8*i));
+$('ab').onclick=()=>switchTo(active?0:last);
+$('play').onclick=()=>running?stop():startPlaying();
+$('loop').onclick=()=>{let t=now();loop=!loop;$('loop').setAttribute('aria-pressed',loop);if(running)startPlaying(t)};
+$('jump').onclick=()=>seek(active?8*takes[active].where:16);
+canvas.onclick=e=>seek(N*(e.clientX-canvas.getBoundingClientRect().x-left)/width);
+canvas.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+ e.preventDefault();seek(e.key==='Home'?0:e.key==='End'?22:now()+(['ArrowRight','ArrowUp'].includes(e.key)?2:-2))
+};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ if(e.key.toLowerCase()==='a')$('ab').click();
+ if(e.code==='Space'&&!e.target.matches('button,a')){e.preventDefault();$('play').click()}
+});
+window.addEventListener('resize',redraw);switchTo(1);seek(16);
+</script>
+</html>

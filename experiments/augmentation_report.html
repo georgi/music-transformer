@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pretraining with edited songs</title>
+<style>
+*{box-sizing:border-box}body{color:#172a27;background:#f4f2e9;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{width:min(1090px,93%);margin:30px auto 60px}
+header,.row,.switch{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header,.caps{color:#08684f;font:600 12px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:1.6px}
+header{border-bottom:1px solid #172a27;padding-bottom:15px}
+h1{font:normal clamp(40px,6.3vw,75px)/1.07 Georgia,serif;letter-spacing:-.05em;margin:28px 0 7px}
+h2{font-size:22px;letter-spacing:-.03em;margin:8px 0}
+p{margin:8px 0;max-width:84ch;color:#495f58}
+a{color:#08684f;font-weight:600;text-underline-offset:4px}
+select,button{font:inherit;font-weight:600;border:1px solid #acc1b4;background:#faf9f2;color:#12382f;border-radius:8px;padding:8px 12px;min-height:42px}
+button{cursor:pointer}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+th,td{text-align:right;padding:11px 9px;border-bottom:1px solid #bcc9bc}
+th{font-size:12px;color:#516960}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:600}
+tr[data-selected=true]{background:#e2eccb}
+.scroller{overflow-x:auto;margin:8px 0 16px}
+small{font-size:13px;color:#495f58}
+.row{margin-top:25px}
+.bar{position:relative;width:170px;height:14px;background:linear-gradient(to right,#08684f0c 50%,#b9602f08 50%)}
+.bar:after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#627b73}
+.bar i,.bar b{position:absolute;background:var(--ink);height:2px;top:6px;left:var(--x);width:var(--w)}
+.bar b{height:9px;top:2.5px;width:9px;left:calc(var(--dot) - 4.5px);border-radius:50%}
+canvas{display:block;width:100%;height:278px;background:#11302b;border-radius:12px;margin:12px 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+.legend span{font-weight:600}
+section{padding-bottom:20px}
+footer{padding-top:15px;border-top:1px solid #b2c2b5;margin-top:24px}
+@media(max-width:540px){main{margin-top:17px}td,th{padding:10px 6px}td:first-child,th:first-child{position:sticky;left:0;z-index:1;background:#f4f2e9}tr[data-selected=true] td:first-child{background:#e2eccb}.bar{width:99px}header{font-size:11px}.row{margin-top:16px}select{font-size:14px}table{font-size:13px}}
+</style>
+<main>
+<header><span>Music Transformer</span><span>Pretraining &nbsp;/&nbsp; 02</span></header>
+<h1>Do the edits help?</h1>
+<p id="setup"></p>
+<section>
+<div class="row"><h2>Prediction on real songs</h2>
+<select id="field" aria-label="Cost to compare">
+<option value="total">Total cost</option><option value="playing">Playing notes</option><option value="arranging">Arranging parts</option><option value="distant">Distant pitched references</option><option value="pitch">New pitched notes</option>
+</select></div>
+<p id="lead" aria-live="polite"></p>
+<div class="scroller"><table><thead id="heading"></thead><tbody id="body"></tbody></table></div>
+<small>Costs are bits per sounding note, including copies. Negative changes favor augmentation. Lines show 95% paired intervals across songs. Each seed column gives that run’s difference from the control with the same initialization. Smaller intervals do not capture all the uncertainty from training only twice.</small>
+</section>
+<section>
+<div class="row"><h2>Training trajectory</h2>
+<div class="switch"><select id="arm" aria-label="Training run"></select>
+<select id="kind" aria-label="Loss type"><option value="diff">Validation change</option><option value="val">Validation</option><option value="train">Training batches</option></select></div></div>
+<div class="legend"><span>● Real songs</span><span id="label"></span><span id="seeds"></span></div>
+<canvas id="chart" role="img" aria-label="Loss by update for the selected runs and control"></canvas>
+<small id="detail"></small>
+<h3 id="costHeading"></h3>
+<div class="scroller"><table><thead><tr><th>Prediction</th><th>Real songs</th><th>Edited</th><th>Change</th><th>Better ← 0 → Worse</th></tr></thead><tbody id="costs"></tbody></table></div>
+<small>Each row gives the cost of one field in the score at the final full-precision check. The model also uses the position and pitch fields for instructions such as which player enters or which earlier bar to repeat. The five rows add up to the total cost, apart from rounding.</small>
+</section>
+<h2>How much changed during training?</h2>
+<p>The same songs return over multiple passes. Each edited window alternates with its original. Key shifts are drawn separately on every visit. One window can include several edits.</p>
+<div class="scroller"><table><thead><tr><th>Training condition</th><th>Seed</th><th>Edited visits</th><th>Handoffs</th><th>Rests</th><th>Dynamics</th><th>Note lengths</th><th>Event difference</th></tr></thead><tbody id="exposure"></tbody></table></div>
+<small>A key change by itself does not affect the edited-visit count. The comparison measures performance on recorded music. Generating convincing songs is a separate test. These are exploratory comparisons of several methods on the same validation panel.</small>
+<footer><a href="../data/research/listen/augmentation.html">Listen to the edits</a> &nbsp;·&nbsp; <a href="experiments.html">Full pretraining runs</a> &nbsp;·&nbsp; <a href="../data/research/augmentation/curves.csv">Loss data</a></footer>
+</main>
+<script>
+const data=__PILOTS__, $=x=>document.getElementById(x);
+const {design,summary,names,curves}=data, {seeds,comparisons}=summary;
+const arms=Object.keys(comparisons),jobs=Object.keys(summary.exposure);
+const pretty=x=>x.toLocaleString('en-US'),fixed=x=>x.toFixed(5),sign=x=>(x>0?'+':'')+fixed(x);
+const total=design.train_args.steps*design.train_args.effective;
+$('setup').textContent=jobs.length+' models started from scratch on the same '+pretty(design.train)+' songs. Each saw '+pretty(total)+' training windows. We scored the final weights in full precision on '+pretty(summary.songs)+' unedited validation songs with '+pretty(summary.notes)+' notes.';
+const sorted=f=>arms.filter(a=>a!=='original').sort((a,b)=>comparisons[a][f].change-comparisons[b][f].change);
+for(const a of arms.slice(1))$('arm').add(new Option(names[a],a));
+$('arm').value=sorted('total')[0];
+$('heading').innerHTML='<tr><th>Condition</th><th>Cost</th><th>Change</th><th>95% interval</th><th>Better ← 0 → Worse</th>'+seeds.map(s=>'<th>Seed '+s+'</th>').join('')+'<th>Songs better</th></tr>';
+function table(){
+ const f=$('field').value, order=['original',...sorted(f)];
+ const limit=Math.max(.000001,...order.flatMap(k=>[Math.abs(comparisons[k][f].low),Math.abs(comparisons[k][f].high)]))*1.12;
+ const pc=x=>(50+50*x/limit).toFixed(2)+'%';
+ $('body').innerHTML=order.map(k=>{
+  const r=comparisons[k][f],color=r.change<0?'#00694a':'#b64f1b';
+  if(k==='original')return '<tr><td>'+names[k]+'</td><td>'+fixed(r.bpn)+'</td><td>0</td><td colspan="'+(seeds.length+3)+'">Control</td></tr>';
+  return '<tr data-selected="'+(k===$('arm').value)+'"><td>'+names[k]+'</td><td>'+fixed(r.bpn)+'</td><td>'+sign(r.change)+'</td><td>['+sign(r.low)+', '+sign(r.high)+']</td><td><div class="bar" style="--ink:'+color+';--x:'+pc(r.low)+';--w:'+50*(r.high-r.low)/limit+'%;--dot:'+pc(r.change)+'"><i></i><b></b></div></td>'+r.seed_delta.map(v=>'<td>'+sign(v)+'</td>').join('')+'<td>'+r.improved+'/'+summary.songs+'</td></tr>'
+ }).join('');
+ const best=order[1], r=comparisons[best][f];
+ $('lead').textContent=names[best]+' had the lowest cost among the edits. Its change from the original was '+sign(r.change)+' bits per note. '+(r.seed_delta.every(v=>v<0)?'Costs fell in both runs.':r.seed_delta.every(v=>v>=0)?'Neither run improved on the original.':'The direction differed between seeds.')
+}
+function fields(input){
+ const base=summary.fields.original, alt=summary.fields[input], diff=alt.map((x,i)=>x-base[i]);
+ const max=Math.max(.000001,...diff.map(Math.abs));
+ $('costHeading').textContent='Where the loss changed · '+names[input];
+ $('costs').innerHTML=['Event type','Position or instruction','Pitch or instruction','Velocity','Duration'].map((name,i)=>{
+  const delta=diff[i], s=delta/max*46;
+  return '<tr><td>'+name+'</td><td>'+fixed(base[i])+'</td><td>'+fixed(alt[i])+'</td><td>'+sign(delta)+'</td><td><div class="bar" style="--ink:'+(delta<0?'#00694a':'#b64f1b')+';--x:'+(50+Math.min(s,0))+'%;--w:'+Math.abs(s)+'%;--dot:'+(50+s)+'%"><i></i><b></b></div></td></tr>'
+ }).join('')
+}
+function lines(){
+ const input=$('arm').value,isVal=$('kind').value!=='train', diff=$('kind').value==='diff', el=$('chart'), rect=el.getBoundingClientRect();
+ fields(input);
+ const d=devicePixelRatio||1,w=rect.width,h=rect.height;
+ el.width=Math.round(d*w);el.height=Math.round(d*h);const c=el.getContext('2d');c.scale(d,d);
+ const groups=[];
+ for(const a of ['original',input])for(const seed of seeds){
+  if(diff && a==='original')continue;
+  const base=new Map(curves.filter(r=>r[0]==='original'&&r[1]===seed&&r[4]!=='').map(r=>[r[2],r[4]]));
+  const pts=curves.filter(r=>r[0]===a&&r[1]===seed&&r[isVal?4:3]!=='').map(r=>[r[2],r[isVal?4:3]-(diff?base.get(r[2]):0),r[5]]);
+  groups.push({a,seed,pts})
+ }
+ const all=groups.flatMap(g=>g.pts), ys=all.map(p=>p[1]);
+ if(diff)ys.push(0);
+ const delta=Math.max(.00001,Math.max(...ys)-Math.min(...ys)),lo=Math.min(...ys)-delta*.06,hi=Math.max(...ys)+delta*.06;
+ const first=Math.min(...all.map(p=>p[0])),last=Math.max(...all.map(p=>p[0]));
+ const X=u=>55+(w-86)*(u-first)/(last-first||1),Y=y=>18+(h-56)*(hi-y)/(hi-lo);
+ c.fillStyle='#d9e7d9';c.font='11px ui-monospace,monospace';c.textAlign='right';c.textBaseline='middle';
+ for(let i=0;i<5;i++){
+  const y=lo+i*(hi-lo)/4;c.fillText(y.toFixed(diff?3:2),45,Y(y));c.strokeStyle='#39544d';
+  c.beginPath();c.moveTo(55,Y(y));c.lineTo(w-28,Y(y));c.stroke()
+ }
+ if(diff){c.strokeStyle='#ffbf95';c.beginPath();c.moveTo(55,Y(0));c.lineTo(w-28,Y(0));c.stroke()}
+ c.textAlign='center';
+ const ticks=isVal?[...new Set(all.map(p=>p[0]))]:Array.from({length:5},(_,i)=>Math.round(first+(last-first)*i/4));
+ for(const u of ticks)c.fillText(pretty(u),X(u),h-19)
+ for(const {a,seed,pts} of groups){
+  c.strokeStyle=c.fillStyle=a==='original'?'#ffbf95':'#ddff8b';c.lineWidth=2;c.setLineDash(seed===seeds[0]?[]:[6,5]);
+  c.beginPath();pts.forEach(([u,y])=>c.lineTo(X(u),Y(y)));c.stroke();c.setLineDash([]);
+  if(isVal)for(const [u,y,full] of pts){c.beginPath();c.arc(X(u),Y(y),4,0,Math.PI*2);if(full)c.fill();else c.stroke()}
+ }
+ $('label').textContent='● '+names[input];$('seeds').textContent='Solid '+seeds[0]+' · dashed '+seeds[1];
+ $('label').style.color='#00694a';$('label').previousElementSibling.style.color='#a7451e';
+ $('detail').textContent='Horizontal axis shows training updates. '+(diff?'Below the orange zero line, the edit costs fewer bits per note than its matched control. ':'Vertical axis shows bits per note. ')+(isVal?'Filled points use all validation songs. Hollow points use the same smaller sample for a given seed. Training-time precision differs slightly from the full-precision final check above.':'Each point is a logged batch. Batch composition can move loss sharply between updates.');
+ el.setAttribute('aria-label','Loss by step for '+names[input]+' and control from updates '+first+' through '+last)
+}
+$('exposure').innerHTML=jobs.map(key=>{
+ const d=summary.exposure[key], m=d.by_transform||{}, [a,s]=key.split('-');
+ return '<tr><td>'+names[a]+'</td><td>'+s+'</td>'+[d.synthetic_windows,m.answers,m.thin,m.dynamics,m.articulation,d.extra_targets].map(v=>'<td>'+pretty(v||0)+'</td>').join('')+'</tr>'
+}).join('');
+$('arm').onchange=()=>{table();lines()};$('kind').onchange=lines;$('field').onchange=table;
+window.addEventListener('resize',lines);table();lines()
+</script>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Score · Validation loss</title>
+<style>
+*{box-sizing:border-box}body{max-width:920px;margin:3% auto;padding:20px;color:#192f27;background:#f8f6f1;font:16px/1.5 system-ui,sans-serif}
+header,nav,.stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header,.small{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.55px}
+header{border-bottom:1px solid;padding-bottom:12px}h1{font:normal clamp(35px,6vw,57px)/1.07 Georgia,serif;letter-spacing:-.043em;margin:28px 0 8px}p{margin:0;color:#58675d}
+nav{margin:25px 0 12px}button{padding:9px 16px;border:1px solid #9faea6;border-radius:6px;cursor:pointer;background:transparent;color:inherit;font:inherit;font-size:14px}
+button[aria-pressed=true]{color:white;background:#153b30;border-color:#153b30}
+button+button{margin-left:7px}label{font-size:14px}input{accent-color:#036650}#chart{position:relative;margin:10px 0 0;background:#fffefa;border:1px solid #e2e4dd}
+canvas{display:block;width:100%;height:clamp(260px,43vw,355px)}
+#pos{position:absolute;inset:0;width:100%;margin:0;cursor:crosshair;opacity:0}
+#chart:focus-within{outline:2px solid #23664f}
+.stats{border-bottom:1px solid #babfb7;padding:15px 0 20px;align-items:flex-start;font-size:13px;font-weight:600}
+.stats div{min-width:105px}strong{display:block;font:normal clamp(29px,4vw,40px)/1.5 Georgia,serif;font-variant-numeric:tabular-nums}
+#best{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin-top:16px}
+#best button{background:transparent;color:inherit;padding:5px 9px;border-radius:4px;font-size:13px}
+footer{padding-top:16px;font-size:14px}.a{color:#98512d}.b{color:#00634f}
+@media(max-width:565px){body{padding:14px}.stats div{width:44%}.stats{gap:4px}header{font-size:10px}}
+</style>
+<header><span>Score studies</span><span>Classical &nbsp; / &nbsp; pretraining</span></header>
+<h1>Validation loss</h1>
+<p>Bits per sounding note on the same 81 movements. Lower is better.</p>
+<nav><div id="seeds"></div><label><input id="zoom" type="checkbox"> Zoom in from step 1,500</label></nav>
+<div id="chart"><canvas id="cv"></canvas><input id="pos" type="range" min="0" max="1" value="0" aria-label="Select update"></div>
+<div class="stats" aria-live="polite">
+<div>Training step<strong id="step"></strong></div><div class="a">Llama<strong id="llama"></strong></div><div class="b">Qwen3<strong id="qwen"></strong></div><div>Qwen3 − Llama<strong id="gap"></strong></div>
+</div>
+<div id="best"><span>Lowest loss</span><button id="bestL"></button><button id="bestQ"></button></div>
+<footer><p>Move over the chart or use the arrow keys to inspect each checkpoint. Each dot covers all 227,273 validation notes. Each update uses eight windows of up to 8,192 events.</p></footer>
+<script>
+const data=__DATA__, $=x=>document.getElementById(x);
+let seed=Object.keys(data)[0],points=[];
+const plot=$('cv'), slider=$('pos');
+function setup(s){
+ seed=s;points=data[s].filter(row=>!$('zoom').checked||row[0]>=1500);
+ if(!points.length){$('zoom').checked=false;points=data[s]}
+ for(const b of $('seeds').children)b.setAttribute('aria-pressed',String(b.value===s));
+ for(const [id,name,j] of [['bestL','Llama',1],['bestQ','Qwen3',2]]){
+   const point=data[s].reduce((a,b)=>a[j]<=b[j]?a:b),btn=$(id);
+   btn.textContent=name+' '+point[j].toFixed(3)+' at step '+point[0].toLocaleString('en-US');
+   btn.onclick=()=>{
+    if(!points.includes(point)){$('zoom').checked=false;setup(s)}
+    slider.value=points.indexOf(point);draw()
+   }
+ }
+ slider.max=points.length-1;slider.value=slider.max;draw();
+}
+function draw(){
+ const w=plot.clientWidth,h=plot.clientHeight,r=devicePixelRatio||1;
+ plot.width=w*r;plot.height=h*r;const ctx=plot.getContext('2d');ctx.scale(r,r);
+ const cur=Number(slider.value), [step,a,b]=points[cur];
+ const zoom=$('zoom').checked,lo=3,hi=zoom?4.6:10;
+ const X=i=>39+i*(w-65)/Math.max(1,points.length-1), Y=y=>18+(hi-y)*(h-57)/(hi-lo);
+ ctx.font='12px system-ui';ctx.textAlign='right';ctx.fillStyle='#52665f';
+ for(let i=0;i<=(zoom?8:7);i++){
+   const tick=lo+i*(zoom?0.2:1);ctx.fillStyle='#52665f';ctx.fillText(tick.toFixed(zoom?1:0),31,Y(tick)+4);
+   ctx.fillStyle='#dce2dc';ctx.fillRect(39,Y(tick),w-64,1);
+ }
+ ctx.textAlign='center';ctx.fillStyle='#52665f';
+ const stride=Math.max(1,Math.ceil(points.length*51/(w-65)));
+ points.forEach(([s],i)=>{if((points.length-1-i)%stride===0)ctx.fillText(s,X(i),h-15)});
+ ctx.fillStyle='#536960';ctx.fillRect(X(cur),14,1,h-49);
+ for(const [j,color] of [[1,'#a05530'],[2,'#00634f']]){
+   ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.4;
+   if(j===1)ctx.setLineDash([6,3]);
+   points.forEach((p,i)=>ctx.lineTo(X(i),Y(p[j])));ctx.stroke();ctx.setLineDash([]);
+   points.forEach((p,i)=>{ctx.beginPath();ctx.fillStyle=color;ctx.arc(X(i),Y(p[j]),i===cur?5:3,0,Math.PI*2);ctx.fill()});
+ }
+ $('step').textContent=step.toLocaleString('en-US');$('llama').textContent=a.toFixed(3);
+ $('qwen').textContent=b.toFixed(3);$('gap').textContent=(b-a).toFixed(3);
+ slider.setAttribute('aria-valuetext','Step '+step+', Llama '+a.toFixed(3)+', Qwen3 '+b.toFixed(3));
+}
+for(const s of Object.keys(data)){const b=document.createElement('button');b.value=s;b.textContent='Seed '+s;b.onclick=()=>setup(s);$('seeds').append(b)}
+$('zoom').onchange=()=>setup(seed);window.onresize=draw;slider.oninput=draw;
+slider.onpointermove=e=>{if(e.pointerType==='mouse'){const i=Math.round((e.offsetX-39)*slider.max/(plot.clientWidth-65));slider.value=i;draw()}};
+setup(seed);
+</script></html>

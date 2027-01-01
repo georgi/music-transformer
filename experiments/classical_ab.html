@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the score turns · Classical A/B</title>
+<style>
+:root{--ink:#17251f;--muted:#576961;--line:#c8cdc3;--green:#00634f;--warm:#ab522e;--paper:#f5f3ed}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px 28px 48px;max-width:970px;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,.row,.tools,.playback,nav,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header,.small{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.55px}
+header{border-bottom:1px solid var(--ink);padding-bottom:13px}
+.brand{display:flex;align-items:center;gap:11px}
+.staff{width:37px;height:17px;background:repeating-linear-gradient(currentColor 0 1px, transparent 1px 4px);position:relative}
+.staff:before,.staff:after{content:"";position:absolute;background:var(--ink);width:9px;height:6px;top:7px;left:5px;border-radius:60%;transform:rotate(-25deg)}
+.staff:after{left:23px;top:2px}
+h1,h2{font:normal clamp(38px,6.2vw,63px)/1.07 Georgia,serif;letter-spacing:-.043em;margin:28px 0 10px}
+h2{font-size:clamp(25px,4vw,36px);letter-spacing:-.025em;margin:10px 0}
+p{margin:0;color:var(--muted);max-width:76ch}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:1px solid var(--line);padding:9px 16px;border-radius:6px;background:transparent;font-size:14px;font-weight:550;min-height:43px}
+button:hover,a:hover{color:var(--green);border-color:var(--green)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #c46539;outline-offset:3px}
+nav{margin:24px 0 30px;border-bottom:1px solid var(--line);gap:0;justify-content:space-between}
+nav button{padding:10px 2px 12px;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted)}
+nav button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
+.small{color:var(--green)}
+#piece{min-height:1.3em}
+#note{font-size:14px}
+.legend{font-size:13px;color:var(--muted);margin:18px 0 8px;gap:18px}
+.legend span:before{display:inline-block;content:"";width:13px;height:8px;margin-right:6px;border-radius:2px;background:var(--green)}
+.legend .human:before{background:#828d85}
+[hidden]{display:none!important}
+#chart{position:relative;cursor:crosshair;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fffdf9}
+canvas{display:block;width:100%;height:clamp(125px,25vw,195px)}
+#cursor{position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--warm);pointer-events:none}
+#cursor:before{content:"";position:absolute;top:0;left:-4px;border:5px solid transparent;border-top:7px solid var(--warm)}
+#range{position:absolute;inset:0;opacity:0;width:100%;margin:0;cursor:pointer}
+#chart:focus-within{outline:2px solid var(--warm)}
+.playback{margin-top:16px;justify-content:space-between}
+#play{background:var(--ink);color:white;min-width:110px;border-color:var(--ink)}
+button.take[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.take{min-width:58px}
+#elapsed{font:13px ui-monospace,monospace;color:var(--muted)}
+#reveal{margin-left:auto;padding-inline:0;color:var(--green);border:0;text-decoration:underline;text-underline-offset:4px}
+#names{font-weight:600}
+.details{border-top:1px solid var(--line);margin-top:19px;padding-top:9px;font-size:14px}
+#vote{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+#vote button[aria-pressed=true]{color:white;background:var(--ink)}
+#vote p{font-size:14px;margin-top:8px}
+#vote .row{margin-bottom:10px}
+#vote .tools{gap:7px}
+#ai{border-left:3px solid var(--green);padding:3px 0 3px 12px}
+#reveal:disabled{color:var(--muted);text-decoration:none;cursor:default}
+footer{margin-top:24px;border-top:1px solid var(--ink);padding-top:14px}
+footer p{font-size:13px}
+a{font-size:13px;text-underline-offset:3px}
+@media(max-width:620px){body{padding:18px 16px 30px}nav{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 20px;gap:2px 8px}nav button{font-size:13px}header{font-size:10px}.tools,.playback{gap:7px}.tools button{padding-inline:13px}#elapsed{font-size:12px}#play{min-width:88px}#reveal{margin-left:0}.playback{row-gap:12px}.details{margin-top:13px}#names{width:100%;order:1}#piece{min-height:0}}
+</style>
+<header><span class="brand"><i class="staff" aria-hidden="true"></i>Score studies</span><span>Classical &nbsp; / &nbsp; A &amp; B</span></header>
+<main>
+<h1>Where the score turns</h1>
+<p>Two models trained on the same classical scores. Switch between A and B as you listen. Which one brings a musical idea back at the right moment?</p>
+<nav id="list" aria-label="Listening pairs"></nav>
+<section aria-label="Player">
+<div class="row"><span id="kicker" class="small"></span><span id="position" class="small"></span></div>
+<h2 id="piece"></h2>
+<p id="note"></p>
+<div class="legend"><span class="human" id="human">Written opening</span><span id="model">Generated continuation</span></div>
+<div id="chart"><canvas id="roll" aria-label="Piano roll with bar divisions"></canvas><div id="cursor"></div>
+<input id="range" type="range" step="0.05" min="0" max="1" value="0" aria-label="Seek through the score">
+</div>
+<audio id="sound" preload="auto"></audio>
+<div class="playback">
+<div class="tools"><button id="play">Play A</button><span id="elapsed"></span></div>
+<div class="tools"><button id="jump">To bar 17</button><button id="intro">Start over</button></div>
+</div>
+<div class="row details">
+<div class="tools"><button class="take" id="a">A</button><button class="take" id="b">B</button></div>
+<span id="names" aria-live="polite"></span><button id="reveal">Reveal models</button>
+</div>
+<div id="vote" hidden>
+<div class="row"><strong>Which continuation works better?</strong><span id="tally" class="small"></span></div>
+<div class="tools" id="choices" role="group" aria-label="Your choice"></div>
+<p id="ai" hidden aria-live="polite"></p>
+</div>
+</section>
+</main>
+<footer class="row"><p id="about">Order randomized per pair. All recordings use the same MIDI synthesizer at 100 BPM.</p><div class="tools"><a id="mp3">Save audio</a><a id="midi">Save MIDI</a><a id="votes" hidden download="listening-choices.json">Save choices</a></div></footer>
+<script>
+const data=__EXAMPLES__;
+const $=s=>document.getElementById(s), audio=$("sound");
+const pilot=!!data[0].vote, picks=Array(data.length).fill(null);
+function flip(s){return s==="A"?"B":s==="B"?"A":s}
+if(pilot){
+ const order=crypto.getRandomValues(new Uint8Array(data.length));
+ data.forEach((p,i)=>{
+  p.flipped=!!(order[i]&1);
+  if(p.flipped){p.takes.reverse();p.vote.pick=flip(p.vote.pick)}
+  p.vote.reason=p.vote.reason.replace(/\{([AB])\}/g,(_,s)=>p.flipped?flip(s):s);
+ });
+}
+const labels=pilot?data.map((_,i)=>"Pair "+(i+1)):["String quartet","Song","Symphony","Original I","Original II"];
+const composers=["Felix Mendelssohn","Liza Lehmann","Johannes Brahms"];
+let index=0,side=0,pair,take,shown=false,frame=0;
+const clock=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+const letter=()=>side?"B":"A";
+const txt=(id,t)=>{$(id).textContent=t};
+const active=(b,x)=>b.setAttribute("aria-pressed",String(x));
+function draw(){
+ const canvas=$("roll"),w=canvas.clientWidth,h=canvas.clientHeight,r=window.devicePixelRatio||1;
+ canvas.width=w*r;canvas.height=h*r;
+ const ctx=canvas.getContext("2d");ctx.scale(r,r);
+ const x=t=>t*w/take.seconds, n=take.voices.flatMap(v=>v[1].map(a=>a[2])),lo=Math.min(...n),hi=Math.max(...n);
+ if(pair.boundary){ctx.fillStyle="#eceee9";ctx.fillRect(0,0,x(pair.boundary),h)}
+ take.starts.forEach((s,i)=>{
+  ctx.fillStyle=i%4?"#ecece5":"#ccd1ca";ctx.fillRect(x(s),0,1,h);
+  if(i%(w<540?8:4)===0&&i<take.starts.length-1){ctx.fillStyle="#60776a";ctx.font="10px monospace";ctx.fillText(String(i+1),x(s)+4,13)}
+ });
+ const dy=(h-31)/(hi-lo+1);
+ for(const [,notes] of take.voices)for(const [start,len,pitch,velocity] of notes){
+  ctx.fillStyle=start<pair.boundary-0.005?"#6b796e":"#00634f";
+  ctx.globalAlpha=.52+.48*velocity/127;
+  ctx.fillRect(x(start),20+(hi-pitch)*dy,Math.max(1.2,x(len)-.6),Math.max(1.6,Math.min(5,dy*.9)));
+ }
+ ctx.globalAlpha=1;
+ if(pair.boundary){ctx.fillStyle="#00634f";ctx.fillRect(x(pair.boundary),0,1.8,h)}
+}
+function tick(){
+ const t=audio.currentTime||0;
+ $("range").value=t;$("cursor").style.left=Math.min(100,t/take.seconds*100)+"%";
+ txt("elapsed",clock(t)+" / "+clock(take.seconds));
+ const bar=Math.min(take.starts.length-1,take.starts.filter(s=>s<=t).length);
+ txt("position","Bar "+bar+" of "+(take.starts.length-1));
+ txt("play",(audio.paused?"Play ":"Pause ")+letter());
+}
+function loop(){tick();if(!audio.paused)frame=requestAnimationFrame(loop)}
+if(pilot){
+ document.title="A second ear · Classical A/B";
+ document.querySelector("h1").textContent="A second ear";
+ document.querySelector("h1 + p").textContent="Each pair starts with the same 16 bars. Switch between A and B as you listen. Choose once per pair to see the sources and compare your vote with the AI listener’s.";
+ txt("about","Order randomized on load. Both takes use the same synthesizer at 100 BPM. Save your choices before reloading or closing this tab.");
+ $("vote").hidden=false;
+ for(const [key,label] of [["A","Prefer A"],["B","Prefer B"],["Tie","Tie"],["Unsure","Unsure"]]){
+  const b=document.createElement("button");
+  b.textContent=label;b.value=key;
+  b.onclick=()=>{if(!picks[index]){picks[index]=key;reveal()}};
+  $("choices").append(b);
+ }
+}
+function reveal(){
+ txt("names",shown?pair.takes.map((v,i)=>(i?"B · ":"A · ")+v.player).join("     /     "):"");
+ if(pilot){
+  const n=picks.filter(Boolean).length;
+  txt("tally",n+" of "+picks.length+" choices");
+  for(const b of $("choices").children){
+   active(b,picks[index]===b.value); b.disabled=!!picks[index];
+  }
+  $("reveal").disabled=!picks[index];
+  txt("reveal",shown?"Hide comparison":picks[index]?"Reveal comparison":"Vote to reveal");
+  $("ai").hidden=!shown;
+  txt("ai",shown?"AI listener · "+pair.vote.pick+" — "+pair.vote.reason:"");
+  $("votes").hidden=!n;
+  $("votes").href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(data.map((p,j)=>({pair:p.id,id:p.identity,pick:picks[j],canonicalPick:p.flipped?flip(picks[j]):picks[j]})),null,2));
+  return;
+ }
+ txt("reveal",shown?"Hide models":"Reveal models");
+}
+function seek(t){audio.currentTime=Math.max(0,Math.min(t,take.seconds));tick()}
+async function play(){try{await audio.play()}catch(e){if(e.name!=="AbortError")txt("note","Playback failed. Try the audio download.")}}
+function select(i,s,keep){
+ const t=keep?audio.currentTime:0, playing=keep&&!audio.paused;
+ audio.pause();cancelAnimationFrame(frame);index=i;side=s;
+ pair=data[i];take=pair.takes[s];if(!keep)shown=false;
+ Array.from($("list").children).forEach((el,k)=>active(el,k===i));
+ active($("a"),!s);active($("b"),!!s);
+ txt("kicker","Pair 0"+(i+1)+" / 05   ·   "+(pair.boundary?"Same opening":"Length only"));
+ if(pilot){
+  txt("piece","What follows the opening?");
+  txt("note","Listen for changes in the theme, the pacing and how the phrases fit together.");
+ }else{
+  txt("piece",pair.boundary?"After "+composers[i]:take.title);
+  txt("note",pair.boundary?take.title+" · Both players hear 16 bars. Their own music begins at bar 17.":"Both players choose their own instruments and notes from a request for 48 bars. Seed "+pair.id+".");
+ }
+ $("human").hidden=!pair.boundary;$("jump").hidden=!pair.boundary;
+ txt("model",pilot?"Continuation":pair.boundary?"Generated continuation":"Generated score");
+ const base="score-"+pair.id+"-"+letter();
+ for(const ext of ["mp3","midi"]){
+  $(ext).download=base+"."+(ext==="mp3"?"mp3":"mid");
+  $(ext).href="data:audio/"+(ext==="mp3"?"mpeg":"midi")+";base64,"+take[ext];
+ }
+ audio.src=$("mp3").href;$("range").max=take.seconds;
+ seek(t>=take.seconds?0:t);draw();reveal();if(playing)play();
+}
+labels.forEach((l,i)=>{const b=document.createElement("button");b.textContent=l;b.onclick=()=>select(i,0,false);$("list").append(b)});
+$("play").onclick=()=>audio.paused?play():audio.pause();
+$("intro").onclick=()=>seek(0);$("jump").onclick=()=>seek(pair.boundary);
+$("a").onclick=()=>{if(side)select(index,0,true)};
+$("b").onclick=()=>{if(!side)select(index,1,true)};
+$("reveal").onclick=()=>{shown=!shown;reveal()};
+$("range").oninput=e=>seek(Number(e.target.value));
+audio.onplay=()=>{cancelAnimationFrame(frame);loop()};
+audio.onpause=()=>{cancelAnimationFrame(frame);tick()};
+audio.onended=tick;audio.onseeked=tick;
+window.onresize=draw;
+select(0,0,false);
+</script>
+</html>

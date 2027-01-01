@@ -1,0 +1,912 @@
+{
+  "classifier_sha256": "9867fc532be1fc9604646e6dc2c7c015be79bb08cc86aec227de312feeb99f65",
+  "folds": 5,
+  "importance": {
+    "bar_spread": 0.15588431809803982,
+    "bars": 0.008934632659465702,
+    "chord_adjacency": 0.0033653347096849052,
+    "collapse": 0.12158525196582431,
+    "cyclic_share": 0.06731913426961743,
+    "distinct_bars": 0.022687932508777625,
+    "drum_share": 0.062106966752888175,
+    "duration_entropy": 0.0013400546330505228,
+    "empty_fraction": 0.014380450019390143,
+    "empty_run": 0.0012039643783063531,
+    "end_load": 0.22042429489856663,
+    "fx_share": 0.0,
+    "grid_entropy": 0.01770292233524808,
+    "held_overlap": 0.01118391767842237,
+    "large_stack_share": 0.0,
+    "last_two_density": 0.027264538512003885,
+    "loop_run_share": 0.0,
+    "melody_leaps": 0.027434574893948956,
+    "notes": 0.006648704823123203,
+    "off_beat_share": 0.03481961134997581,
+    "pitch_class_entropy": 0.03458543248920506,
+    "pitch_classes_bar": 0.009784453403487938,
+    "pitch_entropy": 0.015399167862416779,
+    "pitch_max_share": 0.007083464191728844,
+    "pitched": 0.003666403225493087,
+    "pitched_bar_fraction": 0.0,
+    "pitched_density": 0.0036864112993750713,
+    "players": 0.0026795550709333787,
+    "quiet_run": 0.0,
+    "stack_peak": 0.013687908644422956,
+    "texture_mean": 0.010135544066955863,
+    "texture_peak": 0.02140346931166671,
+    "tiny_parts": 0.0022264002169133314,
+    "unison": 0.020948180683491944,
+    "vel_entropy": 0.026167759617582612,
+    "vel_spread": 0.01575663271839229,
+    "very_short_share": 0.0044453671504167385,
+    "voice_dominance": 0.004057245561183457
+  },
+  "repeats": 5,
+  "review_cutoff": null,
+  "scores": [
+    {
+      "score": 0.06942183065549518,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q001",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.2101937574105886,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q002",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.23897770778552205,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q003",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.0336542045589083,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q006",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.09895893715335113,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q007",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.07663788183905544,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q008",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.13734621218101872,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q010",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.021281415576151624,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q011",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.11438921374930791,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q012",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.22447818043307016,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q014",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.18634526337815602,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q015",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.04082389975348198,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q016",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.13052028053380596,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q017",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.030019908214170214,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q018",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.41503274531838696,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q019",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.15317301276041234,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q020",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.23761146318491674,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q021",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.07494454112502685,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q022",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.022716102926106145,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q023",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.021171215023714066,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q024",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.0335962413706023,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q026",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.02295993417952998,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q027",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.041766096399294,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q028",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.10544937926051519,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q029",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.03617865145403398,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q031",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.032183125060861885,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q032",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.07475856811252912,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q033",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.45617359476350766,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q035",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.3862101253959985,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q037",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.07083490729669947,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q038",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.06221247920886094,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q039",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.05375228997780816,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q040",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.13429460225383896,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q041",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.031232069301096576,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q042",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.7209889694203622,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q043",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.1378636850733109,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q044",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.03299647194443427,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q045",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.0489542854255358,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q049",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.18700270716040102,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q050",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.07735542111443801,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q051",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.1829123003596327,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q052",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.042558593802920805,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q053",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.6007044116617734,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q054",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.05283755742450512,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q055",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.06465857372903636,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q058",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.12565819994162292,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q060",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.08637473307328947,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q061",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.018142570733928564,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q062",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.05386390734313425,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q063",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.02356179516843671,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q065",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.05500687368164411,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q072",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.020152253117172305,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q073",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.029648737838343514,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q074",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.0783760751875255,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q076",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.11191091700445799,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q079",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.20401777197833454,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q080",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.034167744336343814,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q081",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.13671044175662428,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q083",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.5816794321431742,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q084",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.14204692666087199,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q085",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.06946078174651,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q086",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.022863810482300795,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q088",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.03220082095418848,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q089",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.14415310594672143,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q090",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.28849685348850607,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q091",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.8929345072247653,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q093",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.07018476089034945,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q094",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.10231073705624713,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q095",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.08273729411067016,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q096",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.3843461416273393,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q099",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.1196330935576611,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q100",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.14660645469925426,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q102",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.18925553893690245,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q103",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.024160804017170866,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q105",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.1411453429383787,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q106",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.30343580795642666,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q107",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.05669160099002849,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q108",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.026281273770566715,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q109",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.02850700228703073,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q110",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.2169934870167884,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q112",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.11092488485787207,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q113",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.04632269071284145,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q114",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.2042175001808583,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q116",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.04899108395019359,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q117",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.03160361223629704,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q120",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.013732032556900262,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q121",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.11669388158274059,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q122",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.08211536413641832,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q123",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.09627098021506116,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q124",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.06265094900918416,
+      "source": "lmd-full",
+      "stratum": "challenge",
+      "uid": "Q127",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.039194202926138136,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q128",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.4993445213928034,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q129",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.2933427611857913,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q130",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.19759692731620682,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q131",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.03042419386619364,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q133",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.10038846748865952,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q134",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.050617788010319596,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q136",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.041237722079528076,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q137",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.027332548678910933,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q139",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.028631710833017333,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q140",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.06724077175755352,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q141",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.07384724094769461,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q142",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.036801207810737833,
+      "source": "pdmx",
+      "stratum": "challenge",
+      "uid": "Q143",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.20657518437117556,
+      "source": "pdmx",
+      "stratum": "random",
+      "uid": "Q144",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.05378122198971822,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q145",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.344197565709523,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q146",
+      "verdict": "bad"
+    },
+    {
+      "score": 0.14728768900010952,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q147",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.07046208274544269,
+      "source": "clean",
+      "stratum": "challenge",
+      "uid": "Q148",
+      "verdict": "keep"
+    },
+    {
+      "score": 0.05252936203974029,
+      "source": "lmd-full",
+      "stratum": "random",
+      "uid": "Q149",
+      "verdict": "borderline"
+    },
+    {
+      "score": 0.04108673661697743,
+      "source": "clean",
+      "stratum": "random",
+      "uid": "Q150",
+      "verdict": "borderline"
+    }
+  ],
+  "summary": {
+    "auc": 0.6521739130434783,
+    "average_precision": 0.24202797218042094,
+    "bad": 18,
+    "baseline_ap": 0.16363636363636364,
+    "brier": 0.1513243545075705,
+    "half": {
+      "false_positives": [
+        "Q043",
+        "Q054",
+        "Q084",
+        "Q093"
+      ],
+      "fn": 18,
+      "fp": 4,
+      "missed": [
+        "Q010",
+        "Q015",
+        "Q020",
+        "Q021",
+        "Q027",
+        "Q029",
+        "Q035",
+        "Q044",
+        "Q050",
+        "Q051",
+        "Q052",
+        "Q060",
+        "Q096",
+        "Q107",
+        "Q133",
+        "Q140",
+        "Q142",
+        "Q146"
+      ],
+      "precision": 0.0,
+      "precision_wilson95": [
+        0.0,
+        0.4898908364545973
+      ],
+      "recall": 0.0,
+      "recall_wilson95": [
+        0.0,
+        0.17587922364665765
+      ],
+      "tn": 88,
+      "tp": 0
+    },
+    "n": 110,
+    "top_ten": {
+      "false_positives": [
+        "Q019",
+        "Q037",
+        "Q043",
+        "Q054",
+        "Q084",
+        "Q093",
+        "Q099",
+        "Q129"
+      ],
+      "fn": 16,
+      "fp": 8,
+      "missed": [
+        "Q010",
+        "Q015",
+        "Q020",
+        "Q021",
+        "Q027",
+        "Q029",
+        "Q044",
+        "Q050",
+        "Q051",
+        "Q052",
+        "Q060",
+        "Q096",
+        "Q107",
+        "Q133",
+        "Q140",
+        "Q142"
+      ],
+      "precision": 0.2,
+      "precision_wilson95": [
+        0.05668215145437522,
+        0.5098375284633582
+      ],
+      "recall": 0.1111111111111111,
+      "recall_wilson95": [
+        0.031019522645612366,
+        0.32799765130178804
+      ],
+      "tn": 84,
+      "tp": 2
+    }
+  }
+}

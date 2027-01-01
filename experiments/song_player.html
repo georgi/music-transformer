@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full song · Music Transformer</title>
+<style>
+:root{color-scheme:light;--text:#142d32;--muted:#506568;--paper:#f4f3ee;--green:#00675c;--orange:#b33a20;--line:#c8d1cd;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{max-width:1136px;margin:auto;background:var(--paper);color:var(--text);padding:30px 38px 55px;font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-underline-offset:4px}header,.row,.pillbox,.downloads,.transport,footer,.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header,footer,.row{justify-content:space-between}header,.micro,.kicker,small,footer,output,.legend{font:12px/1.45 var(--mono)}
+header{border-bottom:1px solid var(--text);padding-bottom:17px}
+header b,.kicker{letter-spacing:.08em;font-weight:650}
+footer{border-top:1px solid var(--line);margin-top:42px;padding-top:16px;gap:15px}
+footer,small,.muted,.micro,.legend{color:var(--muted)}
+.downloads{gap:20px}.kicker{text-transform:uppercase;color:var(--green)}
+.hero{display:grid;grid-template-columns:1.04fr 1fr;align-items:end;gap:6%;margin:50px 0 29px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(43px,6.1vw,72px);line-height:1.02;letter-spacing:-.06em;font-weight:620;margin:9px 0 2px;text-wrap:balance}
+h2{font-size:clamp(25px,3.8vw,33px);line-height:1.15;letter-spacing:-.04em;font-weight:590}
+h3{font-size:18px;letter-spacing:-.022em;font-weight:600}.hero p{font-size:17px;margin:10px 0 0}
+button,select{font:inherit;font-size:14px;cursor:pointer;background:var(--paper);color:inherit;border:1px solid #879691;border-radius:5px;padding:8px 13px}
+button:hover{background:#e2ebe4}select{max-width:100%}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #df7847;outline-offset:3px}
+.transport{position:sticky;z-index:3;top:6px;flex-wrap:nowrap;gap:17px;background:#102d32;color:#f8f6ec;padding:17px 22px;border-radius:8px}
+.transport button{background:transparent;color:inherit;border:none;padding:0;line-height:0}
+.transport svg{width:21px;height:21px;fill:currentColor}#play{border-radius:50%;height:44px;width:44px;flex:none;background:#a0e9ca;color:#102d32}
+#pause,.playing #triangle{display:none}.playing #pause{display:block;margin:auto}
+input[type=range]{cursor:pointer;accent-color:#9ee4c5;min-width:40px;flex:1}
+#time{min-width:93px;text-align:right}#now{color:#a0e9ca;min-width:58px}
+.arr{margin:37px 0 32px}.legend{gap:16px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;background:var(--green);margin-right:6px}.legend .return::before{background:var(--orange)}
+canvas{height:auto;display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+#parts{margin-top:18px}
+#status{border-top:1px solid var(--line);margin-top:12px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;padding:15px 0 0;font-size:14px}
+#status h3{margin-bottom:3px}#status small{display:block;margin-bottom:7px}
+#choice{color:var(--green);margin:7px 0 0}
+#remove{font-size:13px;padding:5px 8px}#counter{margin-top:6px}
+#plan{margin-top:18px;border-top:1px solid var(--line);padding:16px 0 0;align-items:flex-start}
+#plan p{margin:4px 0;font-size:15px}
+#plan small{display:block;color:var(--muted);max-width:62ch}
+#hearPlan{border-color:var(--green);color:var(--green);margin-top:8px}
+#planned{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.form{border-top:1px solid var(--line);padding-top:34px}
+.form .row{margin-bottom:15px}.form select{font-size:15px;padding:7px 10px}
+.chart{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6%;align-items:center}
+figure{min-width:0}#heat{aspect-ratio:1/1}
+aside p{max-width:53ch;font-size:15px}p+p{margin-top:12px}
+#match{font-size:clamp(27px,4vw,36px);line-height:1.15;font-weight:600;letter-spacing:-.04em;margin:8px 0}
+.pillbox{gap:9px;margin:18px 0 12px}.pillbox button{border-color:var(--text);font-weight:550}
+#earlier{background:var(--text);color:var(--paper)}#later{background:var(--green);color:white;border-color:var(--green)}
+#score{font-weight:590}.chip{width:50px;height:8px;display:inline-block;background:linear-gradient(to right,#e9e9e0,#00675c);margin:0 6px}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;font-size:14px}
+summary{cursor:pointer;color:var(--green);font-weight:550;margin-bottom:8px}
+[hidden]{display:none!important}
+@media(max-width:720px){
+ body{padding:21px 17px 45px}.hero,.chart,#status{grid-template-columns:minmax(0,1fr);gap:18px}
+ .hero{margin:35px 0 22px}.hero p{font-size:16px}.transport{padding:12px;gap:9px}
+ #time{min-width:75px;font-size:11px}#now{min-width:auto;font-size:11px}#play{height:36px;width:36px}
+ .arr{margin:29px 0}.form{padding-top:27px}.legend{gap:11px}
+ aside{padding-top:4px}.downloads{gap:14px}.transport svg{width:18px;height:18px}
+}
+</style>
+</head>
+<body>
+<header><b>MUSIC TRANSFORMER / FULL SONG</b><div class="downloads"><a id="mp3">Audio ↓</a><a id="midi">MIDI ↓</a></div></header>
+<main>
+<div class="hero"><div><div class="kicker" id="model"></div><h1 id="title"></h1></div>
+<div><div class="micro" id="stats"></div><p id="guide"></p></div></div>
+<div class="transport">
+<button id="play" aria-label="Play"><svg id="triangle" viewBox="0 0 24 24"><path d="M7 3.8 20 12 7 20.2Z"/></svg><svg id="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+<button id="start" aria-label="Return to the beginning"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" d="M5 10a8 8 0 1 1 0 6M4 4v7h7"/></svg></button>
+<input id="seek" aria-label="Playback position" type="range" min="0" step=".001" value="0">
+<output id="now"></output><output id="time" for="seek"></output>
+</div>
+<audio id="audio" preload="auto"></audio>
+<p id="error" hidden>This player could not load the audio. Download it from the top of the page.</p>
+<section class="arr">
+<div class="row"><h2>Instrument parts</h2><div class="legend"><span id="written">Played</span><span id="copied" class="return">Reused</span></div></div>
+<canvas id="parts" tabindex="0" aria-label="Instrument rows by bar. Use left and right to move across bars, up and down to select an instrument."></canvas>
+<div id="status">
+<div><small id="at"></small><h3 id="instrument"></h3><div id="action"></div><p id="choice"></p></div>
+<div id="noReplay" class="muted">Select an instrument and a bar to hear that passage in the full arrangement. Darker cells have more attacks. Empty cells can include sustained notes.</div>
+<div id="ablation" hidden>
+<small>Replay without &nbsp;<select id="remove" aria-label="Memory to disable during replay"></select></small><div id="counter"></div>
+</div></div>
+<div id="plan" class="row" hidden><div><div class="kicker" id="intent"></div>
+<p id="actual"></p><small id="comparison"></small></div>
+<button id="against" hidden>Hear both bars</button></div>
+</section>
+<section class="form"><div class="row"><h2>Where does the music return?</h2>
+<select id="kind" aria-label="Comparison feature"><option value="notes">Pitched notes</option><option value="chroma">Pitch classes</option><option value="rhythm">Rhythm</option><option value="drums">Drums</option></select></div>
+<div class="chart">
+<figure><canvas id="heat" tabindex="0" aria-label="Bar similarity. Click a square or use arrow keys to select two passages."></canvas></figure>
+<aside>
+<div class="kicker" id="which">Compare two phrases</div>
+<div id="match"></div>
+<p id="score"></p>
+<div class="pillbox"><button id="earlier">Hear A</button><button id="later">Hear B</button><button id="both">Play A then B</button></div>
+<p class="micro">Less alike <i class="chip"></i> More alike</p>
+<p style="margin-top:22px">The two axes show the same bars. Pick a square to hear the passages side by side. A dark line parallel to the diagonal marks a sequence of similar bars. A solid block can mean the same figure kept going.</p>
+<p id="desc" class="muted"></p>
+<div id="planned" hidden>
+<div class="kicker">The first planned return</div>
+<p id="planSummary"></p><button id="hearPlan">Play all three phrases</button>
+</div>
+</aside>
+</div>
+</section>
+<details><summary>How to read this recording</summary>
+<p>The model generated the entire event sequence. The local General MIDI soundfont plays the result at 120 beats per minute. The encoder has no tempo channel. Audio level is normalized once for the complete piece.</p>
+<p>Each square compares two sets of attacks using the overlap divided by the union. Empty pairs have zero similarity. The phrase percentage averages aligned bars over the selected span. It does not evaluate melody or musical quality.</p>
+<p id="method"></p><p id="verified" class="micro"></p>
+<p id="guideMethod" hidden>The model generated the entire outline before writing any notes. Each bar gets a rough harmony label from the attacks, bass and note lengths. These are estimates, and seven or more instruments share one count. The planned return matches at least three out of four bar links across a contrasting passage. The comparison uses the actual played notes.</p>
+</details>
+</main><footer><span id="id"></span><span>Space to play or pause</span></footer>
+<script>
+"use strict";
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id),label=(id,text)=>{$(id).textContent=text};
+const N=data.bars.length, tracks=data.tracks,K=tracks.length, audio=$("audio"),fmt=v=>Math.floor(v/60)+":"+String(Math.floor(v%60)).padStart(2,"0"),pct=v=>(100*v).toFixed(1)+"%";
+const color={green:"#00675c",coral:"#b33a20",text:"#142d32",muted:"#506568",line:"#d5dcd7"};
+const clamp=(v,n)=>Math.max(0,Math.min(v,n-1));
+const mapData=tracks.map(t=>{
+ const counts=Array(N).fill(0);
+ for(const [b] of t.notes)counts[b]++;
+ return {counts,max:Math.max(...counts,1)};
+});
+const decisions=new Map((data.replay||[]).map(d=>[d.bar-1+":"+d.program,d]));
+const info=(i,j)=>decisions.get(i+":"+tracks[j].program);
+const stamp=i=>i<N?Math.min(data.duration,data.bars[i][0]):data.duration;
+document.title=data.title+" · Music Transformer";
+label("model",data.model+"  /  Seed "+data.seed+(data.step?"  /  Step "+data.step.toLocaleString("en-US"):""));
+label("title",data.title);label("guide",data.guide);
+label("stats",N+" bars  ·  "+data.notes.toLocaleString("en-US")+" notes  ·  "+K+(K===1?" instrument  ·  ":" instruments  ·  ")+fmt(Math.round(data.duration)));
+label("id","Weights "+data.weights.slice(0,12)+" · MIDI "+data.midi.slice(0,12)+(data.end?" · Natural ending":" · Generation cut off"));
+const source="data:audio/mpeg;base64,"+data.media,base="song-"+data.seed;
+audio.src=source;$("mp3").href=source;$("mp3").download=base+".mp3";
+$("midi").href="data:audio/midi;base64,"+data.midiData;$("midi").download=base+".mid";
+$("seek").max=data.duration;
+if(data.replay){
+ label("written","New notes");$("noReplay").hidden=true;
+ const names={no_parts:"Part summaries",no_form:"Bar summaries",no_outline:"Outline projection",no_pointer:"Part pointer",no_binding:"Direct choice",no_profile:"Reuse rates"};
+ for(const k of Object.keys(data.replay[0].reuse))if(names[k])$("remove").add(new Option(names[k],k));
+ $("ablation").hidden=!$("remove").options.length;
+ label("method","In the part view, orange cells show explicit references to an instrument’s earlier playing. Reuse probability sums all allowed references after sampling adjustments, conditional on that instrument starting a part. The counterfactual removes one memory projection for the entire prefix and rescores the same decisions. The audio always plays the original sample.");
+ const d=data.check;
+ label("verified",[(d.captured?d.captured+" live hidden states · lowest replay cosine "+d.min_cosine.toFixed(7):""),(d.max_probability_error!=null?"Largest probability error "+d.max_probability_error.toExponential(2):"")].filter(Boolean).join(" · "));
+}else{$("copied").hidden=true;label("method","Every note was generated as a separate event. The model used no explicit part references.")}
+let bar=0, inst=0, scale,heatBox,frame=0,queue=[],until=null;
+const roll=$("parts"),heat=$("heat"),modes={notes:"A match requires the same onset, instrument and pitch. Drums are excluded.",chroma:"This comparison uses pitch classes, ignoring octaves, timing and instrumentation.",rhythm:"An attack by the same instrument on the same grid position counts, even when the pitch changes.",drums:"Each hit uses its drum sound and grid position."};
+function canvas(el,h){
+ const w=el.clientWidth,ratio=Math.min(devicePixelRatio||1,3);
+ el.style.height=h+"px";el.width=Math.round(w*ratio);el.height=Math.round(h*ratio);
+ const c=el.getContext("2d");c.scale(ratio,ratio);c.font='11px ui-monospace,monospace';c.textBaseline="middle";
+ return [c,w]
+}
+function drawRoll(){
+ const step=K>18?19:25,H=step*K+31,[c,W]=canvas(roll,H),L=W<520?106:164,w=(W-L-3)/N;
+ scale={step,L,w};
+ c.fillStyle="#e1e9e1";c.fillRect(L+w*bar,23,Math.max(w,2),H);
+ const stride=[1,2,4,8,16,32,64,128,256].find(i=>w*i>=32)||256;
+ c.fillStyle=color.muted;c.textAlign="center";
+ for(let i=0;i<N;i+=stride){
+  const x=L+(i+.5)*w;
+  if(x>W-7)continue;
+  c.fillText(i+1,x,10);c.fillStyle="#dbe1db";c.fillRect(L+i*w,20,1,H-20);c.fillStyle=color.muted
+ }
+ c.textAlign="left";
+ for(let j=0;j<K;j++){
+  const y=24+step*j,row=mapData[j];
+  if(j===inst){c.fillStyle="#dce7e1";c.fillRect(0,y-1,L-9,step-1)}
+  c.fillStyle=j===inst?color.green:color.text;
+  let name=tracks[j].name;
+  if(c.measureText(name).width>L-19){while(name.length>2&&c.measureText(name+"…").width>L-19)name=name.slice(0,-1);name+="…"}
+  c.fillText(name,4,y+step/2-1);
+  c.fillStyle="#dbe1da";c.fillRect(L,y+step-2,W-L,1);
+  for(let i=0;i<N;i++){
+   const n=row.counts[i];
+   if(!n)continue;
+   c.fillStyle=info(i,j)?.lag?color.coral:color.green;
+   c.globalAlpha=.38+.62*Math.sqrt(n/row.max);
+   c.fillRect(L+i*w,y+2,Math.max(.7,w-Math.min(.85,.15*w)),step-6)
+  }
+  c.globalAlpha=1;
+ }
+ c.lineWidth=1.5;c.strokeStyle=color.text;c.strokeRect(L+bar*w,21,Math.max(w,2),H-22);
+ const r=info(bar,inst);
+ if(r?.lag){c.strokeStyle=color.coral;c.strokeRect(L+(bar-r.lag)*w,24+inst*step,Math.max(w,2),step-2)}
+}
+const guide=data.outline?.details,triplet=data.outline?.triplet;
+function harmony(v){
+ if(v===1)return "no pitched attacks";
+ return ["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"][(v-2)%12]+" "+["open","major","minor"][Math.floor((v-2)/12)]
+}
+function describePlan(){
+ if(!guide)return;
+ const p=guide[bar];$("plan").hidden=!p;
+ if(!p)return;
+ const count=n=>n===1?"1 part":(n===7?"7+":n)+" parts";
+ label("intent","Bar "+(bar+1)+(p.lag?"  /  Planned return to bar "+(bar+1-p.lag):"  /  New material planned"));
+ label("actual","Plan · "+harmony(p.harmony)+"  /  "+count(p.instruments));
+ label("comparison","Played · "+harmony(p.heard)+"  /  "+count(p.played)+(p.lag?"  /  "+pct(p.overlap)+" of pitched attacks overlap":""));
+ $("against").hidden=!p.lag;
+ if(p.lag)label("against","Play "+(bar+1-p.lag)+" then "+(bar+1))
+}
+function describe(){
+ describePlan();
+ const r=info(bar,inst),n=mapData[inst].counts[bar];
+ label("at","Bar "+(bar+1)+"  /  "+data.bars[bar][1]+"  /  "+fmt(stamp(bar)));
+ label("instrument",tracks[inst].name);
+ label("action",!n?"No new attacks in this bar.":(n===1?"One attack":n+" attacks")+(r?.lag?" · Reused from bar "+(bar+1-r.lag)+(r.root!==bar+1-r.lag?" · First written in bar "+r.root:""):(r?" · Newly written":"")));
+ label("choice",r?"Probability of this choice   "+pct(r.chosen):"");
+ const key=$("remove").value;
+ label("counter",r&&key?"The chance of reusing a part changed from "+pct(r.reuse.clean)+" to "+pct(r.reuse[key])+" when replayed without this input.":"Select a filled cell to inspect the model’s decision.");
+}
+function setPart(i,j,seek=true){
+ bar=clamp(i,N);inst=clamp(j,K);drawRoll();describe();
+ if(seek)go(stamp(bar))
+}
+$("remove").onchange=describe;
+roll.onclick=e=>{
+ const b=roll.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+ const i=x<scale.L?bar:Math.floor((x-scale.L)/scale.w);
+ setPart(i,Math.floor((y-24)/scale.step),x>=scale.L)
+};
+roll.onkeydown=e=>{
+ const v={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!v)return;
+ e.preventDefault();setPart(bar+v[0],inst+v[1],!!v[0])
+};
+const span=Math.min(4,Math.max(1,Math.floor(N/2)));
+let matrix,paint,A=0,B=0;
+function compute(){
+ const k=$("kind").value,events=Array.from({length:N},()=>new Set());
+ label("desc",modes[k]);
+ for(const tr of tracks)for(const [i,t,p] of tr.notes){
+   const drum=tr.program===-1;
+   if(k==="drums"?!drum:drum)continue;
+   const val=k==="chroma"?p%12:k==="rhythm"?t*129+tr.program:(t*129+tr.program+1)*128+p;
+   events[i].add(val);
+ }
+ matrix=new Float32Array(N*N);
+ paint=document.createElement("canvas");paint.width=paint.height=N;
+ const ctx=paint.getContext("2d"),im=ctx.createImageData(N,N);
+ for(let i=0;i<N;i++)for(let j=0;j<=i;j++){
+  let a=events[i],b=events[j],hits=0;if(a.size>b.size)[a,b]=[b,a];
+  for(const key of a)if(b.has(key))hits++;
+  const v=hits/Math.max(1,a.size+b.size-hits),t=Math.sqrt(v);
+  for(const idx of [i*N+j,j*N+i]){
+   matrix[idx]=v;
+   im.data.set([Math.round(233*(1-t)),Math.round(233-130*t),Math.round(224-132*t),255],idx*4)
+  }
+ }
+ ctx.putImageData(im,0,0);
+}
+function similarity(i,j){let sum=0;for(let t=0;t<span;t++)sum+=matrix[(i+t)*N+j+t];return sum/span}
+function best(){
+ if(data.phrases&&$("kind").value==="notes")return data.phrases.filter((_,k)=>k!==1);
+ let a=0,b=Math.max(0,N-span),peak=0;
+ for(let i=0;i+span<=N;i++)for(let j=i+Math.max(8,span);j+span<=N;j++){
+  const v=similarity(i,j);if(v>peak){a=i;b=j;peak=v}
+ }
+ return [a,b]
+}
+function drawHeat(){
+ const [c,W]=canvas(heat,heat.clientWidth),L=32,U=22,S=W-L-6,w=S/N;
+ heatBox={L,U,w};
+ c.imageSmoothingEnabled=false;c.drawImage(paint,L,U,S,S);c.fillStyle=color.muted;
+ const stride=[1,2,4,8,16,32,64,128].find(i=>w*i>=36)||128;
+ for(let t=0;t<N;t+=stride){
+  c.textAlign="right";c.fillText(t+1,L-8,U+(t+.5)*w);
+  c.textAlign="center";if(L+(t+.5)*w<W-7)c.fillText(t+1,L+(t+.5)*w,U-12);
+ }
+ c.strokeStyle=color.text;c.lineWidth=1.5;
+ c.beginPath();c.moveTo(L+(bar+.5)*w,U);c.lineTo(L+(bar+.5)*w,U+S);c.stroke();
+ c.strokeStyle="#c43714";c.lineWidth=2;
+ for(const [x,y] of [[A,B],[B,A]])c.strokeRect(L+x*w,U+y*w,Math.max(4,w*span),Math.max(4,w*span))
+}
+function compare(a,b){
+ A=clamp(a,N-span+1);B=clamp(b,N-span+1);
+ label("match","Bar "+(A+1)+" and "+(B+1));label("score",pct(similarity(A,B))+" average overlap across "+span+(span===1?" bar":" bars"));
+ label("which",data.phrases&&data.phrases[0]===A&&data.phrases[2]===B&&$("kind").value==="notes"?"Return after a contrasting passage":"Compare two phrases");
+ label("earlier","A · "+fmt(stamp(A)));label("later","B · "+fmt(stamp(B)));drawHeat()
+}
+heat.onclick=e=>{
+ const b=heat.getBoundingClientRect(),i=Math.floor((e.clientX-b.left-heatBox.L)/heatBox.w),j=Math.floor((e.clientY-b.top-heatBox.U)/heatBox.w);
+ compare(Math.min(i,j),Math.max(i,j))
+};
+heat.onkeydown=e=>{
+ const v={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!v)return;
+ e.preventDefault();compare(A+v[0],B+v[1])
+};
+$("kind").onchange=()=>{compute();compare(A,B)};
+function tick(){
+ const t=audio.currentTime;
+ if(until!=null&&t>=until-.015){if(queue.length)beginNext();else{until=null;audio.pause()}return}
+ $("seek").value=t;label("time",fmt(t)+" / "+fmt(Math.round(data.duration)));
+ let i=N-1;while(i>0&&stamp(i)>t+.001)i--;
+ if(i!==bar){bar=i;drawRoll();drawHeat();describe()}
+ label("now","Bar "+(bar+1))
+}
+function go(t){queue=[];until=null;audio.currentTime=t;tick();drawHeat()}
+function run(){tick();if(!audio.paused)frame=requestAnimationFrame(run)}
+function play(){audio.play().catch(e=>{if(e.name!=="AbortError")$("error").hidden=false})}
+function beginNext(){const [i,n]=queue.shift();audio.currentTime=stamp(i);until=stamp(i+n);play();tick()}
+function begin(...items){queue=items.map(i=>[i,span]);beginNext()}
+if(guide){
+ $("guideMethod").hidden=false;
+ $("against").onclick=()=>{const p=guide[bar];if(p?.lag){queue=[[bar-p.lag,1],[bar,1]];beginNext()}};
+ if(triplet){
+  $("planned").hidden=false;
+  const [a,b,c]=triplet;
+  label("planSummary","The outline links bar "+(c+1)+" and its neighbors to the phrase at "+(a+1)+". Listen for what changes at "+(b+1)+", then what comes back.");
+  label("hearPlan","Play "+triplet.map(n=>n+1).join(" → "));
+  $("hearPlan").onclick=()=>{$("kind").value="notes";compute();compare(a,c);begin(a,b,c)}
+ }
+}
+$("earlier").onclick=()=>begin(A);$("later").onclick=()=>begin(B);$("both").onclick=()=>begin(A,B);
+audio.onplay=()=>{$("play").classList.add("playing");$("play").setAttribute("aria-label","Pause");cancelAnimationFrame(frame);run()};
+audio.onpause=()=>{$("play").classList.remove("playing");$("play").setAttribute("aria-label","Play");cancelAnimationFrame(frame);tick()};
+audio.onended=()=>{if(queue.length)beginNext()};
+audio.ontimeupdate=tick;audio.onerror=()=>{$("error").hidden=false};
+$("play").onclick=()=>{if(audio.paused)play();else{queue=[];until=null;audio.pause()}};
+$("start").onclick=()=>go(0);$("seek").oninput=()=>go(Number($("seek").value));
+window.onkeydown=e=>{if(e.code==="Space"&&!e.repeat&&!["INPUT","BUTTON","A","SELECT"].includes(e.target.tagName)){e.preventDefault();$("play").click()}};
+window.onresize=()=>{drawRoll();drawHeat()};compute();compare(...best());drawRoll();describe();tick();
+</script>
+</body></html>

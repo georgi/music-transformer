@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which take would you keep? · Listening room</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ee;--fg:#142d32;--muted:#52666b;--green:#00675c;--coral:#aa391f;--rule:#c7cfca}
+*{box-sizing:border-box}
+body{margin:auto;max-width:980px;padding:24px 36px 44px;background:var(--bg);color:var(--fg);font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+nav,small,.label,time,#score{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.02em}
+nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{border-bottom:1px solid;padding-bottom:16px}
+nav b{text-transform:uppercase;letter-spacing:.09em}
+h1,h2,p{margin:0}
+h1{font-size:clamp(35px,6.6vw,67px);font-weight:600;line-height:1.04;letter-spacing:-.06em;margin:28px 0 15px;text-wrap:balance}
+h2{font-size:24px;letter-spacing:-.025em;font-weight:600;line-height:1.15}
+p{color:var(--muted)}
+header p{max-width:690px;font-size:18px}
+button,a{color:inherit;touch-action:manipulation}
+button{background:none;border:1px solid var(--rule);border-radius:8px;cursor:pointer;font:inherit;font-weight:550;padding:9px 16px}
+button:hover{border-color:var(--fg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+#rounds{display:flex;gap:5px}
+#rounds button{position:relative;padding:6px;min-width:36px;font-weight:500;min-height:36px}
+#rounds .seen:after{content:"";position:absolute;bottom:2px;left:45%;width:4px;height:4px;border-radius:50%;background:currentColor}
+#rounds [aria-current=true],.solid{background:var(--fg);color:white;border-color:var(--fg)}
+#rounds [aria-current=true]:hover,.solid:hover{background:#285257}
+#choose{border-top:1px solid var(--rule);padding:20px 0;margin-top:22px}
+#tracks{display:grid;gap:9px}
+.track{display:flex;align-items:center;gap:16px;padding:8px 18px;font-size:18px;line-height:1.2;width:100%;text-align:left;background:#faf9f5;min-width:0}
+.track>span{display:flex;align-items:center;flex:none;width:36px;height:36px;justify-content:center;border:1px solid var(--rule);border-radius:50%;font-weight:600}
+.track canvas{min-width:0;width:100%;height:64px}
+.track[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.track[aria-pressed=true]>span{background:var(--bg);color:var(--green)}
+#transport{margin-top:20px;display:grid;grid-template-columns:104px auto 100px;align-items:center;gap:18px}
+input[type=range]{width:100%;min-width:0;accent-color:var(--green);cursor:pointer;margin:0;height:32px}
+#clock{font-size:14px;text-align:right}
+#hint{margin:12px 0 24px;color:var(--muted);gap:10px}
+.link{border:0;background:none;color:var(--green);padding:4px 0;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+#answer{margin:12px 0 24px;display:flex;flex-wrap:wrap;gap:10px}
+#results{border-top:1px solid var(--rule);margin-top:20px;padding-top:22px}
+#entries{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}
+article{border-top:2px solid;font-size:15px;padding-top:10px}
+article h3{margin:0 0 10px;font-weight:600;font-size:17px}
+article a{display:inline-block;margin-top:12px;color:var(--green);text-underline-offset:3px;font-size:14px}
+article.pick{border-color:var(--coral)}
+article.pick h3{color:var(--coral)}
+#reaction{max-width:700px;padding-top:10px}
+#score{margin-top:20px;padding:16px 0;border-top:1px solid var(--rule);color:var(--green)}
+footer{color:var(--muted);padding-top:18px;margin-top:24px;border-top:1px solid var(--rule);line-height:1.5}
+#warning{color:var(--coral)}
+[hidden]{display:none!important}
+@media(max-width:670px){
+ body{padding:18px 16px 30px}
+ nav{gap:7px;letter-spacing:0;padding-bottom:12px}
+ header p{font-size:16px}
+ h1{margin-top:22px}
+ .track{padding:6px 10px;gap:10px}
+ .track canvas{height:51px}
+ #transport{grid-template-columns:74px auto 82px;gap:10px}
+ #clock{font-size:12px}
+ button{padding:10px 11px;font-size:14px}
+ #entries{grid-template-columns:1fr}
+ #choose{margin-top:16px;padding:14px 0}
+ #rounds{width:100%}
+ #rounds button{flex:1}
+ #hint{margin:8px 0 16px}
+ #answer{gap:6px}
+ #answer button:not(.link){flex:1;white-space:nowrap}
+ #skip{flex:1 0 100%;min-height:44px}
+ .keys{display:none}
+}
+</style>
+<nav><b>Listening room</b><span>Blind comparison &nbsp; / &nbsp; MIDI</span></nav>
+<header>
+<h1>Which take would you keep?</h1>
+<p>All three start with the same eight seconds. Two models and the recorded MIDI each take it from there. Switch between them while the music plays.</p>
+</header>
+<main>
+<div class="row" id="choose"><h2 id="heading"></h2><div id="rounds" role="group" aria-label="Choose an opening"></div></div>
+<div id="tracks" role="group" aria-label="Play or switch takes"></div>
+<div id="transport">
+<button id="play" class="solid">Play</button>
+<input id="time" type="range" min="0" max="40" step="0.05" value="0" aria-label="Playback position in seconds">
+<time id="clock">0:00 / 0:40</time>
+</div>
+<div class="row" id="hint"><button class="link" id="jump">Play from 0:06</button><small>Line at 0:08 · Continuation begins</small><small class="keys">A B C &nbsp; Switch &nbsp; / &nbsp; Space &nbsp; Pause</small></div>
+<p id="warning" role="alert"></p>
+<div id="vote"><h2>Pick your favorite</h2><div id="answer">
+<button data-pick="0">Take A</button><button data-pick="1">Take B</button><button data-pick="2">Take C</button>
+<button id="skip" class="link">Reveal without a pick</button>
+</div></div>
+<div id="results" hidden aria-live="polite">
+<div class="row"><h2>Behind the takes</h2><button id="next" class="solid">Next opening →</button></div>
+<p id="reaction"></p>
+<div id="entries"></div>
+<div id="score"></div>
+</div>
+</main>
+<footer><small>Each model heard 16 bars. The player starts eight seconds before the handoff. All versions use the same SoundFont, 120 bpm and a shared gain for each set.</small><small>Choices stay in this tab until you reload.</small></footer>
+<script>
+const data=__PAYLOAD__;
+const $=id=>document.getElementById(id), letters="ABC", picks=new Map(), duration=40;
+const set=()=>data.sets[round], versions=()=>set().versions;
+let round=0,which=0,context,sources=[],buffers,epoch=0,startTime=0,offset=0,playing=false,loading=false,frame=0;
+function position(){return playing?Math.max(0,Math.min(duration,context.currentTime-startTime)):offset}
+function clock(t){return '0:'+String(Math.floor(t)).padStart(2,'0')}
+function trace(){
+ let t=position();
+ $('time').value=t; $('clock').textContent=clock(t)+' / 0:40';
+ $('time').setAttribute('aria-valuetext',clock(t));
+ document.querySelectorAll('canvas').forEach((el,i)=>{
+ const wave=versions()[i].wave, c=el.getContext('2d'), w=el.width,h=el.height;
+ const dx=w/wave.length, x=w*t/duration;
+ c.clearRect(0,0,w,h);
+ c.fillStyle=i===which?'#ffffff18':'#142d320a'; c.fillRect(0,0,w*.2,h);
+ const peak=Math.max(1,...versions().map(v=>Math.max(...v.wave)));
+ for(let j=0;j<wave.length;j++){
+  const y=Math.max(2,Math.pow(wave[j]/peak,.67)*h*.86);
+  c.fillStyle=i===which?(j*dx<x?'#ffffff':'#92ccba'):(j*dx<x?'#00675c':'#a0b7ad');
+  c.fillRect(j*dx,(h-y)/2,dx*.74,y);
+ }
+ c.fillStyle=i===which?'#fbd298':'#aa391f';c.fillRect(w*.2-1,0,2.4,h);
+ c.fillStyle=i===which?'white':'#142d32';c.fillRect(x-1.6,0,3.2,h);
+ });
+}
+function tick(){if(!playing)return;trace();if(position()>=duration){pause();return} frame=requestAnimationFrame(tick)}
+function pause(){
+ offset=position(); playing=false;loading=false;epoch++;
+ cancelAnimationFrame(frame);
+ sources.forEach(s=>{s.node.stop();s.node.disconnect();s.gain.disconnect()});sources=[];
+ $('play').textContent='Play';trace();
+}
+async function play(){
+ const token=++epoch;
+ if(offset>=duration-.02)offset=0;
+ loading=true;$('play').textContent='Wait…';$('warning').textContent='';
+ try{
+ context ||= new (window.AudioContext||window.webkitAudioContext)();
+ await context.resume();
+ if(token!==epoch)return;
+ if(!buffers){
+  const decoded=await Promise.all(versions().map(v=>context.decodeAudioData(Uint8Array.from(atob(v.mp3),s=>s.charCodeAt(0)).buffer)));
+  if(token!==epoch)return;
+  buffers=decoded;
+ }
+ let at=context.currentTime+.04;startTime=at-offset;
+ sources=buffers.map((buf,i)=>{
+  const node=context.createBufferSource(), gain=context.createGain();
+  node.buffer=buf;node.connect(gain);gain.connect(context.destination);
+  gain.gain.value=which===i?1:0;node.start(at,offset);return {node,gain};
+ });
+ playing=true;loading=false;$('play').textContent='Pause';tick();
+ }catch(e){if(token===epoch){pause();$('warning').textContent='Audio could not start. Open the saved file in a browser with sound enabled.'}}
+}
+function switchTo(i){
+ which=i;
+ [...$('tracks').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ for(const [j,s] of sources.entries())s.gain.gain.setTargetAtTime(i===j?1:0,context.currentTime,.009);
+ trace();if(!playing&&!loading)play();
+}
+function seek(t,auto){pause();offset=t;trace();if(auto)play()}
+function reveal(){
+ const chosen=picks.has(round);
+ $('results').hidden=!chosen;$('vote').hidden=chosen;
+ [...$('rounds').children].forEach((b,i)=>b.classList.toggle('seen',picks.has(i)));
+ if(!chosen)return;
+ const choice=picks.get(round), order=set().order.split('').join(' → ');
+ $('reaction').textContent='Before seeing the labels, I ranked the takes '+order+' and guessed '+set().guess+' was the recording.';
+ $('entries').replaceChildren();
+ versions().forEach((v,i)=>{
+  const a=document.createElement('article');
+  if(choice===i)a.className='pick';
+  const h=document.createElement('h3'),p=document.createElement('p'),d=document.createElement('a');
+  h.textContent=letters[i]+' · '+data.labels[v.role]+(choice===i?' · Your pick':'');
+  p.textContent=v.note;d.href='data:audio/mpeg;base64,'+v.mp3;d.download='opening-'+(round+1)+'-'+letters[i]+'.mp3';d.textContent='Save take '+letters[i]+' as MP3';
+  a.append(h,p,d);$('entries').append(a);
+ });
+ let total=0,counts={};
+ for(const [j,i] of picks)if(i!==null){total++;const k=data.sets[j].versions[i].role;counts[k]=(counts[k]||0)+1}
+ $('score').textContent=total?'Your picks  /  '+Object.entries(data.labels).map(([k,label])=>label+' '+(counts[k]||0)).join('  ·  '):'You can pick a favorite in any unopened set.';
+ $('next').textContent=round===data.sets.length-1?'First opening →':'Next opening →';
+}
+function selectRound(i){
+ pause();buffers=null;offset=0;round=i;which=0;
+ $('heading').textContent='Opening '+(i+1)+' of '+data.sets.length;
+ $('warning').textContent='';
+ [...$('rounds').children].forEach((b,j)=>b.setAttribute('aria-current',i===j));
+ [...$('tracks').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===0));
+ reveal();trace();
+}
+for(let i=0;i<data.sets.length;i++){
+ const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>selectRound(i);b.setAttribute('aria-label','Opening '+(i+1));$('rounds').append(b);
+}
+selectRound(0);
+for(let i=0;i<3;i++){
+ const b=document.createElement('button');b.className='track';b.setAttribute('aria-label','Play take '+letters[i]);b.setAttribute('aria-pressed',i===0);
+ b.innerHTML='<span>'+letters[i]+'</span><canvas aria-hidden="true" width="1040" height="96"></canvas>';
+ b.onclick=()=>switchTo(i);$('tracks').append(b);
+}
+trace();
+$('play').onclick=()=>playing||loading?pause():play();
+$('jump').onclick=()=>seek(6,true);
+let resumeDrag=false;
+$('time').oninput=e=>{const t=+e.target.value;resumeDrag ||= playing||loading;seek(t,false)};
+$('time').onchange=()=>{if(resumeDrag)play();resumeDrag=false};
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{picks.set(round,+b.dataset.pick);reveal()});
+$('skip').onclick=()=>{picks.set(round,null);reveal()};
+$('next').onclick=()=>{selectRound((round+1)%data.sets.length);$('choose').scrollIntoView({block:'nearest'})};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ const i=letters.indexOf(e.key.toUpperCase());
+ if(i>=0){e.preventDefault();switchTo(i)}
+ if(e.code==='Space'&&!e.target.matches('input,button:not(.track),a')){e.preventDefault();$('play').click()}
+});
+</script>
+</html>

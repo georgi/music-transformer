@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the music transformer</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ee;--fg:#142d32;--muted:#52666b;--green:#00675c;--coral:#b33a20;--rule:#ccd3ce;--light:#e9eee9}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:36px 36px 48px;background:var(--bg);color:var(--fg);font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:1072px;font-variant-numeric:tabular-nums}
+a{color:inherit;text-underline-offset:3px}
+nav,.cap,.kicker,small,.value,.head{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.02em}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;border-bottom:1px solid var(--fg);padding-bottom:18px}
+nav strong{font-weight:650;letter-spacing:.08em}nav div{display:flex;gap:18px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+header{margin:56px 0 42px;max-width:820px}
+h1{font-size:clamp(39px,6.6vw,76px);line-height:1.04;font-weight:600;letter-spacing:-.063em;text-wrap:balance}
+h2{font-size:clamp(24px,4vw,36px);line-height:1.13;font-weight:590;letter-spacing:-.04em;margin:10px 0 16px}
+h3{font-size:16px;line-height:1.3;letter-spacing:-.018em}
+header p{font-size:19px;color:var(--muted);max-width:710px;margin-top:22px}
+section{padding:38px 0 48px;border-top:1px solid var(--rule)}
+.kicker{font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.09em}
+.split{display:grid;grid-template-columns:1fr 1.27fr;gap:50px;align-items:start}
+p{max-width:66ch}p+p{margin-top:12px}
+.cap,small{color:var(--muted);display:block}.cap{margin:14px 0 0}
+.callout{margin:22px 0 0;border-left:3px solid var(--green);padding:3px 0 3px 14px;font-size:15px}
+button,select{font:inherit;font-size:14px;color:var(--fg);cursor:pointer}
+select{max-width:100%;padding:8px 26px 8px 10px;border:1px solid #879691;border-radius:4px;background:var(--bg)}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:23px 0 12px}
+.tabs button{background:transparent;border:1px solid var(--rule);padding:7px 12px;border-radius:30px}
+.tabs button[aria-pressed=true]{color:white;background:var(--fg);border-color:var(--fg)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #da6815;outline-offset:3px}
+figure{margin:0;min-width:0}svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;font-weight:520}
+.legend span:before{content:"";display:inline-block;background:currentColor;width:12px;height:3px;margin:0 5px 3px 0}
+.controls{margin:18px 0 10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:26px repeat(8,1fr);gap:3px;margin-top:9px;max-width:560px}
+.grid button{border:0;width:100%;min-width:0;padding:0;line-height:1;border-radius:3px;aspect-ratio:1.32;font-family:ui-monospace,monospace;font-size:12px;font-variant-numeric:tabular-nums}
+.grid button:hover,.grid button.active{outline:2px solid #101e1c;outline-offset:-2px}
+.head{display:grid;place-items:center;min-height:20px;color:var(--muted)}
+.readout{background:var(--light);padding:18px;margin:20px 0 0;border-radius:5px}
+.readout b{display:block;font-size:28px;line-height:1.26;letter-spacing:-.035em;font-weight:600;margin:6px 0}
+#copyset{display:flex;gap:12px;align-items:center}#copyset input{min-width:120px;flex:1;accent-color:var(--green)}
+#copyset output{font-weight:650;min-width:86px;text-align:right}
+#curve{margin-top:12px}
+#cosines{margin:16px 0}.meter{display:grid;grid-template-columns:30px minmax(0,1fr) 63px;gap:10px;align-items:center;margin-bottom:5px;font:12px ui-monospace,monospace}
+.meter div{background:#e2e8e4;height:12px}.meter i{height:100%;display:block;background:var(--green)}
+#times .meter{grid-template-columns:92px minmax(0,1fr) 48px;margin:13px 0}#times i{background:#6b8787;height:18px}#times .meter div{height:18px}
+footer{border-top:1px solid var(--fg);padding-top:18px}
+footer p{font-size:14px;max-width:88ch;color:var(--muted)}
+@media(max-width:780px){body{padding:22px 20px 45px}.split{grid-template-columns:1fr;gap:26px}header{margin-top:36px}.grid button{font-size:clamp(10px,2.4vw,14px)}.grid{gap:2px}.cap{font-size:11px}nav{font-size:11px}section{padding:32px 0}}
+.wide{overflow:auto}
+table{width:100%;border-collapse:collapse;font:13px/1.5 ui-monospace,monospace;text-align:right;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:10px 12px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}th{font-size:12px}
+td:last-child{font-weight:bold;color:var(--green)}tbody tr:hover{background:#dde9e4}
+.split>*{min-width:0}#finish[hidden]{display:none}
+#finishGrid button{aspect-ratio:1.55;min-height:20px}
+#finishGrid{margin-bottom:10px}
+.scrollGrid{overflow:auto}
+#finish caption{text-align:left;color:var(--muted);padding:10px 0}
+#finish th,#finish td{padding:9px 6px}
+#finish td:first-child,#finish th:first-child{padding-left:0}
+#finish .stack{max-width:480px}
+#visibilityBars .meter,#rewriteBars .meter{grid-template-columns:104px minmax(0,1fr) 64px;margin:17px 0}
+#visibility .meter div,#rewrite .meter div{height:17px}
+#visibility select,#guide select{max-width:100%}
+#visibility td,#visibility th,#guide td,#guide th{padding:9px}
+#guide .callout{margin:16px 0}
+#guide .wide,#visibility .wide{overflow:auto}
+#interval .wide,#channels .wide{overflow:auto}
+#interval th,#interval td,#channels th,#channels td{padding:9px}
+#intervalScale{display:grid;grid-template-columns:88px minmax(0,1fr) 60px;align-items:center;gap:7px 10px;margin:20px 0;font:12px ui-monospace,monospace}
+#intervalScale button{position:relative;display:block;width:100%;height:22px;border:none;padding:0;background:linear-gradient(to right,#e3e7e1 49.6%,#6a817b 49.6%,#6a817b 50.4%,#e3e7e1 50.4%)}
+#intervalScale i{position:absolute;height:100%;top:0}
+#intervalScale button:hover,#intervalScale .picked{outline:2px solid #142d32;outline-offset:1px}
+#channels .meter{grid-template-columns:95px minmax(0,1fr) 74px}
+#interval .split>*,#channels .split>*{min-width:0}
+@media(max-width:480px){#interval td,#interval th,#channels td,#channels th{padding:9px 4px;font-size:11.5px}}
+#rollout .wide{overflow:auto}
+#rollout .split{grid-template-columns:1.04fr 1fr;gap:32px}
+#rollout th,#rollout td{padding:10px 7px}
+#rolloutPlot{margin-top:24px}
+#rolloutLegend span:before{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px 0 0}
+#rolloutLegend{margin:8px 0;gap:9px 16px}
+@media(max-width:780px){#rollout .split{grid-template-columns:1fr;gap:18px}}
+@media(max-width:480px){#rollout td,#rollout th{padding:9px 4px;font-size:11.5px}}
+#distancePlot{margin-top:8px}
+#distance th,#distance td{padding:9px 6px}
+#distance .split :is(th,td):first-child{white-space:normal;padding-left:0}
+#distance .split :is(th,td):last-child{white-space:normal;padding-right:0}
+#distance .split thead th:last-child{min-width:8em}
+#distance .split tr:nth-child(5) td{background:#e5efeb;font-weight:bold}
+#distance .split{grid-template-columns:1.04fr 1fr;gap:32px}
+#distance .bands{display:grid;grid-template-columns:3fr 1.5fr 1.25fr;gap:4px;margin:20px 0 10px}
+#distance .bands span{display:grid;place-items:center;min-height:44px;background:#d7e5df;font-size:13px;border-radius:4px;text-align:center;padding:3px}
+#distance .bands span:nth-child(2){background:#b4d2c9}
+#distance .bands span:last-child{background:var(--green);color:white}
+@media(max-width:780px){#distance .split{grid-template-columns:1fr;gap:18px}}
+@media(max-width:480px){#distance td,#distance th{font-size:11px;padding:8px 4px}#distance .bands span{font-size:11px}}
+#recall .split table :is(th,td){white-space:normal;padding:9px 5px}
+#recall .split th:first-child{width:46%}
+#recall .split tbody tr:nth-child(3){background:#f7e5df}
+#recall .split tbody tr:nth-child(4){background:#e5efeb}
+#recallRead{display:block;min-height:44px;margin:12px 0}
+#recall details .wide{max-height:420px}
+#recall details th{position:sticky;top:0;background:#f4f3ee}
+#recall details summary{margin-top:20px}
+#entry details .wide{max-height:430px}
+#entry details th{position:sticky;top:0;background:#f4f3ee}
+#entry details summary{margin-top:20px}
+#entry .split :is(td,th),#routeTape :is(td,th){white-space:normal;padding:10px 6px}
+#entry .split th:first-child{width:63%}
+#routeTape{margin:28px 0}
+#routeTape tr:nth-child(2){background:#e5efeb}
+#routeTape table{min-width:min(100%,520px)}
+#entryChart{display:grid;gap:12px;padding:12px 0 22px}
+#entryChart div{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:baseline}
+#entryChart b{font:600 16px ui-monospace,monospace}
+#entryChart i{display:block;grid-column:1/-1;background:#e4e6df;height:16px;border-radius:4px;overflow:hidden}
+#entryChart em{display:block;height:100%;background:#00675c}
+#entryChart div+div em{background:#565783}
+#hearMemory{margin-top:18px}
+@media(max-width:780px){#entry .split{grid-template-columns:1fr;gap:18px}}
+@media(max-width:480px){#entry .split td,#routeTape td,#routeTape th{font-size:12px;padding:9px 5px}}
+:is(#relay,#transfer,#notation) .split{gap:36px;margin-block:22px}
+:is(#relay,#transfer,#notation) .meter{grid-template-columns:125px minmax(0,1fr) 56px;font-size:12px;margin:14px 0}
+:is(#relay,#transfer,#notation) .meter div{height:16px;border-radius:4px;overflow:hidden}
+:is(#relay,#transfer,#notation) .meter span:last-child{text-align:right}
+:is(#relay,#transfer,#notation) .split :is(th,td){white-space:normal;padding:11px 6px}
+:is(#relay,#transfer,#notation) .split th:first-child{width:49%}
+#relay .split tbody tr:nth-child(2){background:#f7e5df}
+#relay .split tbody tr:nth-child(3),#transfer .split tbody tr:last-child{background:#e5efeb}
+:is(#relay,#transfer,#notation) details .wide{max-height:400px}
+:is(#relay,#transfer,#notation) details th{position:sticky;top:0;background:#f4f3ee}
+@media(max-width:780px){:is(#relay,#transfer,#notation) .split{grid-template-columns:1fr;gap:15px}}
+@media(max-width:480px){:is(#relay,#transfer,#notation) .split :is(th,td){font-size:12px;padding:8px 4px}:is(#relay,#transfer,#notation) .meter{grid-template-columns:107px minmax(0,1fr) 47px;gap:7px}}
+:is(#notation,#handoff) .flags{display:grid;gap:8px;margin:12px 0 22px}
+:is(#notation,#handoff) .flags label{cursor:pointer;display:flex;align-items:flex-start;gap:10px;font-size:15px}
+:is(#notation,#handoff) input{accent-color:var(--green);width:18px;height:18px;margin:2px 0;flex-shrink:0}
+#handoffPaths{border-top:1px solid var(--rule);margin-top:24px;padding-top:24px}
+#handoffPaths .meter{grid-template-columns:88px minmax(0,1fr) 54px;font-size:13px;margin:18px 0}
+#handoffPaths .meter div{height:16px;border-radius:4px;overflow:hidden}
+#handoffPaths .meter span:last-child{text-align:right}
+#notation .split th:first-child{width:auto}
+#notation .split th:last-child{width:42%}
+#notation .readout{margin:0 0 18px}
+#notation audio{display:block;width:100%;margin-top:10px}
+#notation .audition{border-top:1px solid var(--rule);padding-top:22px}
+#notation .audition p{font-size:15px;margin-bottom:0}
+#handoff .linegrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
+#handoff .lick{font:inherit;border:1px solid var(--rule);border-radius:8px;color:var(--fg);background:transparent;min-width:0;padding:12px 1px 9px;display:grid;gap:12px;justify-items:center;cursor:pointer}
+#handoff .lick[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 1px var(--green);background:#e5eee7}
+#handoff .lick:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+#handoff .lick b{font-size:clamp(11px,3vw,16px)}
+#handoff .stems{height:144px;width:68%;min-width:20px;display:flex;align-items:end;justify-content:center;gap:4px;background:repeating-linear-gradient(0deg,#bacac5 0 1px,transparent 1px 25%)}
+#handoff .stems i{width:37%;max-width:22px;border-radius:4px 4px 0 0}
+#handoff .pair{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;margin:16px 0}
+#handoff .pair span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--green);margin-right:6px}
+#handoff .pair span+span:before{background:#565783}
+#handoff .split{gap:36px;margin-block:22px}
+#handoff .split table{margin-block:14px}
+#handoff .split :is(th,td){white-space:normal;padding:11px 6px}
+#handoff .split :is(th,td):first-child{width:auto}
+#handoff .readout{margin:0 0 14px}
+#handoff audio{display:block;width:100%;margin:16px 0}
+#handoff .cap{margin:9px 0;color:var(--muted)}
+#handoffFollow{margin-top:32px;border-top:1px solid var(--rule);padding-top:14px}
+#handoffFollow .meter{grid-template-columns:78px minmax(0,1fr) 46px;gap:8px;margin:17px 0}
+#handoffFollow .meter div{height:16px;border-radius:3px;overflow:hidden}
+#handoffFollow .meter span:last-child{text-align:right}
+</style>
+<nav><strong>MUSIC TRANSFORMER</strong><div><a href="experiments.html">Experiments</a><a href="#repeat">Repetition</a><a href="#inside">Activations</a><a href="#interventions">Interventions</a><a href="#pitch">Pitch</a><a href="#trace">Values</a><a href="#memory">Memory</a><a href="#training">Training</a><a href="#finish" id="endingLink">Endings</a><a href="#ensemble" id="ensembleLink">Harmony</a><a href="#visibility" id="visibilityLink">Retrieved parts</a><a href="#guide" id="guideLink">Planning</a><a href="#route" id="routeLink">Routing</a><a href="#rewrite" id="rewriteLink">Rewriting</a><a href="#interval" id="intervalLink">Intervals</a><a href="#channels" id="channelsLink">Channels</a><a href="#rollout" id="rolloutLink">Continuations</a><a href="#distance" id="distanceLink">Distance</a><a href="#recall" id="recallLink">Distant notes</a><a href="#entry" id="entryLink">Entrances</a><a href="#relay" id="relayLink">Two players</a><a href="#transfer" id="transferLink">Transfer</a><a href="#notation" id="notationLink">Repeat signs</a><a href="#handoff" id="handoffLink">Melody handoffs</a></div></nav>
+<header><h1>When the music stops moving</h1>
+<p>Two failures sound different. A musical loop repeats a pattern as the clock advances. In a freeze, the transformer keeps writing the same note at the same instant.</p>
+<small style="margin-top:20px">Original model · 28.7 million parameters · 8 layers · 64 attention heads · 8,192 events</small></header>
+<section class="split" id="repeat">
+<div><div class="kicker">01 / Controlled replay</div><h2>Repeating a note can trap the sampler</h2>
+<p>We took a prefix from each of 96 validation songs, repeated its last note, and asked for the probability of another exact copy. All six fields had to match, including velocity and duration.</p>
+<p>The older sampler discarded unlikely choices at every field. This could eliminate every way to advance time.</p>
+<div id="probe" class="readout" aria-live="polite"></div></div>
+<figure><div class="legend"><span style="color:var(--green)">Full distribution</span><span style="color:var(--coral)">Top 95% mass</span><span style="color:#565783">Bar memory off</span></div>
+<svg id="curve" role="img" aria-label="Probability of repeating an identical note versus number of copies" viewBox="0 0 492 260"></svg>
+<label id="copyset">Copies <input type="range" min="0" max="6" value="3" id="copies"><output id="copylabel"></output></label>
+<figcaption class="cap">Mean probability before duplicate rejection. Temperature 0.95. Each tick doubles the number of copies already present.</figcaption></figure>
+</section>
+<section id="inside">
+<div class="kicker">02 / Inside the network</div><h2>Where does each head look?</h2>
+<div class="tabs" id="cases"><button data-group="validation">Validation</button><button data-group="frozen">Frozen</button><button data-group="loop">Musical loop</button><button data-group="varied">Varied</button></div>
+<div class="split"><div><p id="description"></p><div class="controls"><label for="metric">Attention to</label><select id="metric"><option value="matches">Earlier identical rows</option><option value="earlier">Previous bars</option><option value="recent">Last 16 events</option></select></div>
+<div class="readout" id="attentionInfo" aria-live="polite"></div>
+<h3 style="margin-top:22px">Adjacent hidden-state similarity</h3><div id="cosines"></div>
+<small>Cosine after each residual block. A value of 1 means the vectors point in the same direction.</small>
+</div>
+<figure><div class="grid" id="attention"></div><figcaption class="cap">One cell per head, showing mean attention weight in percent. Layers run down the left. Choose a cell for its full value.</figcaption></figure></div>
+</section>
+<section id="interventions" class="split"><div>
+<div class="kicker">03 / Causal tests</div><h2>Change one head at a time</h2>
+<div class="controls"><select id="operation" aria-label="Intervention"><option value="7">Remove a head · seed 7</option><option value="19">Remove a head · seed 19</option><option value="patch" selected>Replace one activation · 48 songs</option></select></div>
+<p id="method"></p><div id="effect" class="readout" aria-live="polite"></div>
+<p class="callout" id="takeaway"></p></div>
+<figure><div class="grid" id="causal"></div><figcaption class="cap">Change in copy probability in percentage points. Teal reduces copying. Orange increases it. Color intensity saturates at the largest absolute effect in this view.</figcaption></figure></section>
+<section id="chronological" class="split">
+<div><div class="kicker">04 / Unmodified songs</div><h2>Why keep that head?</h2>
+<p>On 64 other validation songs, we removed one head at a time. We grouped pitched notes by whether the same position, instrument and pitch had occurred in a previous bar.</p>
+<div class="controls"><label for="realhead">Remove</label><select id="realhead"><option value="7.2">Layer 7, head 2</option><option value="7.3">Layer 7, head 3</option><option value="1.1">Layer 1, head 1</option></select></div>
+<p class="callout" id="realatt"></p></div>
+<figure><h3>Effect on the actual next note</h3><div id="recallinfo" aria-live="polite"></div><figcaption class="cap">Change in bits per pitched note. Positive values mean worse predictions. Intervals use a paired bootstrap over songs. Repeated notes at the same instant are excluded.</figcaption></figure>
+</section>
+<section id="pair" hidden>
+<div class="kicker">04B / Two heads together</div><h2>Which parts of a note depend on recall?</h2>
+<p>We tested layer 7 on a separate group of 64 validation songs. We muted the output of head 2, head 4 or both throughout the prefix and measured the cost at the next pitched note. Each field is given the true preceding fields.</p>
+<div class="controls"><label for="pairSelect">Notes</label><select id="pairSelect"><option value="return">Previously played</option><option value="unseen">Previously unseen</option></select></div>
+<div class="wide" tabindex="0"><table><thead><tr><th>Muted</th><th>Event</th><th>Onset</th><th>Program</th><th>Pitch</th><th>Velocity</th><th>Duration</th><th>Total</th></tr></thead><tbody id="pairRows"></tbody></table></div>
+<p class="cap" id="pairInfo"></p>
+<p class="callout">Both heads help recover familiar notes. They can also bias the model toward a pitch it has already used. <a href="../data/research/listen/index.html#reprise">Hear a generation with both heads cued</a>.</p>
+</section>
+<section id="pitch" class="split">
+<div><div class="kicker">05 / Change one earlier note</div><h2>Can we trace a pitch through the model?</h2>
+<p>In 64 validation songs, the same eight events lead to the same pitched note twice, at least eight bars apart. We change the earlier note by a semitone. As a control, we change an identical note following a different cue.</p>
+<div class="controls"><label for="pitchsong">Inspect</label><select id="pitchsong"><option value="">All 64 songs</option></select></div>
+<p class="callout" id="pitchtext"></p></div>
+<figure><div class="legend"><span style="color:var(--green)" id="originalname">Original pitch</span><span style="color:var(--coral)" id="othername">Shifted pitch</span></div><div id="probabilities"></div>
+<figcaption class="cap">Next-pitch probability with position and instrument fixed. The last row restores only the output of layer 7, head 2 at the final query, keeping the earlier note altered.</figcaption></figure>
+</section>
+<section id="trace" class="split">
+<div><div class="kicker">06 / Trace a single value</div><h2>What did the head retrieve?</h2>
+<p>We tested all 64 heads on the first 32 songs and selected the one that best restored the original pitch. On the other 32, we separated <b>where the head looks</b> (attention weights) from <b>what it reads</b> (value vectors).</p>
+<div id="tracecontrol" class="controls"><label for="tracearm">Checkpoint</label><select id="tracearm"></select></div>
+<div class="readout" id="traceinfo" aria-live="polite"></div>
+<p class="callout" id="traceresult"></p>
+</div>
+<figure><h3>Probability of the original pitch</h3><div id="tracedata"></div>
+<figcaption class="cap" id="tracecaption"></figcaption></figure>
+</section>
+<section id="memory" class="split"><div>
+<div class="kicker">07 / Musical context</div><h2>Earlier bars still matter</h2><p>We scored bars 65–68 in 64 validation songs. Longer histories made those same notes easier to predict. Even shuffling only the first 48 bars hurt prediction while the latest 16 stayed intact.</p>
+<div class="callout" id="differences"></div>
+</div><figure><h3>Bits per note · lower is better</h3><div id="times"></div>
+<figcaption class="cap">Mean per song. Cropped prefixes use a continuation marker and may change phase. The shuffle preserves phase, events and context length.</figcaption></figure></section>
+<section id="training" hidden><div class="kicker">08 / During pretraining</div><h2>When does recall appear?</h2>
+<div class="split"><div><p>We use the same cues at each checkpoint within a run. <b>Attention</b> is the fraction of this head’s weight assigned to the edited note. <b>Restored</b> is the probability of the original pitch after putting that note’s value back.</p>
+<div class="controls"><label for="trainarm">Run</label><select id="trainarm"></select></div></div><div><div class="callout" id="traininginfo"></div>
+<p class="cap">Forced copies come from a separate 64-copy stress test on 96 prefixes. Loss is full validation bits per note. The dash marks a probe we did not record.</p></div></div>
+<div class="wide" tabindex="0"><table><thead><tr><th>Update</th><th>Loss</th><th>Forced</th><th>Attention</th><th>Original</th><th>Edited</th><th>Restored</th><th>Recovery</th></tr></thead><tbody id="trainbody"></tbody></table></div>
+</section>
+<section id="follow" hidden><div class="kicker">09 / Pretraining experiment</div><h2>What changed after cleaning the notes?</h2><p>Each model received the same 96 deliberately corrupted prefixes. The figures below use 64 copies, far outside normal playing. Sampling uses all fields at temperature 0.95, with duplicate rejection turned off.</p><div id="comparison"></div></section>
+<section id="finish" hidden>
+<div class="kicker">10 / How the score model uses time</div>
+<h2>Does the model know when to hold a note?</h2>
+<p>Take the first newly written pitched note in the final bar. The music, plan, onset, pitch and velocity stay fixed. Only the countdown input changes. How often would the model hold that note for at least one beat?</p>
+<div class="controls"><label for="finishRun">Checkpoint</label><select id="finishRun"></select>
+<label for="finishWhere">Measure at</label><select id="finishWhere"><option value="final">The final bar</option><option value="interior">16 bars earlier</option></select></div>
+<div class="split">
+<div>
+<h3>Find a component</h3>
+<p class="cap" id="finishDesc"></p>
+<div class="scrollGrid" tabindex="0"><div class="grid" id="finishGrid"></div></div>
+<small id="finishRead" aria-live="polite"></small>
+<p class="callout" id="finishSelect"></p>
+</div>
+<div>
+<h3>Test it on different songs</h3>
+<div class="wide" tabindex="0"><table><caption id="finishCaption"></caption><thead><tr><th>Countdown or patch</th><th>Hold</th><th>Change</th></tr></thead><tbody id="finishRows"></tbody></table></div>
+<div class="readout"><small id="finishResult"></small><b id="finishEffect"></b><span id="finishInterval"></span></div>
+<p class="cap" id="finishExplain"></p>
+</div>
+</div>
+<details style="margin-top:24px"><summary>See the individual notes and measured probabilities</summary>
+<p class="cap">Each validation song contributes one example per location. Durations use beats. The two locations share the meter and 16-bar phase. We exclude songs with an exact eight-bar match in training. Each change deliberately contradicts the plan in one of the conditions.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Bar</th><th>Duration</th><th>17+ left</th><th>Last bar</th><th>Query only</th><th>Selected patch</th></tr></thead><tbody id="finishNotes"></tbody></table></div></details>
+</section>
+<section id="ensemble" hidden>
+<div class="kicker">11 / Two instruments playing together</div>
+<h2>Does one player change what the next plays?</h2>
+<p>Two instruments enter on the same beat. Move one note by a semitone. What changes in the model’s pitch prediction for the other instrument? As a control, move the same pitch on the same instrument at the same position in an earlier bar.</p>
+<div class="controls"><label for="ensembleRun">Checkpoint</label><select id="ensembleRun"></select></div>
+<div class="split">
+<div>
+<h3>Trace the interaction</h3>
+<p class="cap" id="ensembleDesc"></p>
+<div class="scrollGrid" tabindex="0"><div class="grid" id="ensembleGrid"></div></div>
+<small id="ensembleRead" aria-live="polite"></small>
+<p class="callout" id="ensembleAttn"></p>
+</div>
+<div>
+<h3>Test the selected head</h3>
+<div class="wide" tabindex="0"><table><caption id="ensembleCaption"></caption><thead><tr><th>One edit at a time</th><th>Mass moved</th><th>Recorded pitch</th></tr></thead><tbody id="ensembleRows"></tbody></table></div>
+<div class="readout"><small id="ensembleResult"></small><b id="ensembleEffect"></b><span id="ensembleInterval"></span></div>
+<p class="cap" id="ensembleExplain"></p>
+</div>
+</div>
+<details style="margin-top:24px"><summary>See the individual pitch decisions</summary>
+<p class="cap">Each validation song contributes one example. Programs use zero-based MIDI numbers. The control edit is 2–32 bars earlier. Both parts in the current bar are written note by note. The results can differ for compressed references. We excluded songs with an exact eight-bar match in training.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Bar</th><th>Programs</th><th>Shift</th><th>Lag</th><th>Control</th><th>Moved</th><th>Patched</th><th>Pitch before</th><th>After</th><th>Restored</th></tr></thead><tbody id="ensembleNotes"></tbody></table></div></details>
+</section>
+<p class="callout"><a href="../data/research/listen/index.html#duet">Listen to layer 8, head 3</a> · In three versions of the same bar, a change to the bass shifts the sax line. Restoring one head brings a note back. This selected case uses the Score checkpoint at 11,000 updates.</p>
+<section id="visibility" hidden>
+<div class="kicker">12 / Inside a recalled part</div>
+<h2>Does the next player hear the notes?</h2>
+<p>When a part repeats, the model can name an earlier performance instead of writing every note. We changed one pitch at a shared attack and measured how the next instrument responded. We also wrote out the part, verified the notes were identical, then repeated the edit.</p>
+<div class="controls"><label for="visibilityRun">Checkpoint</label><select id="visibilityRun"></select></div>
+<div class="split">
+<div>
+<h3>Pitch probability mass moved</h3>
+<div id="visibilityBars"></div>
+<p class="cap" id="visibilityScale"></p>
+<div class="readout"><small>Written minus recalled</small><b id="visibilityDiff"></b><span id="visibilityCI"></span></div>
+</div>
+<div>
+<h3>Probability of the recorded pitch</h3>
+<div class="wide" tabindex="0"><table><thead><tr><th>Where we edit</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody id="visibilityRows"></tbody></table></div>
+<p id="visibilityDesc" class="cap"></p>
+<p>The first row changes an earlier use of the same part. The other two rows change the note at the current attack. Writing the part out also changes distances between tokens. Sensitivity alone cannot tell us whether the music improved.</p>
+</div></div>
+<details style="margin-top:22px"><summary>Compare the same edit within each song</summary><p class="cap">Extra rows count the notes required to write out the part. Each of the last three columns shows mass moved.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Bar</th><th>Extra rows</th><th>Earlier</th><th>Recalled</th><th>Written</th></tr></thead><tbody id="visibilityNotes"></tbody></table></div></details>
+</section>
+<section id="guide" hidden>
+<div class="kicker">13 / Planning a return</div>
+<h2>What happens if we change the plan?</h2>
+<p>The outline points to a bar at least eight measures back. Before the first pitched part begins, we redirect that one instruction to a different earlier part. The notes played so far, program, harmony and other plan entries stay fixed.</p>
+<div class="controls"><label for="guideRun">Checkpoint</label><select id="guideRun"></select></div>
+<div class="split">
+<div>
+<h3>How the instruction travels</h3>
+<p>Attention can look back at the original outline token. A learned projection also passes that bar’s instruction straight to the events being played now. <span id="guideAction" hidden>The binding model can also choose to follow the instruction directly when the instrument has a matching part.</span></p>
+<div class="controls"><label for="guideMode">Change</label><select id="guideMode"><option value="redirect">All routes</option><option value="projection">Projection alone</option><option value="token">Outline token alone</option><option id="guideBind" value="binding" hidden>Direct choice alone</option><option value="new">Ask for new material</option></select></div>
+<div class="readout" aria-live="polite"><small>Change in preference for the original part</small><b id="guideDiff"></b><span id="guideCI"></span></div>
+</div>
+<div>
+<h3>Where the model would go</h3>
+<div class="wide" tabindex="0"><table><thead><tr><th>Condition</th><th>Original</th><th>Alternate</th><th>New</th></tr></thead><tbody id="guideRows"></tbody></table></div>
+<p class="cap" id="guideDesc"></p>
+<p>Preference is the probability of choosing the original part minus the probability of choosing the alternate. A negative change means the original lost ground. Other possible recalls account for the remaining probability.</p>
+</div></div>
+<details style="margin-top:22px"><summary>Trace the choices for each song</summary>
+<p class="cap">Distances are in bars. If a part returned recently, the model must name its most recent occurrence. Preference columns give the difference between the two probabilities in percentage points.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Bar</th><th>Plan lag</th><th>Legal lag</th><th>Other lag</th><th>Before</th><th>Redirect</th><th>New</th><th>Projection</th><th>Token</th><th id="guideActionHead" hidden>Direct</th></tr></thead><tbody id="guideNotes"></tbody></table></div></details>
+</section>
+<section id="route" hidden>
+<div class="kicker">14 / Inside a decision</div>
+<h2>Which layer brings the original part back?</h2>
+<p>Redirect one planned return as above. Put back the original output of just one attention head or feed-forward network at the instant the model chooses the instrument’s part. Earlier activations stay on the redirected path.</p>
+<div class="controls"><label for="routeRun">Checkpoint</label><select id="routeRun"></select></div>
+<div class="split">
+<div>
+<h3>Search across layers</h3>
+<p class="cap" id="routeDesc"></p>
+<div class="scrollGrid" tabindex="0"><div class="grid" id="routeGrid"></div></div>
+<small id="routeRead" aria-live="polite"></small>
+<p class="callout" id="routeSelect"></p>
+</div>
+<div>
+<h3>Test on different songs</h3>
+<div class="wide" tabindex="0"><table><thead><tr><th>At the decision</th><th>Preference</th><th>Recovered</th></tr></thead><tbody id="routeRows"></tbody></table></div>
+<div class="readout"><small id="routeName"></small><b id="routeDiff"></b><span id="routeCI"></span></div>
+<p class="cap">Preference compares the original and alternate part probabilities. Recovery measures movement from the redirected result, in percentage points. Several components can carry the same information. Their effects need not add up.</p>
+</div>
+</div>
+<details style="margin-top:22px"><summary>See every held-back song</summary>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Bar</th><th>Plan lag</th><th>Other lag</th><th>Original</th><th>Redirected</th><th>Restored</th></tr></thead><tbody id="routeNotes"></tbody></table></div></details>
+</section>
+<section id="rewrite" hidden>
+<div class="kicker">15 / In the middle of generation</div>
+<h2>Can it write the same riff from scratch?</h2>
+<p>Listen to <a href="../data/research/listen/index.html#rewrite">the guitar and French horn</a>. A second example plays <a href="../data/research/listen/d-seven-rewrite.mp3">the original, changed plan and first-layer restoration</a> in sequence. We take the original model’s random state at the start of the passage and let each version generate its own next four bars.</p>
+<div class="controls"><label for="rewriteRun">Checkpoint</label><select id="rewriteRun"></select></div>
+<div class="split">
+<div>
+<h3>Overlap with the original take</h3>
+<div id="rewriteBars"></div>
+<p id="rewriteDesc" class="cap"></p>
+<p>A match requires the same bar, onset, instrument and pitch. The score is the intersection divided by the union of attacks. Dynamics, durations and drums can vary.</p>
+</div>
+<div>
+<h3>What each version plays</h3>
+<div class="wide" tabindex="0"><table><thead><tr><th>Version</th><th>Recalls</th><th>Written</th><th>Repeat</th></tr></thead><tbody id="rewriteRows"></tbody></table></div>
+<p class="cap">Mean counts of pitched parts over four bars. Repeat measures overlap with the earlier bars named by the original short-range cues, using each take’s own history.</p>
+<p>The edited plan requests new music. We then restore either the plan projection or one layer’s feed-forward output at every step. A second pass sees the original plan and the same notes played so far.</p>
+</div>
+</div>
+<details style="margin-top:22px"><summary>Compare the four-bar match for each seed</summary>
+<div class="wide" tabindex="0"><table><thead><tr><th>Seed</th><th>Bar</th><th>Edited</th><th>Projection</th><th>Layer patch</th></tr></thead><tbody id="rewriteNotes"></tbody></table></div></details>
+</section>
+<section id="interval" hidden>
+<div class="kicker">16 / Inside the pitch decision</div>
+<h2>How does one note pull on the next?</h2>
+<p>Keep the transformer state and the new instrument’s onset fixed. Give the pitch layer a single sounding pitch class. Each bar shows how much the layer raises or lowers a possible answer, relative to its average across the twelve intervals.</p>
+<div class="controls"><label for="intervalRun">Checkpoint</label><select id="intervalRun"></select><label for="intervalMode">Other note</label><select id="intervalMode"><option value="attack">Starts together</option><option value="held">Already ringing</option></select></div>
+<div class="split">
+<div>
+<h3>Learned adjustment in bits</h3>
+<div id="intervalScale"></div>
+<small id="intervalRead" aria-live="polite"></small>
+<p class="cap">Intervals go upward from the sounding pitch class. A difference of one bit doubles the odds between two alternatives. The rest of the model still chooses melodic context and register.</p>
+</div>
+<div>
+<h3>When we let the original music play</h3>
+<p class="cap" id="intervalDesc"></p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Gain</th><th>Same class</th><th>Semitone</th><th>Bits / pitch</th></tr></thead><tbody id="intervalRows"></tbody></table></div>
+<div class="readout"><small>Extra bits per pitch with the layer off</small><b id="intervalDiff"></b><span id="intervalCI"></span></div>
+<p class="cap">A gain of 1 uses the learned values. Same class includes octave doubles. A semitone is one step in either direction, modulo octaves. Both can occur against a chord. Estimates weight songs equally.</p>
+</div>
+</div>
+<details style="margin-top:22px"><summary>See the signed adjustments and their intervals</summary>
+<div class="wide" tabindex="0"><table><thead><tr><th>Semitones</th><th>Average</th><th>Lower 95%</th><th>Upper 95%</th></tr></thead><tbody id="intervalNotes"></tbody></table></div></details>
+</section>
+<section id="channels" hidden>
+<div class="kicker">17 / Inside a feed-forward layer</div>
+<h2>How many channels carry a return?</h2>
+<p>We redirect a planned return and replace a few internal activations with their original values, just as the transformer chooses the part. Each channel is one number after the feed-forward gate and before the output projection.</p>
+<div class="controls"><label for="channelsRun">Checkpoint</label><select id="channelsRun"></select><label for="channelsMode">Restore</label><select id="channelsMode"></select></div>
+<div class="split">
+<div>
+<h3>Which channels matter?</h3>
+<p class="cap" id="channelsDesc"></p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Restored group</th><th>Preference</th><th>Recovered</th></tr></thead><tbody id="channelsRows"></tbody></table></div>
+<p class="cap">Preference compares the original with the alternate part. The complement includes every channel except the selected ones. Recovery is measured from the redirected result, in percentage points.</p>
+</div>
+<div>
+<h3>Effect on different songs</h3>
+<div class="readout"><small id="channelsName"></small><b id="channelsDiff"></b><span id="channelsCI"></span></div>
+<p class="callout" id="channelsExplain"></p>
+<p class="cap">We rank channels by integrating the effect of their activation changes along the path between the two runs. Then we perform the actual replacements on separate songs. A channel can contribute to many decisions, and the effects are not additive.</p>
+</div>
+</div>
+<details style="margin-top:22px"><summary>See the first 32 channels in the discovery ranking</summary>
+<p class="cap">Zero-based channel index. Contribution is the signed integral on the discovery set. Magnitude is the absolute change in activation multiplied by the length of its output weight vector.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Rank</th><th>Channel</th><th>Contribution</th><th>Magnitude</th></tr></thead><tbody id="channelsNotes"></tbody></table></div></details>
+</section>
+<section id="rollout" hidden>
+<div class="kicker">18 / A controlled continuation</div>
+<h2>Where does the model stop reusing parts?</h2>
+<p id="rolloutIntro"></p>
+<div class="controls"><label for="rolloutRun">Checkpoint</label><select id="rolloutRun"></select><label for="rolloutMode">Look back</label><select id="rolloutMode"><option value="mass">Any distance</option><option value="far_mass">Eight bars or more</option></select></div>
+<div class="split">
+<div>
+<h3>Probability of a return</h3>
+<svg id="rolloutPlot" viewBox="0 0 470 258" role="img"></svg>
+<div class="legend" id="rolloutLegend"></div>
+<p class="cap">Horizontal groups are bars since the continuation began. Every point averages within each song first. We measure the probability of referencing any earlier part at the selected distance, given an instrument entrance.</p>
+</div>
+<div>
+<h3>Whole continuation</h3>
+<div class="wide" tabindex="0"><table><thead><tr><th>Path</th><th>Predicted</th><th>Used, any lag</th><th>Finished</th></tr></thead><tbody id="rolloutRows"></tbody></table></div>
+<div class="readout"><small id="rolloutName"></small><b id="rolloutDiff"></b><span id="rolloutCI"></span></div>
+<p class="cap" id="rolloutExplain"></p>
+</div>
+</div>
+<p class="callout">Recorded follows the original score. Notes only regenerates every new part but keeps the original instrument entrances and reuse decisions. Choices also lets the model decide which parts to reuse. Free lets it choose the meter and instruments too, within the supplied song header.</p>
+<details style="margin-top:22px"><summary>See predicted reuse for each song, at any distance</summary>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Recorded</th><th>Notes only</th><th>Choices</th><th>Free</th></tr></thead><tbody id="rolloutNotes"></tbody></table></div></details>
+</section>
+<section id="distance" hidden>
+<div class="kicker">19 / Distant memory</div>
+<h2>How much does the opening still matter?</h2>
+<p>After 64 bars, ask the model to predict the next four. Hide earlier music from attention while keeping the instrument list, positions and correct continuation fixed. A positive change means the missing music helped the model predict what came next.</p>
+<div class="controls"><label for="distanceRun">Checkpoint</label><select id="distanceRun"></select>
+<label for="distanceMode">Predict</label><select id="distanceMode">
+<option value="bpn">Whole score</option><option value="pitch">New pitched notes</option>
+<option value="unseen_pitch">First occurrence of an attack</option><option value="old_pitch">Attack last heard in opening</option><option value="recent_pitch">Attack heard recently</option>
+<option value="lag">Part choices</option><option value="remote">Distant references</option>
+<option value="local">Recent references</option><option value="new">New part decisions</option>
+<option value="program">Instrument entrances</option></select></div>
+<div class="split">
+<div><h3>Two paths through attention</h3>
+<div class="bands"><span>Opening · 1–48</span><span>Recent · 49–64</span><span>Score · 65–68</span></div>
+<p class="cap">A prediction can look straight back to the opening, or it can use information carried forward in the recent bars’ activations. We cut each connection separately, then both. Bar summaries and instrument memory stay intact in these three trials.</p>
+<svg role="img" id="distancePlot" viewBox="0 0 460 185"></svg>
+<p class="cap" id="distanceUnit"></p></div>
+<div><h3>Same music, different history</h3>
+<div class="wide" tabindex="0"><table><thead><tr><th>Condition</th><th>Bits</th><th>Change</th><th>95% interval</th></tr></thead><tbody id="distanceRows"></tbody></table></div>
+<div class="readout"><small id="distanceName"></small><b id="distanceDiff"></b><span id="distanceCI"></span></div>
+<p class="cap" id="distancePair"></p></div></div>
+<p class="callout" id="distanceDesc"></p>
+<details style="margin-top:22px"><summary>See whole-score bits per sounding note by song</summary>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Full</th><th>No direct</th><th>No relay</th><th>Neither</th></tr></thead><tbody id="distanceNotes"></tbody></table></div></details>
+</section>
+<section id="recall" hidden>
+<div class="kicker">20 / Changing a distant note</div>
+<h2>Which old note steers the next one?</h2>
+<p>An instrument begins a part with the same sequence of at least three attacks it played 32 or more bars earlier. Give the player the next beat but hide the pitch. Now shift the corresponding old note by one semitone. As a control, shift the same pitch on that beat after a different sequence in a nearby old bar.</p>
+<div class="controls"><label for="recallRun">Checkpoint</label><select id="recallRun"></select>
+<label for="recallMode">Measure</label><select id="recallMode"><option value="original">Probability of the old pitch</option><option value="changed">Probability of the shifted pitch</option><option value="observed">Probability of the recorded pitch</option><option value="tv">Pitch probability mass moved</option></select></div>
+<div class="split">
+<div><h3>Find a head to restore</h3>
+<p class="cap" id="recallSearch"></p>
+<div class="scrollGrid" tabindex="0"><div class="grid" id="recallGrid"></div></div>
+<small id="recallRead" aria-live="polite"></small>
+<p id="recallRoute"></p></div>
+<div><h3 id="recallTitle">Test on other songs</h3>
+<div class="wide" tabindex="0"><table><thead><tr><th>One pitch intervention</th><th>Mean</th><th>Change from edit</th></tr></thead><tbody id="recallRows"></tbody></table></div>
+<div class="readout"><small id="recallName"></small><b id="recallDiff"></b><span id="recallCI"></span></div>
+<p class="cap" id="recallAlt"></p></div>
+</div>
+<p id="recallInfo"></p>
+<p id="hearMemory" hidden><a href="../data/research/listen/c11-long-answer.mp3">Listen to the three bass pairs</a> · <a href="../data/research/listen/c11-long-octave.mp3">One octave higher</a>. Bars 28 and 100 are joined. In the middle pair a one-semitone edit in bar 28 changes the final answer by four semitones. In the third pair the edit stays but the original answer returns.</p>
+<div id="routeTape" hidden>
+<h3>Can a single value carry the pitch?</h3>
+<p>A key helps determine which notes the head pays attention to. A value contributes information from the chosen note. Try swapping just one of these vectors at the last prediction. Each row makes a separate change.</p>
+<div class="controls"><label for="pathDirection">Swap direction</label><select id="pathDirection"><option value="restore">Put original information into edited music</option><option value="insert">Put edited information into original music</option></select></div>
+<div class="wide" tabindex="0"><table><thead><tr><th>At the selected layer</th><th>Mean</th><th>Change</th><th>95% interval</th></tr></thead><tbody id="pathResults"></tbody></table></div>
+<p class="cap" id="pathExplanation"></p>
+</div>
+<details><summary>Inspect the held-back songs</summary>
+<p class="cap">Lags are measured in bars. Start counts the earlier attacks in the current part. The five percentages follow the measurement selected above.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Bar</th><th>Source lag</th><th>Control lag</th><th>Start</th><th>Shift</th><th>Original</th><th>Control</th><th>Edit</th><th>Head</th><th>Note</th></tr></thead><tbody id="recallNotes"></tbody></table></div></details>
+</section>
+<section id="entry" hidden>
+<div class="kicker">21 / Timing a return</div>
+<h2>Does it know when to begin?</h2>
+<p>Stop just before the first pitched instrument in each bar. The model knows there will be a pitched entrance, the meter and any drums already played. It has to guess which instrument enters and whether it will reuse an old part. Give each song equal weight.</p>
+<div class="controls"><label for="entryRun">Checkpoint</label><select id="entryRun"></select>
+<label for="entryMode">Listen for</label><select id="entryMode"><option value="gap">After a break in distant reuse</option><option value="all">All first pitched entrances</option><option value="contrast">A specific returning passage</option></select></div>
+<div class="split">
+<div><h3 id="entryTitle"></h3>
+<p id="entryDesc"></p>
+<div id="entryChart"></div>
+<p class="cap" id="entryAxis"></p>
+</div>
+<div><h3 id="entryScore"></h3>
+<table><thead><tr><th>Measurement</th><th>Result</th></tr></thead><tbody id="entryRows"></tbody></table>
+<div class="readout"><small id="entryName"></small><b id="entryDiff"></b><span id="entryCI"></span></div>
+<p class="cap" id="entryChange"></p></div>
+</div>
+<p class="callout" id="entryCaution"></p>
+<details><summary>Inspect the songs</summary><div class="wide" tabindex="0"><table><thead><tr id="entryHeader"></tr></thead><tbody id="entryNotes"></tbody></table></div></details>
+</section>
+<section id="relay" hidden>
+<div class="kicker">22 / Two players</div>
+<h2>Who tells the second player where to go?</h2>
+<p id="relayIntro"></p>
+<div class="controls"><label for="relayRun">Checkpoint</label><select id="relayRun"></select>
+<label for="relayMode">Chance the second player will</label><select id="relayMode"><option value="lag">Use the original bar</option><option value="alt">Use the alternative bar</option><option value="new">Write a new part</option></select></div>
+<div class="split">
+<div><h3 id="relayTitle"></h3>
+<div id="relayBars"></div>
+<p class="cap" id="relayAxis"></p>
+<div class="readout"><small>Effect of redirecting the first instrument</small><b id="relayDiff"></b><span id="relayCI"></span></div>
+</div>
+<div><h3 id="relayBlock"></h3>
+<table><thead><tr><th>At the first player’s header</th><th>Chance</th><th>Change</th></tr></thead><tbody id="relayRows"></tbody></table>
+<p class="cap" id="relayExplanation"></p></div>
+</div>
+<p id="relayMethod"></p>
+<p id="relayHear" hidden><a href="../data/research/listen/scale-19-cue.mp3">Listen to the three takes</a>. At bar 67 of a generated piece, the piano and guitar both return to bar 51. Point the piano to bar 55 and the guitar writes a long E major chord. Restore just the feed-forward output for the guitar’s decision and the three short B notes return. The piano keeps playing bar 55. Each take begins two bars before the edit.</p>
+<p class="callout" id="relayCaution"></p>
+<details><summary>Inspect the held-back songs</summary>
+<p class="cap" id="relayLegend"></p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Bar</th><th>Programs</th><th>Original lag</th><th>Alternate lag</th><th>Recorded lag</th><th>Original</th><th>Redirected</th><th>Restored</th></tr></thead><tbody id="relayNotes"></tbody></table></div></details>
+</section>
+<section id="transfer" hidden>
+<div class="kicker">23 / Across songs</div>
+<h2>Can we pass a signal from one song to another?</h2>
+<p>Have the first instrument revisit a part from eight bars ago, then one from sixteen bars ago. Subtract the first layer’s feed-forward outputs. Average this difference over one set of songs and try it on a second set, with the first instrument’s choice left intact.</p>
+<div class="controls"><label for="transferRun">Checkpoint</label><select id="transferRun"></select>
+<label for="transferMode">Second player</label><select id="transferMode">
+<option value="requested">Switch to the requested bar</option>
+<option value="to8">Move from sixteen to eight bars back</option>
+<option value="to16">Move from eight to sixteen bars back</option>
+<option value="opposite">Follow the original cue</option>
+<option value="retrieve">Reuse any part</option></select></div>
+<div class="split">
+<div><h3 id="transferTitle"></h3>
+<div id="transferBars"></div>
+<p class="cap" id="transferAxis"></p>
+<div class="readout"><small>Transferred signal versus random change</small><b id="transferDiff"></b><span id="transferCI"></span></div>
+</div>
+<div><h3>How many channels carry it?</h3>
+<table><thead><tr><th>Channels changed</th><th>Chance</th><th>Change</th></tr></thead><tbody id="transferRows"></tbody></table>
+<p class="cap">Rank channels by the size of their average contribution in the first set of songs. Apply only those contributions in the second set. Changes are relative to the original input.</p>
+</div></div>
+<p id="transferMethod"></p>
+<p>The last three bars of the chart use the alternative cue in the <em>same piece</em>. Substitute only the component along the shared direction, only the perpendicular remainder, or the entire change in that layer. The random change has the same length as the shared signal and points in an unrelated, perpendicular direction.</p>
+<p id="transferHear" hidden><a href="../data/research/listen/scale-19-transfer.mp3">Listen to the two takes</a>. At the end of each take the piano plays the same notes. The guitar trades three short notes for a sustained chord. In this example the signal reduced the appeal of bar 51 enough for the guitar to write something new. The requested bar 59 was still unlikely.</p>
+<p class="callout">The model already knows the identity of the next instrument. The cue explicitly names a distance. This tests how that instruction travels between instruments. It leaves open how to start a new section or recognize a chorus.</p>
+<details><summary>Inspect the songs that received the signal</summary><p class="cap">Programs are General MIDI numbers starting at zero. Choose an outcome above to compare its probability in each piece.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Bar</th><th>Programs</th><th>Original</th><th>Random</th><th>Transferred</th><th>Parallel</th><th>Remainder</th><th>Whole</th></tr></thead><tbody id="transferNotes"></tbody></table></div></details>
+</section>
+<section id="notation" hidden>
+<div class="kicker">24 / Same notes, different instructions</div>
+<h2>Does the player need to see a repeat sign?</h2>
+<p>Imagine reading bars 9–16 two ways. A player can read “repeat the guitar from eight bars ago” or see every note written out. In 64 scores we kept the performance identical. At bar 17 we told the model which pitched instrument would enter first and let it choose a part.</p>
+<div class="controls"><label for="notationRun">Checkpoint</label><select id="notationRun"></select>
+<label for="notationMode">Chance of</label><select id="notationMode">
+<option value="reuse">Using any repeat sign</option><option value="distant">Reaching at least eight bars back</option></select></div>
+<div class="split">
+<div>
+<h3>Restore the signals one at a time</h3>
+<div class="flags">
+<label><input id="notationLag" type="checkbox" checked>Tell the model how far back the part came from.</label>
+<label><input id="notationPool" type="checkbox" checked>Restore its internal summary of the old notes.</label>
+<label><input id="notationShort" type="checkbox">Remove the extra rows of written notes.</label>
+</div>
+<div id="notationBars"></div>
+<p class="cap" id="notationAxis"></p>
+</div>
+<div>
+<div class="readout" aria-live="polite"><small>Mean forecast with these switches</small><b id="notationValue"></b><span id="notationChange"></span></div>
+<h3>What each signal contributes</h3>
+<table><thead><tr><th>Signal</th><th>Change</th><th>95% interval</th></tr></thead><tbody id="notationRows"></tbody></table>
+<p class="cap">Average contribution in percentage points over all six orders of restoring the signals. Intervals come from resampling the songs in pairs.</p>
+</div></div>
+<p class="callout">All switches off gives the written notes. All on gives the original score. Mixed settings replace internal vectors before the model summarizes each bar. Some combinations cannot occur in an ordinary score. Shortening a sequence changes both note visibility and attention distances.</p>
+<details><summary>Inspect all 64 forecasts</summary><p class="cap">The recorded distance counts bars. “New” means that the part was written out.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Recorded distance</th><th>Written out</th><th>Selected</th><th>Original</th></tr></thead><tbody id="notationNotes"></tbody></table></div></details>
+<div class="split audition">
+<div><h3>29M · Two different endings</h3>
+<audio controls preload="none" aria-label="Two model endings at 29 million parameters" src="../data/research/listen/score-7-endings.mp3"></audio>
+<p>Six repeat signs in the first ending. None in the second. Listen for the long chord replacing the last clipped bass note.</p></div>
+<div><h3>66M · Almost the same ending</h3>
+<audio controls preload="none" aria-label="Two model endings at 66 million parameters" src="../data/research/listen/scale-42-endings.mp3"></audio>
+<p>The number of signs drops from twelve to two. The model still plays 83 of 84 pitched attacks on the same instrument, beat and pitch.</p></div></div>
+<div class="split audition">
+<div><h3>29M dynamics · A change of register</h3>
+<audio controls preload="none" aria-label="Two endings after changing dynamics during training" src="../data/research/listen/augmented-19-endings.mp3"></audio>
+<p>First a low figure, then a higher reply and a held chord. Only three of the 111 distinct pitched attacks match across the two endings.</p></div>
+<div><h3>29M rewritten context · Who finishes?</h3>
+<audio controls preload="none" aria-label="Two endings after writing out parts during training" src="../data/research/listen/expanded-42-endings.mp3"></audio>
+<p>Listen for the little guitar flourish at 0:11. In the second take the guitar sits out the entire ending and the bass holds a low G.</p></div></div>
+<p class="cap">Each pair starts with an original guitar and sax arrangement. The player writes the last four bars at about 0:04 and 0:17. The opening uses repeat signs in the first pass, written notes in the second. These examples use a separate prompt from the 64 measured songs.</p>
+<p id="notationPlayed" hidden></p>
+</section>
+<section id="handoff" hidden>
+<div class="kicker">25 / Passing a melody to another player</div>
+<h2>When does the old tune start to matter?</h2>
+<p>Two instruments play the same four notes at least eight bars apart. Stop just before each note in the reply. Move its counterpart in the old phrase by one semitone. Does that change the pitch the new player expects?</p>
+<div class="controls"><label for="handoffRun">Checkpoint</label><select id="handoffRun"></select></div>
+<div class="split">
+<div>
+<h3>Choose a note in the reply</h3>
+<div class="pair"><span>Effect of the old note</span><span>Attention to the old note</span></div>
+<div class="linegrid" id="handoffChart" role="group" aria-label="Select which of five notes to inspect"></div>
+<p id="handoffCaption" class="cap"></p>
+<p class="cap">Green shows the drop in probability of the original pitch, in percentage points. Purple shows the percentage of one head’s attention on the source note. Attention alone cannot tell us whether the pitch mattered.</p>
+<p id="handoffPair"></p>
+</div>
+<div>
+<div class="readout" aria-live="polite"><small id="handoffNote"></small><b id="handoffLoss"></b><span id="handoffChange"></span></div>
+<h3>Chance of the original pitch</h3>
+<table><thead><tr><th>What the model saw</th><th>Probability</th></tr></thead><tbody id="handoffRows"></tbody></table>
+<p class="cap">Each restoration changes one vector at the old note for this single prediction. The value carries information into the current decision. A key changes how much attention the head pays to it.</p>
+</div>
+</div>
+<details><summary>Inspect the effect of changing each old note by song</summary><p class="cap">Each cell is the drop in probability, in percentage points. Negative means it rose. The fifth note can differ in the recording.</p><div class="wide" tabindex="0"><table><thead><tr><th>Song</th><th>Bars back</th><th>First</th><th>Second</th><th>Third</th><th>Fourth</th><th>Fifth</th></tr></thead><tbody id="handoffNotes"></tbody></table></div></details>
+<div class="split">
+<div>
+<h3>Hear an internal change</h3>
+<audio controls preload="none" aria-label="Guitar and saxophone before and after restoring one value" src="../data/research/listen/guitar-to-sax.mp3"></audio>
+<p class="cap">In this separate demonstration I wrote the guitar and sax line except for the last sax pitch. The 29M model first answers B with B. Then it answers B flat with B flat. In the last take the guitar still plays B flat. Restoring one value brings the sax back to B.</p>
+</div>
+<div id="handoffMiddle" hidden>
+<h3>Keep the fourth note fixed</h3>
+<p id="handoffResult"></p><p class="cap" id="handoffCI"></p>
+</div></div>
+<div id="handoffPaths" hidden>
+<h3>Which signals bring the fifth pitch back?</h3>
+<p>Start with the old note changed. Pick which information to restore from the original performance. Each setting replays the moment just before the new player’s fifth pitch.</p>
+<div class="split">
+<div>
+<div class="flags" role="group" aria-label="Signals restored at the fifth pitch">
+<label><input type="checkbox" checked>The selected head’s value at the old note</label>
+<label><input type="checkbox">Every other head’s value there, across all layers</label>
+<label><input type="checkbox">All keys at the old note</label>
+<label><input type="checkbox">Signals from the rest of the history</label>
+</div>
+<p class="cap">With all four checked the original prediction comes back. With none checked the model hears the changed note throughout.</p>
+</div>
+<div>
+<div class="readout" aria-live="polite"><small>Fifth pitch · chance of the original note</small><b id="routeChance"></b><span id="routeGain"></span></div>
+<div id="routeMeters"></div>
+</div>
+</div>
+<div id="routeListen" hidden>
+<h3>Play the selected setting on the guitar and sax example</h3>
+<p class="cap">A separate illustration using the same switches. I supplied everything except the saxophone’s last pitch. It plays the model’s most likely note. I lengthened the last notes to make them easier to compare.</p>
+<div class="split">
+<div><b>Original guitar · B</b><audio id="routeClean" controls preload="metadata" aria-label="Original guitar and sax answer"></audio><p class="cap" id="routeBefore"></p></div>
+<div><b>Changed guitar · B flat</b><audio id="routeAudio" controls preload="metadata" aria-label="Edited guitar and sax answer with selected signals"></audio><p class="cap" id="routeAfter" aria-live="polite"></p></div>
+</div>
+<p class="cap">Uncheck all four switches, then try the first or the second one alone. Leave the guitar at B flat and listen for the last sax note. The same note can win under different settings.</p>
+</div>
+<details><summary>How much does each signal contribute?</summary>
+<p class="cap">We restored the four signals in all 24 orders. The average change when each one enters splits the total effect between them. The effect of one signal can depend on which others are already present.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Signal restored</th><th>Average contribution</th></tr></thead><tbody id="routeShares"></tbody></table></div>
+</details>
+</div>
+<div id="handoffFollow" hidden>
+<h3>Does fixing one note help the next?</h3>
+<div class="controls"><label for="followRun">Checkpoint</label><select id="followRun"></select></div>
+<p id="followIntro"></p>
+<div class="split">
+<div>
+<div class="tabs" role="group" aria-label="Choose what counts as a match">
+<button type="button" data-outcome="fifth">Fifth pitch</button>
+<button type="button" data-outcome="sixth">Sixth attack</button>
+<button type="button" data-outcome="both">Both notes</button>
+</div>
+<div id="followBars"></div>
+<p class="cap" id="followDefinition"></p>
+</div>
+<div>
+<div class="readout" aria-live="polite">
+<small>Restored minus edited</small><b id="followChange"></b><span id="followInterval"></span>
+</div>
+<p id="followMeaning"></p>
+</div>
+</div>
+<p class="cap">The fifth note uses the reply's onset and the source's volume and duration. We sum over all 89 possible fifth pitches. The next event is free to be another note, a change of instrument or a new bar. Only a note with the right timing and pitch counts for attack six.</p>
+</div>
+<p class="cap">We supplied the player and onset, with no future notes. The examples were selected for a match on notes one to four. This test measures following an existing line. Starting it freely is a separate challenge.</p>
+</section>
+<footer><p id="verification"></p><p>These are diagnostics on selected excerpts. Attention weights describe routing. Only the interventions test the effect of a specific change. We also evaluate full songs and listen to them because these probes measure specific failure modes.</p></footer>
+<script>
+const data=/*DATA*/null, by=id=>document.getElementById(id);
+const pct=x=>(100*x).toFixed(1)+'%', points=x=>(x>0?'+':'')+(100*x).toFixed(2)+' pp';
+const colors=['#00675c','#b33a20','#565783'], xs=i=>43+i*71,ys=y=>225-207*y;
+function curve(){
+ const n=Number(by('copies').value), copies=data.counts[n], raw=data.policies['normal-1.0'], top=data.policies['normal-0.95'];
+ let s='<g font-family="ui-monospace,monospace" font-size="12" fill="#4a6668">';
+ for(let k=0;k<=4;k++){const y=ys(k/4);s+='<path d="M43 '+y+'H469" stroke="#ccd3ce"/><text x="34" y="'+(y+4)+'" text-anchor="end">'+25*k+'%</text>'}
+ s+='<path d="M'+xs(n)+' 12V225" stroke="#52666b" stroke-dasharray="3 3"/>';
+ data.counts.forEach((v,i)=>{s+='<text x="'+xs(i)+'" y="249" text-anchor="middle">'+v+'</text>'});
+ Object.values(data.policies).forEach((p,j)=>{
+ let coords=p.mean.map((y,i)=>xs(i)+','+ys(y)).join(' ');
+ s+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="2.6" '+(j==2?'stroke-dasharray="6 4"':'')+' points="'+coords+'"/>';
+ p.mean.forEach((y,i)=>{s+='<circle cx="'+xs(i)+'" cy="'+ys(y)+'" r="'+(i==n?5:3.2)+'" fill="'+colors[j]+'" stroke="#f4f3ee"><title>'+pct(y)+'</title></circle>'})});
+ by('curve').innerHTML=s+'</g>';by('copylabel').value=copies+(copies==1?' copy':' copies');
+ by('probe').innerHTML='<small>Probability of one more copy</small><b>'+pct(raw.mean[n])+' → '+pct(top.mean[n])+'</b>With truncation, '+top.forced[n]+' of 96 prefixes have a copy probability of at least 99.9999%.';
+}
+function meter(label,value,text,color){return '<div class="meter"><span>'+label+'</span><div><i style="width:'+Math.min(100,value*100)+'%;background:'+color+'"></i></div><span>'+text+'</span></div>'}
+function heat(id,vals,readout,delta,initial){
+ const grid=by(id);grid.replaceChildren();
+ function head(label){let b=document.createElement('span');b.textContent=label;b.className='head';grid.append(b)}
+ head('');for(let i=1;i<=8;i++)head('H'+i);
+ const hi=delta?Math.max(.0001,...vals.flat().map(Math.abs)):1;
+ vals.forEach((row,i)=>{head('L'+(i+1));row.forEach((v,j)=>{
+ const b=document.createElement('button'), intensity=Math.sqrt(Math.abs(v)/hi), rgb=(delta&&v>0)?'185,64,28':'0,91,82';
+ b.style.background='rgba('+rgb+','+(.04+.96*intensity)+')';
+ b.style.color=intensity>.57?'#fff':'#10292e';b.textContent=(v*100).toFixed(delta&&Math.abs(v)<.095?1:0).replace(/^-0\.0$/,"0.0");
+ b.title='Layer '+(i+1)+' · Head '+(j+1)+' · '+(delta?points(v):pct(v));b.setAttribute('aria-label',b.title);
+ b.onclick=()=>{grid.querySelectorAll('button').forEach(t=>t.classList.remove('active'));b.classList.add('active');readout(i,j,v)};
+ grid.append(b);if(i==initial[0]&&j==initial[1])b.click();
+ })});
+}
+let group='frozen';const info={validation:'24 randomly chosen song openings from validation.',frozen:'Two generations after at least 32 identical rows. Musical time has stalled.',loop:'One generation repeats a bass pattern across bars. The clock still advances.',varied:'Three generations that wander between instruments without freezing.'};
+function routing(){
+ const d=data.examples[group], metric=by('metric').value, labels={matches:'Earlier identical rows',earlier:'Previous bars',recent:'Last 16 events'};
+ document.querySelectorAll('#cases button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group==group)));
+ by('description').textContent=info[group]+' We inspected '+d.queries+' queries.';
+ const m=d[metric], mean=m.flat().reduce((a,b)=>a+b)/64, peak=m.flat().indexOf(Math.max(...m.flat()));
+ heat('attention',m,(i,j,v)=>{by('attentionInfo').innerHTML='<small>'+labels[metric]+' · L'+(i+1)+' H'+(j+1)+'</small><b>'+pct(v)+'</b>Across all heads the mean is '+pct(mean)+'.'},false,[Math.floor(peak/8),peak%8]);
+ by('cosines').innerHTML=d.cos.map((x,i)=>meter('L'+(i+1),x,x.toFixed(4),'#348779')).join('');
+}
+function causal(){
+ const selected=by('operation').value, patch=selected=='patch', d=patch?data.patch:data.ablate[selected], base=d.baseline;
+ const initial=patch?d.selected.split('.').map(x=>Number(x)-1):[0,0];
+ by('method').textContent=patch?'After seven extra copies, we replaced one head’s output at the last note with its activation on the original note. We selected the head on 48 songs and measured it on 48 others.':'We zeroed one head throughout a replay of up to 1,200 rows and tested the last 100 note positions with the full sampling distribution.';
+ by('takeaway').textContent=patch?'The selected head is L'+(initial[0]+1)+' H'+(initial[1]+1)+'. Its 95% bootstrap interval for the mean change is '+points(d.interval[0])+' to '+points(d.interval[1])+'.':'Compare layer 1, head 1 across seeds. The size of its effect depends on what the model has already played.';
+ heat('causal',d.matrix.map(row=>row.map(v=>v-base)),(i,j,v)=>{by('effect').innerHTML='<small>Layer '+(i+1)+' · Head '+(j+1)+' · Copy probability</small><b>'+pct(base)+' → '+pct(v+base)+'</b>Change of '+points(v)+' from the unmodified replay.'},true,initial);
+}
+by('copies').oninput=curve;by('metric').onchange=routing;by('operation').onchange=causal;
+document.querySelectorAll('#cases button').forEach(b=>b.onclick=()=>{group=b.dataset.group;routing()});
+function recall(){
+ const head=by('realhead').value, r=data.chronological.return;
+ by('realatt').textContent='For returning notes, this head assigned '+pct(r[head].attention)+' of its attention to earlier matching notes. Uniform attention over the available history would assign '+pct(r.uniform)+'.';
+ function fixed(v){return (v>0?'+':'')+v.toFixed(3)}
+ by('recallinfo').innerHTML=['return','unseen'].map(key=>{
+   const d=data.chronological[key], e=d[head], title=key=='return'?'Previously played':'Previously unseen';
+   return '<div class="readout"><small>'+title+' · '+d.notes.toLocaleString('en-US')+' notes</small><b style="color:'+(e.mean_change>0?'var(--coral)':'var(--green)')+'">'+fixed(e.mean_change)+' bits</b>95% interval from '+fixed(e.low)+' to '+fixed(e.high)+'</div>'
+ }).join('')
+}
+by('realhead').onchange=recall;
+function pair(){
+ if(!data.joint)return;
+ by('pair').hidden=false;
+ const group=data.joint[by('pairSelect').value],labels={'7.2':'Head 2','7.4':'Head 4',joint:'Both'};
+ const fixed=v=>(v>0?'+':'')+v.toFixed(3);
+ by('pairRows').innerHTML=Object.entries(labels).map(([k,label])=>{
+  const cells=[...group[k].fields,group[k].mean_change].map(v=>'<td style="color:'+(v>0?'var(--coral)':'var(--green)')+'">'+fixed(v)+'</td>');
+  return '<tr><td>'+label+'</td>'+cells.join('')+'</tr>';
+ }).join('');
+ by('pairInfo').textContent='Change in bits per pitched note over '+group.notes.toLocaleString('en-US')+' notes, averaging within each song first. The original model used '+group.baseline.toFixed(3)+' bits. The joint change has a 95% bootstrap interval of '+fixed(group.joint.low)+' to '+fixed(group.joint.high)+' bits.';
+}
+by('pairSelect').onchange=pair;pair();
+function pitchName(n){return ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1)}
+function pitch(){
+ const key=by('pitchsong').value, song=data.pitch.songs[key], probs=song?song.probabilities:data.pitch.mean;
+ by('originalname').textContent=song?'Original '+pitchName(song.pitch):'Original pitch';
+ by('othername').textContent=song?'Shifted '+pitchName(song.other):'Shifted pitch';
+ by('pitchtext').textContent=song?'The matching cue was '+song.lag+' bars earlier. The control was '+song.controlLag+' bars earlier. We changed '+pitchName(song.pitch)+' to '+pitchName(song.other)+'.':'Changing the note after the matching cue reduced the probability of the original pitch by 36.1 percentage points more than the control. The paired 95% interval is 27.7 to 44.3 points.';
+ const labels={original:'No intervention',control_changed:'Change the control note',source_changed:'Change the note after the matching cue',source_changed_head_restored:'Restore a single head activation'};
+ by('probabilities').innerHTML=Object.entries(labels).map(([k,label])=>'<h3 style="margin:18px 0 8px">'+label+'</h3>'+probs[k].map((x,i)=>meter(i?'New':'Old',x,pct(x),colors[i])).join('')).join('');
+}
+Object.keys(data.pitch.songs).forEach(id=>{by('pitchsong').add(new Option('Song '+(Number(id)+1),id))});
+by('pitchsong').onchange=pitch;
+function trace(){
+ const r=data.trace[by('tracearm').value], chosen=r.selected, m=r.held_back, a=chosen.split('.');
+ const row=k=>m[chosen+':'+k]||m[k], v=row('note_value'), ci=v.restore;
+ by('traceinfo').innerHTML='<small>Layer '+a[0]+' · Head '+a[1]+' · Held-back half</small><b>'+pct(m.edited.original)+' → '+pct(v.original)+'</b>Restoring just the value at the earlier note. The paired 95% interval for the change is '+points(ci.low)+' to '+points(ci.high)+'.';
+ by('traceresult').textContent='After the edit, this head assigned '+pct(r.selected_attention[1])+' of its attention to the note after the matching cue and '+pct(r.selected_attention[3])+' to the control note.';
+ const kinds=[['clean','Unchanged phrase'],['edited','Earlier pitch shifted'],['whole','Restore the whole selected head'],['routing','Restore only the attention weights'],['values','Restore all values'],['note_value','Restore only the edited note’s value'],['other_values','Restore every other value']];
+ by('tracedata').innerHTML=kinds.map(([key,label])=>'<div style="font-size:14px;margin-top:12px">'+label+'</div>'+meter('',row(key).original,pct(row(key).original),key=='edited'?colors[1]:key=='note_value'?colors[0]:'#738886')).join('');
+ by('tracecaption').textContent='One intervention per row at the final query. Effects can interact. The estimates use '+r.n[1]+' songs and the same changed context. Cue selection runs separately for each representation.';
+}
+Object.keys(data.trace).forEach(k=>by('tracearm').add(new Option(k,k)));
+by('tracearm').onchange=trace;
+by('tracecontrol').style.display=Object.keys(data.trace).length>1?'flex':'none';
+function training(){
+ const d=data.training[by('trainarm').value],a=d.selected.split('.');
+ by('traininginfo').textContent='Layer '+a[0]+', head '+a[1]+' was selected at update '+d.step.toLocaleString('en-US')+' on the first half of the songs. Every row reports that same head on the other '+d.n+' songs. The selected head can change as a run progresses.';
+ const fmt=x=>x==null?'–':pct(x);
+ by('trainbody').innerHTML=d.series.map(r=>'<tr>'+[r.step.toLocaleString('en-US'),r.loss.toFixed(3),r.forced+'/96',fmt(r.attends),fmt(r.clean),fmt(r.edited),fmt(r.recovered),r.recovered==null?'–':points(r.recovered-r.edited)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+}
+Object.keys(data.training).forEach(id=>by('trainarm').add(new Option(({unique:'Deduplicated',ordered:'Deduplicated and sorted'})[id],id)));
+if(Object.keys(data.training).length){by('training').hidden=false;by('trainarm').onchange=training;training()}
+curve();routing();causal();recall();pitch();trace();
+const labels={'2':'2 bars','8':'8 bars','16':'16 bars','32':'32 bars','64':'64 bars',permuted:'Shuffled',no_memory:'Memory off'};
+by('times').innerHTML=Object.entries(labels).map(([k,label])=>meter(label,data.context[k].value/5,data.context[k].value.toFixed(3),k=='64'?colors[0]:'#708786')).join('');
+by('differences').textContent='Using 64 bars instead of 8 saved '+(data.context['8'].value-data.context['64'].value).toFixed(2)+' bits per note. The paired 95% bootstrap interval is '+data.context['8'].interval.map(x=>x.toFixed(2)).join(' to ')+'.';
+by('verification').textContent='We recorded the final hidden vectors during cached generation and compared them with a full causal replay of the exact sampled events. The minimum cosine similarity was '+data.replay.toFixed(8)+'.';
+if(Object.keys(data.comparisons).length){
+ by('follow').hidden=false;
+ const variants={'Original':{step:22000,p:data.policies['normal-1.0'].mean,forced:data.policies['normal-0.95'].forced[6]},...data.comparisons};
+ by('comparison').innerHTML=Object.entries(variants).map(([k,d])=>'<div class="callout"><strong>'+({unique:'Deduplicated',ordered:'Deduplicated and sorted'}[k]||k)+'</strong> · step '+d.step.toLocaleString('en-US')+' · '+pct(d.p[6])+' mean copy probability · '+d.forced+'/96 effectively forced with truncation</div>').join('');
+}
+const component=k=>k.endsWith(':mlp')?'Layer '+k.split(':')[0]+' MLP':'Layer '+k.split('.')[0]+' head '+k.split('.')[1];
+const append=(el,tag,s)=>{const n=document.createElement(tag);n.textContent=s;el.append(n);return n};
+const row=(id,cols)=>{const tr=append(by(id),'tr','');for(const c of cols)append(tr,'td',c)};
+function runChoices(pick,runs){
+ runs.forEach((v,i)=>pick.add(new Option(v.arm[0].toUpperCase()+v.arm.slice(1)+' · '+v.step.toLocaleString('en-US')+' steps'+(v.subtitle?' · '+v.subtitle:''),i)));
+ pick.selectedIndex=pick.options.length-1;
+}
+function patchGrid(prefix,d){
+  const grid=by(prefix+'Grid'),chosen=d.selected,values=d.grid;
+  const names=Object.keys(values).filter(k=>k.includes('.')).map(k=>k.split('.').map(Number));
+  const h=Math.max(...names.map(pair=>pair[1])),l=Math.max(...names.map(pair=>pair[0]));
+  const mlp='1:mlp' in values,cols=h+Number(mlp);
+  const peak=Math.max(1e-8,...Object.values(values).map(Math.abs));
+  grid.replaceChildren();
+  grid.style.gridTemplateColumns='20px repeat('+cols+',minmax(24px,1fr))';
+  for(const key of ['',...Array.from({length:h},(_,i)=>i+1),...(mlp?['M']:[])])append(grid,'span',key).className='head';
+  for(let i=1;i<=l;i++){
+   append(grid,'span',i).className='head';
+   for(let j=1;j<=cols;j++){
+    const key=j>h?i+':mlp':i+'.'+j,v=values[key],s=Math.abs(v)/peak;
+    const b=append(grid,'button',key===chosen?'★':'');
+    b.style.backgroundColor='rgba('+(v<0?'179,58,32,':'0,103,92,')+(.08+.92*Math.sqrt(s))+')';
+    b.style.color=s>.32?'white':'#142d32';
+    const label=component(key)+' · '+points(v)+' on discovery songs';
+    b.setAttribute('aria-label',label);
+    b.onclick=b.onfocus=b.onmouseenter=()=>{
+     for(const a of grid.querySelectorAll('button'))a.classList.toggle('active',a===b);
+     by(prefix+'Read').textContent=label;
+    };
+    if(key===chosen)b.onclick();
+   }
+  }
+}
+if(data.countdown?.length){
+ by('finish').hidden=false;
+ const pick=by('finishRun'),where=by('finishWhere');
+ runChoices(pick,data.countdown);
+ function showCountdown(){
+  const d=data.countdown[pick.value],chosen=d.selected;
+  patchGrid('finish',d);
+  by('finishDesc').textContent=d.n+' discovery songs · final bar. Rows are layers. Columns show heads and each layer’s feed-forward block (M). Darker cells mean larger effects. Green raises the hold probability and orange lowers it.';
+  by('finishSelect').textContent='The star marks the biggest increase in the discovery set. We test that one component on the remaining songs. Selecting other cells explores the discovery results only.';
+  const part=d.tests[where.value],est=part.estimate;
+  by('finishRows').replaceChildren();by('finishNotes').replaceChildren();
+  by('finishCaption').textContent=d.n+' held-back songs · '+(where.value==='final'?'final bar':'16 bars earlier');
+  const titles=['17+ bars left','Last bar','Last at query only',component(chosen)+' patch'];
+  Object.values(est).forEach((v,i)=>row('finishRows',[titles[i],pct(v.mean),i?points(v.paired.mean_change):'Control']));
+  for(const r of part.songs)row('finishNotes',[r.song,r.bar,r.duration,...r.values.map(pct)]);
+  const ci=est[chosen].paired;
+  by('finishResult').textContent=component(chosen)+' · change from 17+ bars left';
+  by('finishEffect').textContent=points(ci.mean_change);
+  by('finishInterval').textContent='95% paired interval from '+points(ci.low)+' to '+points(ci.high);
+  by('finishExplain').textContent='We restore the selected component’s output for one query and recompute every later layer. Earlier keys and values stay on the 17+ bar trajectory. This isolates an effect on one note. Weights '+d.digest+'.';
+ }
+ pick.onchange=where.onchange=showCountdown;
+ showCountdown();
+}else by('endingLink').hidden=true;
+if(data.ensemble?.length){
+ by('ensemble').hidden=false;
+ const pick=by('ensembleRun');
+ runChoices(pick,data.ensemble);
+ function showEnsemble(){
+  const d=data.ensemble[pick.value],k=d.selected,head=component(k);
+  patchGrid('ensemble',d);
+  by('ensembleDesc').textContent=d.n+' discovery songs. Each cell restores a single head at the prediction step. Green brings the pitch distribution closer to its original shape. Orange pushes it further away. The star marks the largest average recovery.';
+  by('ensembleAttn').textContent='On the held-back songs, '+head.toLowerCase()+' directs '+pct(d.attention[0])+' of its attention to the first instrument’s note and '+pct(d.attention[1])+' to the earlier control note. The intervention measures how much the head’s output matters.';
+  by('ensembleCaption').textContent=d.n+' held-back songs · '+head;
+  by('ensembleRows').replaceChildren();by('ensembleNotes').replaceChildren();
+  for(const [v,title] of [['clean','Original'],['control','Earlier bar'],['edited','Same onset'],[k,'Same onset + patch']]){
+   const r=d.stats[v];
+   row('ensembleRows',[title,pct(r.variation.mean),pct(r.p_target.mean)]);
+  }
+  for(const [v,title] of [['vertical_only','Sounding notes only'],['vertical_restored','Restore sounding notes']]){
+   const r=d.stats[v];if(r)row('ensembleRows',[title,pct(r.variation.mean),pct(r.p_target.mean)]);
+  }
+  const ci=d.stats[k].variation.vs_edit;
+  by('ensembleResult').textContent='Change in mass moved after restoration';
+  by('ensembleEffect').textContent=points(ci.mean_change);
+  by('ensembleInterval').textContent='95% paired interval from '+points(ci.low)+' to '+points(ci.high);
+  by('ensembleExplain').textContent='Mass moved is the total variation distance from the original prediction. The last column gives the probability of the pitch played in the recording. Only the chosen head’s output is restored. Weights '+d.digest+'.';
+  for(const s of d.songs)row('ensembleNotes',[s.song,s.bar,s.programs.join(' → '),s.delta>0?'+1':'−1',s.lag,...s.tv.map(pct),...s.p.map(pct)]);
+ }
+ pick.onchange=showEnsemble;
+ showEnsemble();
+}else by('ensembleLink').hidden=true;
+function pathway(prefix,draw){
+ const collection=data[prefix];
+ if(!collection?.length){by(prefix+'Link').hidden=true;return}
+ by(prefix).hidden=false;
+ const pick=by(prefix+'Run');runChoices(pick,collection);
+ const render=()=>{
+  by(prefix+'Rows').replaceChildren();by(prefix+'Notes').replaceChildren();
+  draw(collection[pick.value]);
+ };
+ pick.onchange=render;
+ if(by(prefix+'Mode'))by(prefix+'Mode').onchange=render;
+ render()
+}
+function difference(id,ci){
+ by(id+'Diff').textContent=points(ci.mean_change);
+ by(id+'CI').textContent='95% paired interval from '+points(ci.low)+' to '+points(ci.high);
+}
+pathway('visibility',d=>{
+ const s=d.summary;
+ const labels=[['earlier','Earlier use'],['compact','Recalled'],['written','Written out']];
+ by('visibilityBars').innerHTML=labels.map(([k,label],i)=>meter(label,s.tv[k],(100*s.tv[k]).toFixed(2)+'%',colors[i])).join('');
+ by('visibilityScale').textContent='Scale from 0 to 100%. Mass moved is half the sum of absolute changes in probability across all pitches.';
+ difference('visibility',s.tv.delta);
+ for(const [k,label] of labels){
+  const before=s.p_target[k];
+  row('visibilityRows',[label,pct(before),pct(before-s.drop[k]),points(-s.drop[k])]);
+ }
+ by('visibilityDesc').textContent=d.n+' validation songs. We average edits one semitone up and down within each song. Weights '+d.digest+'.';
+ for(const item of d.songs)row('visibilityNotes',[...item.slice(0,3),...item.slice(3).map(pct)]);
+});
+pathway('guide',d=>{
+ const s=d.summary;
+ const labels={original:'Original plan',redirect:'Redirect all',new:'Request new',projection:'Projection only',token:'Token only'};
+ for(const key of ['guideAction','guideBind','guideActionHead']) by(key).hidden=!s.binding;
+ if(s.binding) labels.binding='Direct choice only';
+ if(!s[by('guideMode').value]) by('guideMode').value='redirect';
+ for(const [k,label] of Object.entries(labels)){
+  const r=s[k];row('guideRows',[label,pct(r.target),pct(r.other),pct(r.new)]);
+ }
+ difference('guide',s[by('guideMode').value].delta);
+ by('guideDesc').textContent=d.n+' eligible validation songs. The recorded part matched the original instruction in '+pct(s.observed)+' of these examples. Weights '+d.digest+'.';
+ for(const item of d.songs)row('guideNotes',[...item.slice(0,5),...item.slice(5).map(points)]);
+});
+pathway('route',d=>{
+ patchGrid('route',d);
+ const results=d.test, chosen=component(d.selected);
+ by('routeDesc').textContent=d.discovery+' validation songs. Each row is a layer. Columns are attention heads and M is the feed-forward network. Select a cell to inspect the effect.';
+ by('routeSelect').textContent=chosen+' recovered the most preference on the first '+d.discovery+' songs. We kept that choice fixed on the other '+d.songs.length+'. Weights '+d.digest+'.';
+ const opts=[['original','Original plan'],['redirect','Redirected'],['query','Last input'],[d.head,component(d.head)],[d.mlp,component(d.mlp)],['hidden','Final hidden state'],['destination','Direct choice']];
+ for(const [k,label] of opts)if(k in results){
+   const r=results[k];row('routeRows',[label,points(r.mean),k==='redirect'?'–':points(r.recovery.mean_change)]);
+ }
+ by('routeName').textContent=chosen+' · probability margin recovered';
+ difference('route',results[d.selected].recovery);
+ for(const item of d.songs)row('routeNotes',[...item.slice(0,4),...item.slice(4).map(points)]);
+});
+pathway('rewrite',d=>{
+ const opts=[['original','Original'],['new','Edited'],['projected','Projection'],['mlp','Layer '+d.layer+' MLP']];
+ const label=x=>x==null?'–':pct(x);
+ by('rewriteBars').innerHTML=opts.map(([k,name],i)=>{
+   const s=d.summary[k];
+   row('rewriteRows',[name,s.references.mean.toFixed(2),s.written.mean.toFixed(2),label(s.within.mean)]);
+   return meter(name,s.match.mean,label(s.match.mean),['#3e5a84','#ae5624','#548578','#0a6450'][i]);
+ }).join('');
+ by('rewriteDesc').textContent=d.n+' of '+(d.n+d.excluded)+' generated songs qualified. We take the first complete passage after bar 4 with at least three cues pointing back one to four bars, within the first 64 bars.';
+ for(const item of d.songs)row('rewriteNotes',[...item.slice(0,2),...item.slice(2).map(label)]);
+});
+pathway('interval',d=>{
+ const s=d.summary, r=s.response[by('intervalMode').value], display=by('intervalScale');
+ const names=['Unison / 8ve','Minor 2nd','Major 2nd','Minor 3rd','Major 3rd','4th','Tritone','5th','Minor 6th','Major 6th','Minor 7th','Major 7th'];
+ const limit=Math.max(1,Math.ceil(Math.max(...Object.values(s.response).flatMap(v=>v.mean.map(Math.abs)))));
+ const fmt=n=>Math.abs(n)<0.005?'0.00':(n>0?'+':'')+n.toFixed(2);
+ display.replaceChildren();
+ const choose=(button,i)=>{
+   for (const other of display.querySelectorAll('button'))other.classList.toggle('picked',button===other);
+   by('intervalRead').textContent=names[i]+' · '+fmt(r.mean[i])+' bits, 95% interval '+fmt(r.low[i])+' to '+fmt(r.high[i])+'. Axis ±'+limit+' bits.';
+ };
+ names.forEach((name,i)=>{
+   const v=r.mean[i], w=50*Math.abs(v)/limit;
+   append(display,'span',name);
+   const button=append(display,'button',''), bar=append(button,'i','');
+   button.setAttribute('aria-label',name+', '+fmt(v)+' bits');
+   Object.assign(bar.style,{left:(v>=0?50:50-w)+'%',width:w+'%',background:v>=0?'var(--green)':'var(--coral)'});
+   button.onclick=()=>choose(button,i);
+   if(i===0)choose(button,i);
+   append(display,'span',fmt(v));
+   row('intervalNotes',[i,fmt(v),fmt(r.low[i]),fmt(r.high[i])]);
+ });
+ by('intervalDesc').textContent=s.queries.toLocaleString('en-US')+' entrances across '+s.songs+' validation songs. We predict the first note of a newly written part when another instrument is sounding in the same bar.';
+ for(const g of Object.keys(s.gains).sort((a,b)=>a-b)){
+   const v=s.gains[g];row('intervalRows',[g+'×',pct(v.same.mean),pct(v.neighbor.mean),v.bits.mean.toFixed(3)]);
+ }
+ row('intervalRows',['Recorded',pct(s.observed.same.mean),pct(s.observed.neighbor.mean),'–']);
+ const a=s.gains['0'].bits_change;
+ by('intervalDiff').textContent=fmt(a.mean)+' bits';
+ by('intervalCI').textContent='95% paired interval from '+fmt(a.low)+' to '+fmt(a.high);
+});
+pathway('channels',d=>{
+ const s=d.summary, pick=by('channelsMode');
+ const wanted=pick.value||'32';
+ pick.replaceChildren();
+ for(const k of Object.keys(s).filter(k=>k.startsWith('top-')).map(k=>k.slice(4)).sort((a,b)=>a-b)){
+    pick.add(new Option(k+' of '+d.width,k,false,wanted===k));
+ }
+ const n=pick.value;
+ by('channelsDesc').textContent='Layer '+d.layer+' · ranked on '+d.selection+' songs and tested on '+d.n+' others. The random baseline averages '+d.repeats+' equal-sized groups.';
+ const groups=[['original','Original plan'],['redirect','Redirected'],['random-'+n,'Random'],['large-'+n,'Largest changes'],['top-'+n,'Selected'],['omit-'+n,'Complement'],['full','Entire layer MLP']];
+ for(const [k,name] of groups)row('channelsRows',[name,points(s[k].mean),k==='redirect'?'–':points(s[k].recovery.mean_change)]);
+ by('channelsName').textContent=n+' selected channels · recovered preference';
+ const a=s['top-'+n];
+ difference('channels',a.recovery);
+ by('channelsExplain').textContent='Compared with the same number of randomly chosen channels, the recovery changed by '+points(a.vs_random.mean_change)+' (95% interval '+points(a.vs_random.low)+' to '+points(a.vs_random.high)+'). Compared with choosing the largest activation changes, it changed by '+points(a.vs_large.mean_change)+'.';
+ d.channels.forEach(([i,value,amplitude],j)=>row('channelsNotes',[j+1,i,(100*value).toFixed(3)+' pp',amplitude.toFixed(4)]));
+});
+pathway('rollout',d=>{
+ const s=d.summary,f=by('rolloutMode').value,labels={recorded:'Recorded',notes:'Notes only',choices:'Choices',free:'Free'};
+ const palette={recorded:'#1b3257',notes:'#287ec6',choices:'#ab4118',free:'#00675c'};
+ const show=v=>v==null?'–':pct(v);
+ by('rolloutIntro').textContent='Take '+d.n+' real validation songs outside the overlap set. Keep their first '+(d.start-1)+' bars and compare four continuations over the next '+d.length+' bars. The header includes length and instruments'+(d.subtitle?', with '+d.subtitle.replace(' · ',' and '):'')+'. This tests the effect of generated history under controlled conditions.';
+ const plot=by('rolloutPlot'),legend=by('rolloutLegend');legend.replaceChildren();
+ const peak=Math.max(...Object.values(s).flatMap(g=>d.windows.map(w=>g[w][f].mean||0)));
+ const ceiling=Math.max(.2, Math.ceil(peak*5)/5);
+ const x=i=>d.windows.length>1?56+386*i/(d.windows.length-1):240;
+ const y=v=>207-184*(v/ceiling);
+ const label=(a,b,t,anchor='middle')=>'<text x="'+a+'" y="'+b+'" fill="#52666b" text-anchor="'+anchor+'" font-size="15">'+t+'</text>';
+ let shape='';
+ for(let i=0;i<5;i++){
+   const k=ceiling*i/4, yy=y(k);
+   shape+='<path d="M56 '+yy+' H442" fill="none" stroke="#ccd3ce"/>'+label(48,yy+5,Math.round(k*100)+'%','end');
+ }
+ d.windows.forEach((w,i)=>{shape+=label(x(i),236,w.replace('-','–'))});
+ let desc=[];
+ for(const [k,name]of Object.entries(labels)){
+  const g=s[k],stroke=palette[k],vals=d.windows.map(w=>g[w][f].mean);
+  append(legend,'span',name).style.color=stroke;
+  let path='',dots='';
+  vals.forEach((v,i)=>{
+    if(v==null)return;
+    const px=x(i),py=y(v);
+    path+=(i===0||vals[i-1]==null?'M':'L')+px+' '+py+' ';
+    dots+='<circle cx="'+px+'" cy="'+py+'" r="4" fill="'+stroke+'"><title>'+name+' · '+d.windows[i]+' · '+show(v)+'</title></circle>';
+  });
+  shape+='<path d="'+path+'" stroke="'+stroke+'" stroke-width="2.7" fill="none" '+(k==='notes'||k==='free'?'stroke-dasharray="6 4"':'')+'/>'+dots;
+  desc.push(name+' '+vals.map(show).join(', '));
+  row('rolloutRows',[name,show(g.all[f].mean),show(g.all.use.mean),g.complete+'/'+d.n]);
+ }
+ plot.innerHTML=shape;
+ plot.setAttribute('aria-label','Predicted reuse by bars since the beginning of the continuation. '+desc.join('. '));
+ by('rolloutName').textContent='Choices minus recorded · predicted reuse';
+ const delta=s.choices.all[f].vs_recorded;
+ if(delta)difference('rollout',delta);
+ else{by('rolloutDiff').textContent='Unavailable';by('rolloutCI').textContent='No paired observations.'}
+ by('rolloutExplain').textContent='The instruments had at least one earlier part available at '+show(s.choices.all.opportunity.mean)+' of entrances on the Choices path. Used counts actual references at any distance. Finished means the full '+d.length+' bars fit the context.';
+ for(const [sid,...vals] of d.details)row('rolloutNotes',[sid,...vals.map(show)]);
+});
+pathway('distance',d=>{
+ const k=by('distanceMode').value,s=d.summary;
+ const fmt=v=>v==null?'–':v.toFixed(3);
+ const sign=v=>v==null?'–':(v>0?'+':'')+fmt(v);
+ const ci=v=>v?sign(v.low)+' to '+sign(v.high):'–';
+ const labels=[
+   ['full','Full history'],['attention_32','Last 32 bars'],['no_direct','No direct path'],
+   ['no_relay','No relay'],['attention_16','Last 16 bars'],['bars_16','Also limit bar memory'],['all_16','Limit all memory']
+ ];
+ for(const [m,title] of labels){
+  const c=s[m].delta[k];
+  row('distanceRows',[title,fmt(s[m].mean[k]),m==='full'?'–':sign(c?.mean_change),m==='full'?'–':ci(c)]);
+ }
+ const paths=[['no_direct','No direct path'],['no_relay','No relay'],['attention_16','Neither path']];
+ const plot=by('distancePlot'),lo=Math.min(0,...paths.map(([m])=>s[m].delta[k]?.low||0));
+ const hi=Math.max(0,...paths.map(([m])=>s[m].delta[k]?.high||0));
+ const gap=Math.max(.0005,(hi-lo)*.085),x=v=>135+250*(v-lo+gap)/(hi-lo+2*gap);
+ const names=[];
+ let content='<line stroke="#839697" stroke-dasharray="4 4" x1="'+x(0)+'" x2="'+x(0)+'" y1="14" y2="149"/>';
+ for(const [i,[m,name]] of paths.entries()){
+  const a=s[m].delta[k],y=33+47*i;
+  const amount=sign(a?.mean_change),color=i===2?'#b33a20':'#00675c';
+  names.push(name+' '+amount);
+  content+='<text x="0" y="'+(y+5)+'" font-size="15" fill="#142d32">'+name+'</text>';
+  if(a){
+   content+='<path stroke="'+color+'" stroke-width="2.4" d="M'+x(a.low)+' '+y+'H'+x(a.high)+'"/>';
+   content+='<circle fill="'+color+'" cx="'+x(a.mean_change)+'" cy="'+y+'" r="6"/>';
+  }
+  content+='<text x="458" y="'+(y+5)+'" font-size="15" fill="'+color+'" text-anchor="end">'+amount+'</text>';
+ }
+ plot.innerHTML=content+'<text x="'+x(0)+'" y="169" font-size="14" fill="#52666b" text-anchor="middle">0</text>';
+ plot.setAttribute('aria-label','Change in bits on removing earlier context. '+names.join('. '));
+ const effect=s.attention_16.delta[k],pair=d.paired?.attention_16[k];
+ by('distanceUnit').textContent='Change in bits per '+(k==='bpn'?'sounding note':'selected decision')+' on '+(effect?.n||0)+' songs. The segments give paired 95% bootstrap intervals. Each song has equal weight.';
+ by('distanceName').textContent=pair?'Change in the 16-bar penalty relative to Score · 29M':'Cost of limiting attention to the last 16 bars';
+ const shown=pair||effect;
+ by('distanceDiff').textContent=shown?sign(shown.mean_change)+' bits':'Insufficient data';
+ by('distanceCI').textContent=shown?'95% interval from '+ci(shown):'';
+ by('distancePair').textContent=pair?'Positive values mean the larger model lost more when the opening disappeared. Also compare the full-history loss.':'The final two rows additionally remove distant bar summaries, then access to the original notes behind older part references.';
+ by('distanceDesc').textContent=d.n+' validation songs outside the overlap set. Distant references point into bars 1–48. New pitch choices exclude percussion. A reference label can point outside the visible history, so a rise in its cost alone cannot show musical understanding. The largest activation error when replaying the two endpoints was '+d.error.toExponential(2)+'. Weights '+d.digest+'.';
+ for(const [id,...vals] of d.songs)row('distanceNotes',[id,...vals.map(fmt)]);
+});
+pathway('recall',d=>{
+ const k=by('recallMode').value,index=by('recallMode').selectedIndex;
+ const title=component(d.selected),values=d.predictions;
+ const display=v=>(100*v).toFixed(2)+'%';
+ const interval=c=>points(c.low)+' to '+points(c.high);
+ patchGrid('recall',d);
+ by('recallSearch').textContent='For each head, restore the original output at the next pitch prediction. The grid shows how much probability returns to the old pitch on the first '+d.n+' songs. Green means a gain. The star marks the biggest gain.';
+ by('recallRoute').textContent=title+' devotes '+display(d.attention[0])+' of its attention to the matching old note and '+display(d.attention[1])+' to the control, on average in the held-back group. The mean gaps are '+d.lags.source.toFixed(1)+' and '+d.lags.control.toFixed(1)+' bars.';
+ by('recallTitle').textContent='Test on '+d.n+' other songs';
+ for(const [key,label] of [['clean','No change'],['control','Shift control'],['edited','Shift matching note'],[d.selected,'Restore one head'],['token','Restore note memory']]){
+  const m=values[key][k];
+  row('recallRows',[label,display(m.mean),key==='edited'?'–':points(m.vs_edit.mean_change)]);
+ }
+ by('recallName').textContent='Effect of restoring '+title.toLowerCase();
+ difference('recall',values[d.selected][k].vs_edit);
+ const single=values.token[k].vs_edit;
+ let note='Restoring only the old note’s keys and values across all layers at this prediction changed the result by '+points(single.mean_change)+' (95% interval '+interval(single)+').';
+ if(d.paired?.[k]){
+   const c=d.paired[k];
+   note+=' Compared with 29M, the effect of shifting the matching note relative to the control was '+points(c.mean_change)+' (95% interval '+interval(c)+'). Positive means a larger '+(k==='original'?'loss for the old pitch.':'gain for the new pitch.');
+ }
+ by('recallAlt').textContent=note;
+ by('recallInfo').textContent='The original and control occurrences have the same instrument, beat, meter, pitch and number of preceding attacks. The recorded next pitch matches the old one in '+d.matched+' of '+d.n+' held-back examples. We did not use that answer to select the trials. These edits test recall after a phrase has already begun. Maximum replay discrepancy '+d.error.toExponential(2)+'. Weights '+d.digest+'.';
+ for(const s of d.songs)row('recallNotes',[...s.slice(0,5),s[5]>0?'+1':'−1',...s[6+index].map(display)]);
+ by('hearMemory').hidden=!(d.arm==='score'&&d.step===11000);
+ by('routeTape').hidden=!d.path;
+ const route=()=>{
+   if(!d.path)return;
+   by('pathResults').replaceChildren();
+   const direction=by('pathDirection').value;
+   const results=d.path[direction],w=d.path[direction+'_attention'];
+   for(const [code,label] of [['unchanged','Unmodified recipient'],['value','One old value'],['key','One old key'],['both','Key and value'],['other_positions','All other values in this head'],['other_heads','This note’s values in other heads'],['head','Entire head output']]){
+    const m=results[code][k];
+    row('pathResults',[label,display(m.mean),code==='unchanged'?'–':points(m.delta.mean_change),code==='unchanged'?'–':interval(m.delta)]);
+   }
+   by('pathExplanation').textContent=title+' places '+display(w[0])+' of its attention on the source. A value swap leaves that weight unchanged. A key swap moves it to '+display(w[1])+'. The table uses the measure selected above and the same '+d.path.n+' songs.';
+ };
+ by('pathDirection').onchange=route;
+ route();
+});
+pathway('entry',d=>{
+ const group=by('entryMode').value,s=d.summary[group],paired=d.paired?.[group];
+ const contrast=group==='contrast',number=x=>x.toLocaleString('en-US');
+ const percent=x=>(100*x).toFixed(2)+'%';
+ by('entryTitle').textContent=contrast?'Same source, two possible moments':'Will the first part come from eight or more bars back?';
+ by('entryDesc').textContent=contrast?'Find a four-bar passage that returns after contrasting music. Compare the chance of starting with any of its original instrument parts here and at another entrance in the same piece, matched by meter and four-bar position.':(group==='gap'?'In the previous four bars, no pitched instrument made a distant retrieval. ':'Include every pitched first entrance from bar 9 through 64. ')+'Add the probabilities of all qualifying choices across instruments. Even a small change in duration or velocity counts as a newly written part.';
+ const series=contrast?[['At the real return',s.p_return],['At the matched entrance',s.p_control]]:[['Model forecast',s.predicted],['Recorded music',s.observed]];
+ const top=Math.max(.1,Math.ceil(Math.max(...series.map(x=>x[1]))*10)/10);
+ by('entryChart').replaceChildren();
+ for(const [label,x] of series){
+   const track=append(by('entryChart'),'div','');
+   append(track,'span',label);append(track,'b',percent(x));
+   append(append(track,'i',''),'em','').style.width=100*x/top+'%';
+ }
+ by('entryAxis').textContent='Scale from 0 to '+pct(top)+'. '+(d.arranger?'The arranger sees instrument and reuse choices alone.':'The player also sees earlier written notes.')+' Weights '+d.digest+'.';
+ by('entryScore').textContent=number(s.songs)+' validation songs';
+ const measures=contrast?[['Pairs',s.events],['Higher at the real return',percent(s.win)],['Actually replayed at return',percent(s.y_return)],['Actually replayed at control',percent(s.y_control)]]:[['Entrances',number(s.events)],['Brier score',s.brier.toFixed(5)],['Bits for instrument and lag',s.joint_bits.toFixed(3)]];
+ for(const m of measures)row('entryRows',m);
+ by('entryName').textContent=contrast?'Real return minus matched entrance':'Forecast minus observed rate';
+ difference('entry',s.interval);
+ by('entryCaution').textContent=contrast?'The music that follows determines which pairs qualify. This comparison tests whether the model ranks those two moments correctly. Use unselected entrances to judge how often the forecast comes true.':'The Brier score averages squared errors in the forecast of a distant first part. Lower is better. A song can bring back its theme with a new voicing and still count as a new part here.';
+ const header=by('entryHeader');header.replaceChildren();
+ for(const f of contrast?['Song','Source','Return','Control','At return','At control','Difference']:['Song','Entrances','Forecast','Observed','Brier','Bits'])append(header,'th',f);
+ for(const r of d.rows[group])row('entryNotes',contrast?[...r.slice(0,4),percent(r[4]),percent(r[5]),points(r[6])]:[r[0],r[1],percent(r[2]),percent(r[3]),r[4].toFixed(5),r[5].toFixed(3)]);
+ let note='';
+ if(paired){
+   const metric=contrast?'difference':'brier',v=paired[metric],f=contrast?points:x=>x.toFixed(5);
+   note='Change in '+(contrast?'separation':'Brier score')+' relative to 29M was '+f(v.mean_change)+' (95% interval '+f(v.low)+' to '+f(v.high)+').';
+ }
+ by('entryChange').textContent=note;
+});
+pathway('relay',d=>{
+ by('relayHear').hidden=d.drums||d.arm!=='scale'||d.step!==11000;
+ const mode=by('relayMode');
+ if(d.drums&&mode.options.length===3)mode.add(new Option('Use any bar at least eight bars back','far',false,true));
+ if(!d.drums&&mode.options.length===4){mode.remove(3);mode.selectedIndex=0}
+ by('relayIntro').textContent=d.drums?
+ 'The drums bring back an old part after a break. Redirect them to a more recent bar, one to seven bars back. Hide which pitched instrument will enter and which part it will play. We average over its possible identities using the model’s own probabilities.':
+ 'One pitched instrument brings back an earlier bar after a break in distant reuse. Point it to another playable bar instead. Both are at least eight bars in the past. Give the model the identity of the next instrument and hide its choice of part.';
+ by('relayLegend').textContent=(d.drums?'The program column counts the pitched instruments the model could choose.':'Programs are General MIDI numbers starting at zero.')+' Distances are in bars. Zero in the recording means a new part. The three probabilities use the outcome selected above.';
+ const s=d.summary,m=s.means,f=by('relayMode').value,which=by('relayMode').selectedIndex;
+ const [part,id]=s.selected.split('_'),block='Layer '+id+' '+(part==='mlp'?'feed-forward':'attention')+' output';
+ const restore='restore_'+s.selected,insert='insert_'+s.selected;
+ const series=[['Original','original'],['Redirected','redirect'],['Distance only','lag_only'],['Notes only','content_only'],['One block back',restore]];
+ const max=Math.min(1,Math.max(.1,Math.ceil(Math.max(...series.map(x=>m[x[1]][f]))*10)/10));
+ by('relayTitle').textContent=['Return to the original bar','Follow the new direction','Write a new part','Make any distant return'][which];
+ by('relayBars').innerHTML=series.map(([label,key],i)=>meter(label,m[key][f]/max,pct(m[key][f]),colors[[0,1,1,0,2][i]])).join('');
+ by('relayAxis').textContent='Scale from zero to '+pct(max)+'. The original bar was '+s.mean_lag.toFixed(1)+' bars back on average. The selected outcome occurred in '+[s.observed_lag,s.observed_alt,d.details.filter(v=>v[6]===0).length,s.observed_far][which]+' of '+s.held+' recorded cases.';
+ difference('relay',s.effects.change[f]);
+ by('relayBlock').textContent=block;
+ for(const [label,k,base] of [['Original','original',null],['Redirected','redirect','original'],['Restore original output',restore,'redirect'],['Restore input at end','bypass','redirect'],['Put edited output into original',insert,'original']])
+   row('relayRows',[label,pct(m[k][f]),base?points(m[k][f]-m[base][f]):'–']);
+ const gain=s.effects.restore[f];
+ by('relayExplanation').textContent='Restoring this block changed the forecast by '+points(gain.mean_change)+' (95% interval '+points(gain.low)+' to '+points(gain.high)+'). Both restorations start from the redirected input. The reverse swap starts from the original.';
+ by('relayMethod').textContent='We chose the block that best restored the original destination on '+s.discovery+' discovery songs, then measured it on '+s.held+' other songs. All subsequent layers recompute after a block swap. The input control adds the original embedding difference just before the last normalization, leaving all layer outputs untouched. Weights '+d.digest+'.';
+ by('relayCaution').textContent=(d.drums?'Drums come first in the encoded score. This tests the model’s response to a drum choice. It cannot tell us who led the musicians in a recording. ':'Both instruments are given. This measures coordination once the first player has chosen to return. ')+(d.arm==='arranger'?'The arranger sees headers alone. The notes-only control therefore leaves its input unchanged.':'Changing just the distance or the retrieved note summary breaks their normal agreement. These two artificial inputs help isolate the signal.');
+ for(const v of d.details)row('relayNotes',[v[0],v[1],v[2]+' → '+v[3],v[4],v[5],v[6],...v[7+which].map(pct)]);
+});
+pathway('transfer',d=>{
+ const menu=by('transferMode'),f=menu.value,which=menu.selectedIndex,m=d.means;
+ by('transferHear').hidden=d.arm!=='scale'||d.step!==11000;
+ by('transferTitle').textContent=menu.selectedOptions[0].textContent;
+ const series=[['Original','original'],['Random','random'],['Transferred','donor'],['Parallel','component'],['Remainder','remainder'],['Whole','whole']];
+ const max=Math.min(1,Math.max(.1,Math.ceil(Math.max(...series.map(x=>m[x[1]][f]))*10)/10));
+ by('transferBars').innerHTML=series.map(([label,key],i)=>meter(label,m[key][f]/max,pct(m[key][f]),colors[[2,1,0,0,1,2][i]])).join('');
+ by('transferAxis').textContent='Scale from zero to '+pct(max)+'. '+(f==='to8'||f==='to16'?'One direction only.':'Average over both directions.')+' The transferred signal uses '+d.donors+' other pieces.';
+ difference('transfer',d.intervals[f]);
+ for(const [label,k] of [['Original','original'],['One','channels_1'],['Eight','channels_8'],['32','channels_32'],['128','channels_128'],['All','donor']]){
+   row('transferRows',[label,pct(m[k][f]),k==='original'?'–':points(m[k][f]-m.original[f])]);
+ }
+ by('transferMethod').textContent='We add the average difference to ask for sixteen instead of eight, and subtract it to ask for eight instead of sixteen. Each result uses the same '+d.held+' previously unseen recipient songs. The interval resamples those songs with the direction held fixed. Weights '+d.digest+'.';
+ for(const v of d.details)row('transferNotes',[v[0],v[1],v[2]+' → '+v[3],...v[4+which].map(pct)]);
+});
+pathway('notation',d=>{
+ const mode=by('notationMode'), field=mode.value, s=d.statistics[field];
+ const idx=['Lag','Pool','Short'].reduce((m,key,i)=>m+(by('notation'+key).checked?1<<i:0),0);
+ const means=s.means, value=means[idx], max=Math.max(.1,Math.ceil(Math.max(...means)*10)/10);
+ by('notationValue').textContent=pct(value);
+ by('notationChange').textContent=points(value-means[0])+' versus writing out the notes';
+ by('notationBars').innerHTML=[['Written out',0],['Selected',idx],['Original',7]].map(([label,i],j)=>meter(label,means[i]/max,pct(means[i]),colors[[1,2,0][j]])).join('');
+ by('notationAxis').textContent='Scale from zero to '+pct(max)+'. The recorded part did this in '+d.details.filter(v=>v[1]>=(field==='reuse'?1:8)).length+' of 64 songs.';
+ for(const [key,label] of [['lag','Distance'],['pool','Note summary'],['short','Fewer rows']]){
+   const e=s.effects[key];
+   row('notationRows',[label,points(e.mean_change),points(e.low)+' to '+points(e.high)]);
+ }
+ for(const [k,lag,...cells] of d.details){
+   const p=cells[mode.selectedIndex];
+   row('notationNotes',[k,lag||'New',pct(p[0]),pct(p[idx]),pct(p[7])]);
+ }
+ const heard=d.performed;
+ by('notationPlayed').hidden=!heard;
+ if(heard)by('notationPlayed').textContent='On these same 64 songs, the estimated probability of playing a previous part, allowing different dynamics and durations, moves from '+pct(heard.original)+' with repeat signs to '+pct(heard.pitched)+' with written notes. This includes parts written out from scratch. We sampled 16 versions per song and condition after telling the model to write the part.';
+});
+for(const input of document.querySelectorAll('#notation input'))input.onchange=()=>by('notationRun').onchange();
+let activeNote=4, followOutcome='sixth';
+pathway('handoff', d=>{
+ const s=d.statistics, [layer,head]=d.head.split('.'), chart=by('handoffChart');
+ const max=Math.max(.4,Math.ceil(10*Math.max(...s.means.flatMap(x=>[x.attention,x.drop])))/10);
+ chart.replaceChildren();
+ function pick(i){
+  activeNote=i;
+  const m=s.means[i];
+  Array.from(chart.children).forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)));
+  by('handoffNote').textContent='Note '+(i+1)+' · layer '+layer+' · head '+head;
+  by('handoffLoss').textContent=points(m.drop);
+  by('handoffChange').textContent='Probability lost after moving the source pitch. Attention to that note was '+pct(m.attention)+'.';
+  by('handoffRows').replaceChildren();
+  for(const [label,p] of [['Original phrase',m.original],['Earlier pitch changed',m.edited],['Restore its value',m.edited+m.gain],['Restore its key',m.edited+m.key_gain]])row('handoffRows',[label,pct(p)]);
+ }
+ s.means.forEach((v,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='lick';
+  b.setAttribute('aria-label','Note '+(i+1)+', pitch effect '+points(v.drop)+', attention '+pct(v.attention));
+  const num=document.createElement('small');num.textContent='0'+(i+1);b.append(num);
+  const col=document.createElement('span');col.className='stems';b.append(col);
+  [v.drop,v.attention].forEach((val,k)=>{
+   const bar=document.createElement('i');bar.style.height=100*Math.max(0,val)/max+'%';bar.style.background=colors[k?2:0];col.append(bar);
+  });
+  const value=document.createElement('b');value.textContent=(100*v.drop).toFixed(1);b.append(value);
+  b.onclick=()=>pick(i);chart.append(b);
+ });
+ pick(activeNote);
+ by('handoffCaption').textContent=s.count+' songs · Layer '+layer+', head '+head+'. Both scales run from 0 to '+Math.round(100*max)+'.';
+ const ci=s.note_4_minus_first.drop;
+ by('handoffPair').textContent='The difference between the fourth and first pitch effects was '+points(ci.mean_change)+' (95% paired interval '+points(ci.low)+' to '+points(ci.high)+').';
+ for(const [id,lag,...drops] of d.examples)row('handoffNotes',[id.split('-')[0],lag,...drops.map(x=>(100*x).toFixed(1))]);
+ by('handoffMiddle').hidden=!d.middle;
+ by('handoffPaths').hidden=!d.paths;
+ by('handoffFollow').hidden=!d.follow;
+ if(d.follow){
+  const {n,total,first,second,summary}=d.follow;
+  const chooser=by('followRun');
+  if(!chooser.options.length) data.handoff.forEach((v,i)=>{
+   if(v.follow)chooser.add(new Option(v.subtitle+' · '+v.step.toLocaleString('en-US')+' steps',i));
+  });
+  chooser.value=by('handoffRun').value;
+  chooser.onchange=()=>{
+   by('handoffRun').value=chooser.value;
+   by('handoffRun').onchange();
+  };
+  const pretty=key=>{const [l,h]=key.split('.');return 'layer '+l+', head '+h};
+  by('followIntro').textContent='In '+n+' of '+total+' handoffs, the earlier player has a sixth note later in the same bar. Restore the original values in '+pretty(first)+' and '+pretty(second)+' only when choosing pitch five. From then on the model sees the edited history and its own reply.';
+  const definitions={
+   fifth:'The reply matches the original fifth pitch.',
+   sixth:'The next event matches attack six, whether or not pitch five was right.',
+   both:'The reply gets pitch five right and immediately follows with the right sixth attack.'
+  };
+  const tabs=by('handoffFollow').querySelectorAll('button');
+  const renderFollow=()=>{
+   const k=followOutcome, delta=summary.restored_minus_edited[k];
+   for(const t of tabs)t.setAttribute('aria-pressed',String(t.dataset.outcome===k));
+   by('followBars').replaceChildren();
+   for(const [key,label,color] of [['intact','Original',2],['edited','Edited',1],['restored','Restored',0]]){
+    const value=summary[key][k], bar=document.createElement('div');
+    bar.className='meter';
+    bar.innerHTML='<span>'+label+'</span><div><i style="width:'+(value*100)+'%;background:'+colors[color]+'"></i></div><span>'+pct(value)+'</span>';
+    by('followBars').append(bar);
+   }
+   by('followChange').textContent=points(delta.mean_change);
+   by('followInterval').textContent='95% paired interval '+points(delta.low)+' to '+points(delta.high);
+   by('followDefinition').textContent=definitions[k];
+   by('followMeaning').textContent=k==='fifth'?'This measures the pitch directly affected by the two restored values.':k==='both'?'Getting both right can improve simply because pitch five improves. Select the sixth attack to isolate the next decision.':delta.low<=0&&delta.high>=0?'The data are compatible with no change in the next attack. A strong effect on pitch five can coexist with a small effect here.':'Only the fifth pitch can carry this change into the next prediction. The restored activations are gone by then.';
+  };
+  tabs.forEach(b=>b.onclick=()=>{followOutcome=b.dataset.outcome;renderFollow()});
+  renderFollow();
+ }
+ for(const a of by('routeListen').querySelectorAll('audio'))a.pause();
+ if(d.paths){
+  const {p,shares,demo}=d.paths, flags=[...by('handoffPaths').querySelectorAll('input')];
+  by('routeListen').hidden=!demo;
+  const pitchName=n=>['C','C sharp','D','E flat','E','F','F sharp','G','A flat','A','B flat','B'][n%12];
+  const explain=i=>'Sax plays '+pitchName(demo.midi[i])+' · B '+pct(demo.b[i])+' · B flat '+pct(demo.flat[i]);
+  if(demo){
+   by('routeClean').src=demo.clips.reference;
+   by('routeBefore').textContent=explain(15);
+   const players=by('handoff').querySelectorAll('audio');
+   players.forEach(a=>a.onplay=()=>players.forEach(b=>{if(a!==b)b.pause()}));
+  }
+  const updatePaths=()=>{
+   const k=flags.reduce((mask,flag,i)=>mask+(flag.checked?1<<i:0),0);
+   by('routeChance').textContent=(p[k]*100).toFixed(2)+'%';
+   by('routeGain').textContent=points(p[k]-p[0])+' compared with the changed pitch';
+   if(demo){
+    by('routeAudio').src=demo.clips[demo.midi[k]];
+    by('routeAfter').textContent=explain(k);
+   }
+   by('routeMeters').replaceChildren();
+   for(const [i,label] of ['Changed','Selected','Original'].entries()){
+    const value=p[[0,k,15][i]], bar=document.createElement('div');
+    bar.className='meter';
+    bar.innerHTML='<span>'+label+'</span><div><i style="display:block;height:100%;width:'+(value*100)+'%;background:'+colors[[1,0,2][i]]+'"></i></div><span>'+pct(value)+'</span>';
+    by('routeMeters').append(bar);
+   }
+  };
+  by('routeShares').replaceChildren();
+  for(const [i,name] of ['Selected value','Other values at source','Keys at source','Other positions'].entries())row('routeShares',[name,points(shares[i])]);
+  flags.forEach(f=>{f.onchange=updatePaths});
+  updatePaths();
+ }
+ if(d.middle){
+  const m=d.middle.drop, c=m.intact_minus_altered;
+  by('handoffResult').textContent='Change just notes two and three in the reply. The effect of the source on the fifth pitch moves from '+points(m.intact)+' with a matching cue to '+points(m.altered)+' with the altered cue.';
+  by('handoffCI').textContent='Matching minus altered was '+points(c.mean_change)+' (95% paired interval '+points(c.low)+' to '+points(c.high)+'). We averaged two changes per song, one semitone up and one down. This also changes the harmony.';
+ }
+});
+</script>
+</html>

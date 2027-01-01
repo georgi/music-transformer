@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which bar comes next? · Score studies</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172521;--green:#006552;--rust:#aa4426;--sub:#475e57;--rule:#c9cec7}
+body{max-width:916px;margin:32px auto 55px;padding:0 20px;background:#f8f6f1;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,footer,.row,.keys{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+header,.over{font:650 11px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.55px}
+header{border-bottom:1px solid;padding-bottom:13px}
+.staff{height:17px;width:36px;background:repeating-linear-gradient(currentColor 0 1px, transparent 1px 4px);position:relative}
+.staff:before,.staff:after{content:"";position:absolute;background:currentColor;width:9px;height:6px;top:7px;left:5px;border-radius:60%;transform:rotate(-25deg)}
+.staff:after{left:23px;top:2px}
+h1,h2{font:normal clamp(37px,6.2vw,61px)/1.07 Georgia,serif;letter-spacing:-.043em;margin:28px 0 10px}
+h2{font-size:clamp(23px,3.8vw,33px);margin:0 0 12px}
+p{margin:8px 0;color:var(--sub);max-width:76ch;text-wrap:pretty}
+button{color:inherit;cursor:pointer;font:600 14px/1.3 system-ui,sans-serif;border:1px solid #9faea6;background:none;border-radius:6px;padding:11px 16px}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #bd6b40;outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+button:hover{box-shadow:0 0 0 1px var(--green)}
+.choices{margin:21px 0 7px;display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:7px;max-width:456px}
+.choices button{padding-inline:6px}
+.keys{font-size:13px;color:var(--sub);gap:18px;margin-top:8px}
+.keys span:before{display:inline-block;content:'';width:13px;height:8px;border-radius:2px;margin-right:6px;background:#7c9088}
+.keys span:nth-child(2):before{background:var(--rust)}
+.keys span:last-child:before{background:var(--green)}
+#score{display:block;width:100%;height:201px}
+.controls{margin:14px 0 5px}
+#play{background:var(--ink);color:#fff;border:0;min-width:80px}
+#seek{min-width:0;flex:1;accent-color:var(--green);cursor:pointer}
+#time{font:600 13px ui-monospace,monospace}
+.small,footer{font-size:13px;color:var(--sub)}
+.panel{margin:22px 0;border-top:1px solid var(--rule);padding-top:18px}
+.result{display:grid;grid-template-columns:106px 1fr 68px;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.rail{height:11px;background:#e8e9e3;border-radius:2px;overflow:hidden}
+.rail i{display:block;height:100%;background:var(--green)}
+#p7{background:var(--rust)}
+#p0{background:#80918b}
+output,td{text-align:right;font-variant-numeric:tabular-nums}
+output{font:600 15px ui-monospace,monospace}
+#change{font-weight:600;margin:13px 0}
+summary{font-size:15px;cursor:pointer;color:var(--green);font-weight:600}
+details{border-top:1px solid var(--rule);padding-top:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:15px}
+td,th{padding:7px;border-bottom:1px solid var(--rule)}
+th{text-align:right}th:first-child,td:first-child{text-align:left;padding-left:0}
+details p{font-size:14px}
+footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--ink)}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:550px){body{padding:0 16px;margin-top:20px} header{font-size:10px;letter-spacing:1px}
+.keys{gap:10px;font-size:12px}.row{gap:8px}#score{height:174px}.choices button{font-size:13px}
+.result{grid-template-columns:92px 1fr 59px}.small{font-size:12px}output{font-size:14px}}
+</style>
+<header><div class="row"><i class="staff"></i>Score studies</div><span>Qwen3 &nbsp; / &nbsp; Quartet</span></header>
+<main>
+<h1>Which bar comes next?</h1>
+<p>In Mendelssohn’s quartet, bars 2, 6 and 16 sound identical. At bar 16 the model can refer to either earlier copy. Change that one cue and listen to what the first violin plays next.</p>
+<div class="choices" role="group" aria-label="Source named by all four parts in bar 16">
+<button id="near" aria-pressed="true">Refer to bar 6 · latest</button>
+<button id="far" aria-pressed="false">Refer to bar 2 · first</button>
+</div>
+<canvas id="score" role="img"></canvas>
+<div class="keys"><span>Opening</span><span>Reference</span><span>Generated</span></div>
+<div class="row controls">
+<button id="play">Play</button>
+<input id="seek" type="range" min="0" max="12" value="0" step=".01" aria-label="Time in the excerpt">
+<span id="time">0:00 / 0:12</span>
+<button id="reset">Restart</button>
+</div>
+<p class="small">The clip begins at bar 15. Qwen3 takes over at 2.4 seconds. Switch references during playback to compare the same moment.</p>
+<section class="panel" aria-live="polite">
+<h2>The first violin’s choice at bar 17</h2>
+<div class="result"><span>Repeat bar 3</span><div class="rail"><i id="p3"></i></div><output id="v3"></output></div>
+<div class="result"><span>Repeat bar 7</span><div class="rail"><i id="p7"></i></div><output id="v7"></output></div>
+<div class="result"><span>All other choices</span><div class="rail"><i id="p0"></i></div><output id="v0"></output></div>
+<p id="change"></p>
+<p class="small">These probabilities assume the first violin plays next. Both recordings use the same checkpoint and random seed. In the written score the quartet returns to bar 3.</p>
+</section>
+<details id="more"><summary>Inspect the activation experiment</summary>
+<p>We changed the four reference labels in the history while keeping the notes identical. We then passed only part of that change into the model. The table shows the probability of choosing bar 3.</p>
+<table><thead><tr><th>Changed input</th><th>Qwen3</th><th>Llama</th></tr></thead><tbody id="rows"></tbody></table>
+<p>Changing the earlier track embeddings accounts for nearly all of the effect here. Changing the summary alone barely moves either prediction. This experiment isolates one passage. The earlier label falls outside our usual rule of referencing the most recent copy.</p>
+</details>
+</main>
+<footer><span>Mendelssohn · String Quartet No. 1 · Op. 12</span><a id="save" download="quartet-comparison.mp3">Save both takes</a></footer>
+<script>
+const data=__DEMO__, $=id=>document.getElementById(id);
+const audio=new Audio('data:audio/mpeg;base64,'+data.audio),roll=$('score'),seek=$('seek');
+const pct=x=>(x*100).toFixed(2)+'%';
+let chosen=6, offset=0, frame;
+$('save').href=audio.src;
+for (const [k,name] of [['original','None'],['first_only','First violin label only'],['all','All four labels'],['tokens_only','Track embeddings only'],['summary_only','Bar summary only']]){
+ const row=document.createElement('tr');
+ for(const value of [name,pct(data.qwen3[k][0]),pct(data.baseline[k][0])]){
+  const cell=document.createElement('td');cell.textContent=value;row.append(cell)
+ }
+ $('rows').append(row)
+}
+const all=[...data.regular,...data.earliest].map(n=>n[2]),low=Math.min(...all)-2,high=Math.max(...all)+2;
+function draw(){
+ const w=roll.clientWidth,h=roll.clientHeight,k=devicePixelRatio||1;
+ roll.width=w*k;roll.height=h*k;
+ const c=roll.getContext('2d');c.scale(k,k);
+ const x=b=>w*(b-.5)/24, green='#006552',rust='#aa4426';
+ const left=b=>w*(b-1)/24;
+ const top=55,bot=h-20,small=w<530;
+ c.fillStyle='#edeee9';c.fillRect(0,top,w,bot-top);
+ c.fillStyle='#e2f0e9';c.fillRect(left(17),top,w-left(17),bot-top);
+ for(let i=1;i<=24;i++){
+  if(i===chosen||i===16){c.fillStyle='#f8e0cb';c.fillRect(left(i),top,w/24,bot-top)}
+  c.strokeStyle='#13262019';c.beginPath();c.moveTo(left(i),top);c.lineTo(left(i),bot);c.stroke();
+  if((small?[2,6,10,15,17,20,24]:[1,2,4,6,8,10,12,14,16,17,20,24]).includes(i)){
+   c.font='11px ui-monospace,monospace';c.textAlign='center';c.fillStyle=i>=17?green:'#465e56';c.fillText(i,x(i),h-4)
+  }
+ }
+ c.strokeStyle=rust;c.lineWidth=1.5;
+ c.beginPath();c.moveTo(x(16),top-2);c.bezierCurveTo(x(16),13,x(chosen),13,x(chosen),top-3);c.stroke();
+ c.fillStyle=rust;c.beginPath();c.moveTo(x(chosen)-4,top-8);c.lineTo(x(chosen)+4,top-8);c.lineTo(x(chosen),top);c.fill();
+ c.font='600 12px system-ui';c.textAlign='center';c.fillText('Bar 16  →  bar '+chosen,(x(16)+x(chosen))/2,15);
+ const notes=chosen===6?data.regular:data.earliest;
+ for(const [at,len,n] of notes){
+  const i=Math.floor((at+.001)/1.2)+1;
+  c.fillStyle=i>=17?green:i===16||i===chosen?rust:'#748981';
+  c.fillRect(at/28.8*w,top+(high-n)/(high-low)*(bot-top),Math.max(1.7,len*w/28.8-1),small?2:2.6);
+ }
+ c.fillStyle=green;c.fillRect(left(17),top-5,1.5,bot-top+5);
+ c.fillStyle='#192e27';c.fillRect((16.8+Number(seek.value))/28.8*w,top-2,1.6,bot-top+4)
+}
+function showTime(t){
+ seek.value=t;
+ $('time').textContent='0:'+String(Math.floor(t)).padStart(2,'0')+' / 0:12';draw()
+}
+function choose(next){
+ chosen=next;const far=chosen===2,t=Number(seek.value);
+ offset=far?13:0;
+ if(audio.readyState||offset)audio.currentTime=offset+(t>=12?0:t);
+ $('near').setAttribute('aria-pressed',String(!far));$('far').setAttribute('aria-pressed',String(far));
+ const [a,b]=data.qwen3[far?'all':'original'];
+ for(const [id,p] of [[3,a],[7,b],[0,1-a-b]]){
+  $('p'+id).style.width=pct(p);$('v'+id).textContent=pct(p)
+ }
+ $('change').textContent=far?'The violin returns to bar 3. The lower parts take a different path from the written score.':'The violin returns to bar 7 and keeps the ten-bar jump it saw in bar 16.';
+ roll.setAttribute('aria-label','Quartet notes in bars 1 to 24. The cue in bar 16 points to bar '+chosen+' and the first violin starts its continuation with bar '+(chosen+1)+'.');
+ showTime(t>=12?0:t)
+}
+function tick(){
+ if(audio.paused)return;
+ const t=Math.max(0,audio.currentTime-offset);
+ if(t>=12){audio.pause();showTime(12);return}
+ showTime(t);frame=requestAnimationFrame(tick)
+}
+audio.onplay=()=>{$('play').textContent='Pause';cancelAnimationFrame(frame);tick()};
+audio.onpause=()=>{$('play').textContent='Play';cancelAnimationFrame(frame)};
+audio.onended=()=>showTime(12);
+audio.ontimeupdate=()=>{if(!audio.paused && audio.currentTime>=offset+12){audio.pause();showTime(12)}};
+$('play').onclick=async()=>{
+ if(!audio.paused){audio.pause();return}
+ if(Number(seek.value)>=11.99)showTime(0);
+ audio.currentTime=offset+Number(seek.value);
+ try{await audio.play()}catch(err){
+  if(err.name!=='AbortError')$('change').textContent='Playback failed here. Use Save both takes to hear the comparison.'
+ }
+};
+$('reset').onclick=()=>{audio.currentTime=offset;showTime(0)};
+$('near').onclick=()=>choose(6);$('far').onclick=()=>choose(2);
+seek.oninput=()=>{audio.currentTime=offset+Number(seek.value);showTime(Number(seek.value))};
+window.addEventListener('resize',draw);choose(6);
+</script>
+</html>

@@ -1,0 +1,156 @@
+[
+  {
+    "id": "learning",
+    "label": "Learning a riff",
+    "heading": "When does it start to sound like a band?",
+    "intro": "One seed at different points in pretraining. Listen for the bass finding a place under the guitar. Both clips start six seconds into their own piece.",
+    "takes": [
+      {"label":"4,000 steps","model":"Unique","midi":"unique/step-4000/sample-19.mid","start":6,"seconds":20,"listen":"Short hits and scraps of guitar trade places. The attacks fall on a grid, but the parts rarely settle together."},
+      {"label":"10,000 steps","model":"Unique","midi":"unique/step-10000/sample-19.mid","start":6,"seconds":20,"listen":"A distorted guitar figure takes shape over electric bass. The sound is consistent, although the phrase keeps circling."}
+    ]
+  },
+  {
+    "id": "gain",
+    "activations": true,
+    "label": "A head on repeat",
+    "heading": "What happens if we turn up one attention head?",
+    "intro": "The same weights, seed and instrument policy. We multiply the output of layer 7, head 2 by 1.5 throughout the second generation. Listen to the spacing between successive piano attacks.",
+    "takes": [
+      {"label":"Control","model":"Compound v2","midi":"v2/ramp/sample-71002.mid","start":24,"seconds":20,"listen":"The piano changes register, leaves space, and varies the length of the figure."},
+      {"label":"Head at 150%","model":"Compound v2","midi":"v2/scale/sample-71002.mid","start":24,"seconds":20,"listen":"A one-bar figure takes over. Later, 43 bars in a row have the same onsets, instruments and pitches."}
+    ]
+  },
+  {
+    "id": "cue",
+    "activations": true,
+    "label": "Calling a phrase back",
+    "heading": "Can the bass find its way back?",
+    "intro": "This is a selected example. The intervention temporarily biases one head toward a bar 16 measures earlier. Compare the bass attacks in the last two clips against the first.",
+    "takes": [
+      {"label":"Earlier phrase","model":"Compound v2","midi":"v2/ramp/sample-71010.mid","start":10,"seconds":10,"listen":"This material comes from the model’s own opening. The two generations share the same notes through the start of bar 21."},
+      {"label":"Later, control","model":"Compound v2","midi":"v2/ramp/sample-71010.mid","start":42,"seconds":10,"listen":"The unmodified continuation, starting at bar 22."},
+      {"label":"Later, with cue","model":"Compound v2","midi":"v2/cue8/sample-71010.mid","start":42,"seconds":10,"listen":"The bass figure comes closer to its earlier rhythm. Across the development panel this rarely produced a full section return."}
+    ]
+  },
+  {
+    "id":"reprise",
+    "activations":true,
+    "label":"A guitar reprise",
+    "heading":"Can a song leave home and come back?",
+    "intro":"The same notes play for the first 32 seconds. Then we cue heads 2 and 4 in layer 7 toward a passage from 16 bars earlier. Switch between takes in the last 16 seconds to hear the difference.",
+    "takes":[
+      {"label":"Control","model":"Compound v2","midi":"v2/ramp/sample-71024.mid","start":8,"seconds":48,"listen":"The steel-string guitar leaves its repeated pattern for a busier run. A synth swells and the chords keep changing."},
+      {"label":"Two heads cued","model":"Compound v2","midi":"v2/joint8/sample-71024.mid","start":8,"seconds":48,"listen":"At about 0:34 the short opening figure returns. The readout tests one link in head 2 while keeping head 4 active."}
+    ]
+  },
+  {
+    "id":"drums",
+    "label":"Stuck on drums",
+    "heading":"What brings another instrument in?",
+    "intro":"Three continuations of the same eight-bar drum intro at step 19,000. The original generation waited until bar 98 for its first pitched note. Here we restart at bar 9 with the same new seed for all three takes. Each clip starts four seconds into that continuation.",
+    "takes":[
+      {"label":"Control","model":"Deduplicated","midi":"unique/branch/clean/sample-4410.mid","start":20,"seconds":20,"listen":"The kick and closed hi-hat keep going on their own. In 32 continuations of this intro, just eight added a pitched note within 16 bars."},
+      {"label":"Mute one head","model":"Deduplicated","midi":"unique/branch/8.7/sample-4410.mid","start":20,"seconds":20,"listen":"With layer 8, head 7 muted throughout replay and generation, a music box enters around 0:05, followed by bass and guitars. Eighteen of 32 continuations added a pitched note."},
+      {"label":"Entry prior","model":"Deduplicated","midi":"unique/branch/entry/sample-4410.mid","start":20,"seconds":20,"listen":"We subtract three from the drum program logit only until a different instrument enters. The guitar takes the lead. All 32 continuations added pitched material, but some simply transferred the repeating figure to the bass."}
+    ]
+  },
+  {
+    "id":"score",
+    "label":"Writing in parts",
+    "heading":"What changes when the model writes one instrument at a time?",
+    "intro":"The Score model declares a palette and decides whether to write or reuse each part. These generations use seed 123, starting eight seconds in. The notes and instruments can change between checkpoints. Pick a bar to see how disabling a memory input changes a decision.",
+    "takes":[
+      {"label":"Step 1,000","model":"Score","replay":true,"midi":"score/step-1000/sample-123.mid","start":8,"seconds":26,"listen":"The overdriven guitar and piano run into each other, break off, then pile back in. The volume and number of attacks jump around."},
+      {"label":"Step 4,000","model":"Score","replay":true,"midi":"score/step-4000/sample-123.mid","start":8,"seconds":26,"listen":"There is more space between the string chords. The flute line comes through and a busy, swishing drum part keeps going underneath."},
+      {"label":"Step 7,000","model":"Score","replay":true,"midi":"score/step-7000/sample-123.mid","start":8,"seconds":26,"listen":"Just nylon guitar and trumpet now. The guitar leaves space between plucked chords, and the trumpet carries a distinct line over them."},
+      {"label":"Step 10,000","model":"Score","replay":true,"midi":"score/step-10000/sample-123.mid","start":8,"seconds":26,"listen":"The sound opens up into a broad string texture. Listen for the quick notes moving underneath it and the high line that cuts through the sustained chords."},
+      {"label":"Step 11,000","model":"Score","replay":true,"midi":"score/listening/sample-123.mid","start":8,"seconds":26,"listen":"The drums and slap bass set a very fast pulse. The guitar repeats so quickly that the attacks blur into a buzz. The lowest validation loss of the run still produced this awkward texture."}
+    ]
+  },
+  {
+    "id":"ending",
+    "label":"Inside an ending",
+    "heading":"Can one feed-forward block bring the ending back?",
+    "intro":"Same generated song and random seed. Four seconds in, the last four bars are resampled. All takes let a request for another bar count as an ending in the final measure. This is a selected example from 31 pieces.",
+    "takes":[
+      {"label":"Countdown hidden","model":"Score · 4,000","midi":"score/merge-04000/blind/sample-71031.mid","start":98,"seconds":14,"listen":"The model receives the embedding for 17 or more bars left. The steel guitar and piano stay busy right up to the end, playing 30 pitched attacks in the last bar."},
+      {"label":"Real countdown","model":"Score · 4,000","midi":"score/merge-04000/clock/sample-71031.mid","start":98,"seconds":14,"listen":"The model knows where it is. The guitar and piano thin out and the last bar has ten pitched attacks, all on the downbeat."},
+      {"label":"Restore layer 1","model":"Score · 4,000","midi":"score/merge-04000/restore/sample-71031.mid","start":98,"seconds":14,"listen":"The countdown is hidden again. At each step we restore only layer 1’s feed-forward output from a parallel pass over the same notes. All pitches, instruments and attack times match the real countdown. Eight durations and one velocity differ."}
+    ]
+  },
+  {
+    "id":"circle",
+    "label":"The longer loop",
+    "heading":"What if we encourage distant references?",
+    "intro":"Same checkpoint, seed and piano opening. The second take raises the sampling logit of parts from eight or more bars ago by 1.5. The change makes the piano return, then it traps this particular song in an eight-bar cycle.",
+    "takes":[
+      {"label":"Control","model":"Score · 4,000","replay":true,"midi":"score/dev-04000/sample-71032.mid","start":2,"seconds":38,"listen":"A piano melody comes to the front, then drops to widely spaced attacks. An alto sax takes over the next phrase."},
+      {"label":"Distant parts","model":"Score · 4,000","replay":true,"midi":"score/distant-04000/sample-71032.mid","start":2,"seconds":38,"listen":"The piano, bass and drums bring the early material back. Listen for the same change in density roughly every 16 seconds."}
+    ]
+  },
+  {
+    "id":"breakaway",
+    "label":"Out of the loop",
+    "heading":"When does the piano try something new?",
+    "intro":"The last 15 bars of the same piece. The first 28 bars match exactly. At bar 29, eight seconds into the clip, the sampler makes a different choice for the piano. Try switching takes during playback.",
+    "takes":[
+      {"label":"Keep returning","model":"Score · 4,000","replay":true,"midi":"score/distant-04000/sample-71032.mid","start":48,"seconds":30,"listen":"The piano has a 99.6% chance of reusing a part. It selects the same nine notes it played eight bars earlier, first heard in bar 5."},
+      {"label":"Favor a change","model":"Score · 4,000","replay":true,"midi":"score/fresh-04000/sample-71032.mid","start":48,"seconds":30,"listen":"Each earlier distant return now costs 1.5 logits, up to three returns. The chance of writing a new piano part rises from 0.4% to 8.2%. It writes three notes and then starts a lower, descending phrase."}
+    ]
+  },
+  {
+    "id":"duet",
+    "label":"One head, one note",
+    "heading":"Can one attention head change the sax line?",
+    "intro":"Listen two seconds in, at the start of bar 90. These are the bass and alto sax isolated from a seven-instrument generation. We changed one bass note and resampled just the first sax pitch with the same random draw. All other notes stay fixed.",
+    "takes":[
+      {"label":"Original","model":"Score · 11,000","midi":"score/duet-pair/q2104_+1/original.mid","start":176,"seconds":4,"listen":"The bass plays D2. The sax comes in on A4, with a 24.1% chance of choosing that pitch. Listen for the two quick high notes with a gap between them."},
+      {"label":"Bass up a semitone","model":"Score · 11,000","midi":"score/duet-pair/q2104_+1/shifted.mid","start":176,"seconds":4,"listen":"With D♯2 in the bass the first sax note drops six semitones to D♯4. Its probability rises from 0.32% to 3.60%. That small probability was enough for this particular draw."},
+      {"label":"Restore one head","model":"Score · 11,000","midi":"score/duet-pair/q2104_+1/restored.mid","start":176,"seconds":4,"listen":"The bass stays on D♯2. We put back the original output of layer 8, head 3 for this decision alone. The chance of A4 rises from 19.3% to 26.3% and the sax returns to A4. This is a selected example."}
+    ]
+  },
+  {
+    "id":"return",
+    "label":"A cue at bar 25",
+    "heading":"Can the band find its way back?",
+    "intro":"The model wrote the same plan and played the same first 24 bars twice. Bar 25 asks for a return to bar 17. Compare the piano and bass in these three four-bar excerpts. The strings drop out in both returns.",
+    "takes":[
+      {"label":"First phrase","model":"Outline · 7,000","midi":"outline/dev-07000/sample-71014.mid","start":32,"seconds":8,"replay":true,"listen":"Bar 17. Listen underneath the long string notes for the bright piano line and repeated low E in the bass."},
+      {"label":"Ordinary sample","model":"Outline · 7,000","midi":"outline/dev-07000/sample-71014.mid","start":48,"seconds":8,"replay":true,"listen":"Bar 25. The piano writes a new part. Its chance of reusing any earlier part was 30.6%. Across four bars, 21.5% of the pitched attacks match the first phrase by onset, instrument and pitch."},
+      {"label":"Stronger cue","model":"Outline · 7,000","midi":"outline/phrase-07000/sample-71014.mid","start":48,"seconds":8,"replay":true,"listen":"Bar 25 again. We added four to the logit of the exact part named by a distant cue. The piano’s chance of reusing an earlier part rose to 96.6%. All 32 piano and 21 bass attacks from the first phrase return. With the strings missing, the overall match is 87.0%."}
+    ]
+  },
+  {
+    "id":"rewrite",
+    "label":"Writing the same riff",
+    "heading":"What if we cancel the repeat?",
+    "intro":"The nylon guitar and French horn sound almost like a single instrument. Start at the low note of bar 5. All takes share the first four bars and resume with the same random state. The model generates the next four bars in each take.",
+    "takes":[
+      {"label":"Original","model":"Outline · 10,000","midi":"outline/edit-mlp-10000/original.mid","start":8,"seconds":8,"listen":"Both players repeat their parts from two bars back. All eight instrument choices point to earlier music."},
+      {"label":"Ask for new material","model":"Changed plan","midi":"outline/edit-mlp-10000/new.mid","start":8,"seconds":8,"listen":"We change four repeat instructions to requests for new music. Only two parts use references. The horn now starts on E3 under the guitar’s G♯3. Just three of the 64 pitches change. The model has written much the same music from scratch."},
+      {"label":"Restore layer 1","model":"Changed plan and a patch","midi":"outline/edit-mlp-10000/mlp.mid","start":8,"seconds":8,"listen":"The changed plan stays in place. At each step we restore only the first layer’s feed-forward output from a parallel pass with the original plan and the same played notes. All eight references and all 64 original notes come back. This is a selected example."}
+    ]
+  },
+  {
+    "id": "brass",
+    "label": "From squeal to groove",
+    "heading": "When does the brass find its place?",
+    "intro": "Two checkpoints of the model with the pitch-class input, both starting from seed 19. Each creates its own song from scratch. Then we jump almost two minutes into the second song.",
+    "takes": [
+      {"label":"1,000 steps","model":"Vertical","midi":"vertical/step-1000/sample-19.mid","start":4,"seconds":21,"replay":true,"listen":"Brass and piano start together, then the backing falls apart. The high line keeps climbing and pitches hang in the air with little underneath."},
+      {"label":"4,000 steps","model":"Vertical","midi":"vertical/step-4000/sample-19.mid","start":4,"seconds":21,"replay":true,"listen":"Two spaced piano hits, then a short drum pickup. Bass and guitar keep a regular pulse underneath the little answering brass figures."},
+      {"label":"Later in the song","model":"Vertical · 4,000","midi":"vertical/step-4000/sample-19.mid","start":114,"seconds":21,"replay":true,"listen":"The backing thins. Listen for the long choir sound against the plucked guitar and piano. The change in texture works better than the wandering tune. The full generation reaches its context limit."}
+    ]
+  },
+  {
+    "id":"flute",
+    "label":"Bass and pan flute",
+    "heading":"What changes the last flute note?",
+    "intro":"The acoustic bass and pan flute are isolated from seed 19. Listen 2.75 seconds into each clip. We change one bass attack in bar 46, then sample the flute pitch again with the original random draw. Everything else stays fixed.",
+    "takes":[
+      {"label":"Original","model":"Vertical · 7,000","midi":"vertical/pair-07000-19/q1980_+1/original.mid","start":88,"seconds":4,"listen":"The bass plays E1. After the brief gap the flute jumps up to C♯5. The model gave that pitch a 3.17% probability."},
+      {"label":"Bass up a semitone","model":"Vertical · 7,000","midi":"vertical/pair-07000-19/q1980_+1/shifted.mid","start":88,"seconds":4,"listen":"The bass moves to F1. The probability of C♯5 dips to 2.86%. That is enough to change this particular draw to the lower E4, a nine-semitone drop."},
+      {"label":"Restore the pitch input","model":"Vertical · 7,000","midi":"vertical/pair-07000-19/q1980_+1/interval.mid","start":88,"seconds":4,"listen":"The bass stays on F1. The transformer still has the edited history. Only the pitch layer gets the original set of sounding notes. C♯5 rises to 3.39% and the high note comes back. This is a selected example."}
+    ]
+  }
+]

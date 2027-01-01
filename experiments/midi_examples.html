@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDI audit · Six source examples</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#142c2b;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1000px;margin:auto;padding:35px 25px 60px}a{color:#086959;text-underline-offset:3px}
+h1{font-size:clamp(29px,5vw,47px);letter-spacing:-.05em;line-height:1.04;margin:16px 0}h2{font-size:25px;letter-spacing:-.03em;margin:28px 0 7px}h3{margin:0 0 7px;font-size:21px;letter-spacing:-.03em}p{color:#405c55;margin:5px 0 14px}small,.tag{font:600 12px/1.45 ui-monospace,monospace;letter-spacing:.03em;color:#087567}.tag{display:block;margin-bottom:8px}article{background:white;border:1px solid #d6dfd9;padding:22px;border-radius:16px;margin:12px 0}nav,.line,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tabs{justify-content:flex-start}button{font:inherit;font-size:14px;cursor:pointer;background:white;border:1px solid #b5c9c4;padding:8px 13px;border-radius:20px;color:#133e37}button[aria-pressed=true]{background:#133e37;color:white;border-color:#133e37}button:hover{box-shadow:0 0 0 2px #84afa6}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 12px;gap:10px}.stats div{padding:10px;background:#eff5f1;border-radius:9px;color:#3d5d55;font-size:13px}.stats b{display:block;font-size:23px;color:#103d35;line-height:1.2}.axis,.key{font-size:13px;color:#46605b;margin:5px 0}i{display:inline-block;width:10px;height:10px;background:#087567;margin-right:4px}i.hot{background:#c25b37}.grid{width:100%;display:block;border-radius:4px}.lane{display:grid;grid-template-columns:100px 1fr 54px;gap:10px;align-items:center;font-size:14px}.lane div:last-child{text-align:right;font-size:13px}.lane svg{width:100%;height:46px;background:#f6f8f6}.lane+.lane{margin-top:5px}.cut{margin-top:14px!important}.detail{padding:10px 0 0;font-size:14px;margin:0;color:#36544f}.key{margin:8px 0 3px}.callout{font-size:15px;background:#e6efe9;color:#203e37;border-radius:9px;padding:12px;margin:12px 0}details{margin-top:14px}summary{cursor:pointer;color:#09685b}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;padding:7px 0;border-bottom:1px solid #e2e8e5}td:first-child,th:first-child{text-align:left}
+@media(max-width:600px){main{padding:22px 12px}.stats{grid-template-columns:1fr 1fr}article{padding:15px}.lane{grid-template-columns:78px 1fr 22px;gap:5px;font-size:12px}.tabs{gap:4px}button{font-size:13px;padding:7px 9px}table{font-size:12px}}
+</style></head>
+<body><main><nav><small>SCORE &nbsp; / &nbsp; SOURCE INSPECTIONS</small><a href="explore.html">Threshold explorer ↗</a></nav>
+<h1>What reaches the transformer?</h1>
+<p>Six training files show how MIDI messages become parts and how several notes can become one.</p>
+<h2>How many instruments actually play?</h2>
+<p>A row is a pitched program. Each column covers one encoded bar. Darker cells mean more note attacks. Orange rows mark instruments with fewer than 16 notes in the whole song.</p>
+<div class="tabs" id="progtabs"></div><article id="program"></article>
+<h2>Which attacks disappear?</h2>
+<p>Each example follows one pitch on one program for two quarter notes. The vertical strokes mark attacks. Height shows MIDI velocity. The thin lines divide each encoded beat into grid steps.</p>
+<div class="tabs" id="notetabs"></div><article id="note"></article>
+<p class="axis">Source lanes are imported tracks. Encoded lanes combine those tracks by program and pitch. The bounded variant picks an observed velocity and duration pair without adding an overlap at the next attack. All other encoded lanes use the existing first-note rule. Rounding can move an attack across a boundary of the displayed interval. The figures show tokenization, without model generation or playback.</p>
+</main><script>
+const files=__EXAMPLES__,el=id=>document.getElementById(id),fmt=n=>n.toLocaleString("en-US");
+const progs=[
+["a43547b3","Repeated setup","This file repeats the previous program setting 3,109 times. All that setup leaves six pitched instruments."],
+["409079b8","Rapid alternation","Only eight played switches cross a group of eight GM programs. The song fits in one context despite fast switches."],
+["9ecd864a","Fragmented parts","Here 1,246 switches cross program families. Most pitched programs have fewer than 16 attacks. Inspect their roles before keeping or merging them."]];
+const notes=[
+["185a633c","Doubled guitar","Two guitar tracks play the same pitch a few ticks apart. A finer grid can separate a doubled line, even when the offset is intentional."],
+["a631b5c6","Rapid roll","A run of attacks on one pitch lands every 16 ticks early in the song. Tighter spacing survives more often on the finer grids."],
+["71c4b667","Overlapping delays","Delay tracks and a lead voice land on the same pitch at exactly the same tick. Increasing the resolution cannot separate them. The first four-step attack has velocity 15 under the original rule and 95 under the bounded rule."]];
+const tag=h=>'<span class="tag">TRAINING DIGEST &nbsp; '+h+'</span>';
+function setup(id,list,draw){
+ const buttons=list.map(([h,label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{buttons.forEach((v,j)=>v.setAttribute('aria-pressed',j===i));draw(...list[i])};el(id).append(b);return b});buttons[0].click();
+}
+function program(h,label,text){
+ const f=files[h],bars=f.matrix[0][1].length,rows=f.matrix.length;
+ let svg='<svg class="grid" viewBox="0 0 '+bars+' '+rows+'" preserveAspectRatio="none" style="height:'+Math.max(145,rows*7)+'px" role="img" aria-label="Pitched program activity across bars">';
+ f.matrix.forEach(([p,line],i)=>{
+  let n=line.reduce((a,x)=>a+x,0),color=n<16?'#c25b37':'#087567';
+  svg+='<rect x="0" y="'+i+'" width="'+bars+'" height=".95" fill="#eff3ef"/>';
+  line.forEach((v,j)=>{if(v)svg+='<rect x="'+j+'" y="'+i+'" height=".95" width=".98" opacity="'+Math.min(1,.48+v/16)+'" fill="'+color+'"><title>Program '+p+' · bar '+(j+1)+' · '+v+' notes</title></rect>'});
+ });
+ const cards=[['Program messages',f.program_events],['Played switches',f.played_changes],['Pitched programs',f.programs],['Small parts',f.small_programs]];
+ el('program').innerHTML=tag(h)+'<h3>'+label+'</h3><div class="stats">'+cards.map(([k,v])=>'<div><b>'+fmt(v)+'</b>'+k+'</div>').join('')+'</div><p>'+text+'</p>'+svg+'</svg><div class="line axis"><span>Bar 1</span><span>Bar '+bars+'</span></div><div class="line key"><span><i></i>16 or more notes &nbsp; <i class="hot"></i>Under 16</span><span>'+fmt(f.notes)+' notes · '+fmt(f.targets)+' targets</span></div>';
+}
+function note(h,label,text){
+ const f=files[h], sourceCount=f.rows.filter(r=>!r.steps).length;
+ let rows='',detail='';
+ f.rows.forEach((r,i)=>{
+  let svg='<svg viewBox="0 0 1000 50" preserveAspectRatio="none" role="img" aria-label="'+r.label+', '+r.notes.length+' attacks">';
+  if(r.steps)for(let tick=Math.ceil(f.start*r.steps);tick<(f.start+2)*r.steps;tick++){
+   const x=(tick/r.steps-f.start)*500;svg+='<line x1="'+x+'" x2="'+x+'" y1="0" y2="50" stroke="#c6d6d1" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+  }
+  r.notes.forEach(([t,v,d])=>{
+   const x=(t-f.start)*500,color=r.steps?(r.label.includes('bounded')?'#8b4b92':'#087567'):'#bc512d';
+   svg+='<line x1="'+x+'" x2="'+x+'" y1="49" y2="'+(49-v/127*47)+'" stroke="'+color+'" stroke-width="3" vector-effect="non-scaling-stroke"><title>Quarter '+t.toFixed(4)+' · velocity '+v+'</title></line>';
+   detail+='<tr><td>'+r.label+'</td><td>'+t.toFixed(4)+'</td><td>'+v+'</td><td>'+d.toFixed(4)+'</td></tr>';
+  });
+  rows+='<div class="lane '+(i===sourceCount?'cut':'')+'"><div>'+r.label+'</div>'+svg+'</svg><div>'+r.notes.length+'</div></div>';
+ });
+ el('note').innerHTML=tag(h)+'<h3>'+label+'</h3><p class="key">Program '+f.program+' · pitch '+f.pitch+' · '+f.tpq+' ticks per quarter</p><p>'+text+'</p>'+(h==='71c4b667'?__PAIR_AUDIO__:'')+'<div class="line axis"><span>Quarter '+Number(f.start.toFixed(3))+' to '+Number((f.start+2).toFixed(3))+'</span><span>Attacks</span></div>'+rows+'<details><summary>Inspect the individual notes</summary><table><thead><tr><th>Lane</th><th>Onset (q)</th><th>Velocity</th><th>Length (q)</th></tr></thead><tbody>'+detail+'</tbody></table></details>';
+}
+setup('progtabs',progs,program);setup('notetabs',notes,note);if(location.hash==='#delay'){el('notetabs').children[2].click();el('notetabs').scrollIntoView()}
+</script></body></html>

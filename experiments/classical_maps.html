@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Score · Attention and memory</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f29;--muted:#53655e;--line:#c6cdc4;--paper:#f8f6f1}
+body{color:var(--ink);background:var(--paper);font:16px/1.45 system-ui,sans-serif;max-width:970px;margin:26px auto;padding:0 24px 35px}
+header,.top,.detail,.bar{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header,label,.small,.axis{font:600 11px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.35px}
+header{border-bottom:1px solid;padding:0 0 12px}
+h1,h2{font:normal clamp(34px,5.4vw,55px)/1.07 Georgia,serif;letter-spacing:-.043em;margin:28px 0 10px}
+h2{font-size:30px;margin:0}
+p{color:var(--muted);max-width:760px;margin:0 0 12px}
+.controls{display:grid;grid-template-columns:104px minmax(0,1fr) 190px;gap:16px;margin:26px 0 12px}
+label,select{display:block;min-width:0;width:100%}
+select{margin-top:5px;border:1px solid #acb7ac;border-radius:6px;padding:10px 8px;color:inherit;background:transparent;font:14px/1.4 system-ui;cursor:pointer;text-overflow:ellipsis}
+.models{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-bottom:20px}
+article{min-width:0;border-top:1px solid var(--ink);padding:17px 0 0}
+.top strong{font:500 22px/1.1 ui-monospace,monospace;letter-spacing:-.06em}
+.matrix{display:grid;grid-template-columns:18px repeat(8,1fr);gap:3px;align-items:center;justify-items:stretch}
+.axis{color:var(--muted);text-align:center;letter-spacing:0;font-size:10px}
+.matrix button{cursor:pointer;min-height:34px;aspect-ratio:1.26;border:0;border-radius:3px;font:500 clamp(11px,1.3vw,13px)/1 ui-monospace,monospace;letter-spacing:-.03em;padding:0}
+.matrix button[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px #b8491e;z-index:1}
+button:focus-visible,select:focus-visible{outline:2px solid #b8491e;outline-offset:3px;z-index:2}
+.matrix button:hover{outline:1px solid var(--ink)}
+.tag{margin:11px 0;color:var(--muted);font-size:13px}
+.detail{font-size:13px;flex-wrap:wrap;margin:15px 0 0;gap:4px 12px}
+.breakdown{height:9px;display:flex;overflow:hidden;border-radius:3px;margin:12px 0 10px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}
+.legend span{display:flex;align-items:center;gap:6px;font-size:13px}
+.legend b{font:500 12px ui-monospace,monospace;margin-left:auto}
+i{display:inline-block;width:9px;height:9px;border-radius:2px}
+.impact{border-top:1px solid var(--line);margin-top:17px;padding-top:14px}
+.impact .detail{font-size:15px;margin-top:8px;font-variant-numeric:tabular-nums}
+.impact strong{font-size:19px}
+footer{font-size:14px;border-top:1px solid var(--line);padding-top:17px}
+footer p{max-width:none}
+.scale{width:110px;height:9px;display:inline-block;background:linear-gradient(90deg,#ebeee7,#064838);border-radius:8px}
+.bar{gap:7px;justify-content:flex-end;color:var(--muted);font:12px ui-monospace,monospace}
+.guide{margin:17px 0;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.guide p{margin:0}
+@media(max-width:700px){
+  body{margin:16px auto;padding:0 16px 24px}
+  .models{grid-template-columns:1fr;gap:24px}
+  .controls{grid-template-columns:96px minmax(0,1fr);gap:12px;margin:20px 0 12px}
+  .controls label:nth-child(2){grid-column:span 2;grid-row:2}
+  .guide{flex-wrap:wrap}
+  .matrix button{aspect-ratio:auto;font-size:12px;min-height:32px}
+  .legend{column-gap:9px}
+  .legend span{font-size:12px}
+  .scale{width:80px}
+}
+</style>
+<header><span>Score / Classical</span><span>Bars 65–68</span></header>
+<main>
+<h1>How far back do they look?</h1>
+<p>These are the attention weights when each player reads the meter at the start of a bar. Choose a passage, then select a square to see one head. The loss below each map measures what happened when we hid the older music.</p>
+<section class="controls" aria-label="Map controls">
+  <label>Seed<select id="seed"></select></label>
+  <label>Passage<select id="piece"></select></label>
+  <label>Show<select id="field">
+    <option value="distant">Bars 1–48</option>
+    <option value="recent">Since bar 49</option>
+    <option value="header">Score header</option>
+    <option value="self">Current meter</option>
+    <option value="peak">Largest single weight</option>
+  </select></label>
+</section>
+<div class="guide"><p id="guide"></p><span class="bar">0% <span class="scale"></span> 100%</span></div>
+<div class="models"><article id="Llama"></article><article id="Qwen3"></article></div>
+<footer>
+<p><b>What changed?</b> We blocked direct self-attention to bars 1–48 across the entire model while keeping the score header, reference memory, bar summaries and position numbers. A positive change in bits per sounding note means the earlier music helped. Each pair uses the same written music.</p>
+<p><b>What can the maps tell us?</b> They show where attention went on four meter events. The loss covers all predictions across those four bars. It measures the effect on the entire model. The same head number in two models can serve different purposes.</p>
+<p>Each map cell averages four meter queries per passage. The first menu entry for the passage weights all excerpts equally. The largest single weight is the mean of the largest weights for individual queries. Entropy is lower when attention concentrates on fewer events.</p>
+</footer>
+</main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const where=['Bars 1–48','Since bar 49','Header','Current meter'];
+const colors=['#094e40','#659c8e','#c58d46','#a98ab6'];
+const guide={
+  distant:'Share of attention on the first 48 bars.',
+  recent:'Events from bar 49 up to the current meter, excluding the meter itself.',
+  header:'The length and instruments declared before the first bar.',
+  self:'Attention to the current meter event itself.',
+  peak:'Average highest weight on any one event for each query.'
+};
+const pc=x=>(100*x).toFixed(1)+'%';
+const pctColor=x=>'rgb('+[235-229*x,238-166*x,231-175*x].map(Math.round).join(',')+')';
+const choice={Llama:[1,0],Qwen3:[1,0]};
+Object.keys(data.runs).forEach(id=>$('seed').add(new Option(id,id)));
+data.titles.forEach((v,i)=>$('piece').add(new Option(v,i)));
+function draw(name){
+  const row=data.runs[$('seed').value][name][+$('piece').value];
+  const field=data.fields.indexOf($('field').value), matrix=row.heads[field];
+  const mean=matrix.flat().reduce((s,x)=>s+x,0)/64;
+  const delta=row.hidden-row.full;
+  const node=$(name);
+  node.innerHTML='<div class="top"><h2>'+name+'</h2><strong>'+pc(mean)+'</strong></div>'+
+   '<div class="tag">Layers ↓ &nbsp; Heads → &nbsp; · &nbsp; Percentage of attention</div>'+
+   '<div class="matrix"></div><div class="tip" aria-live="polite"></div>'+
+   '<div class="impact"><div class="small">Whole model · loss with and without bars 1–48</div>'+
+   '<div class="detail"><span>'+row.full.toFixed(3)+' → '+row.hidden.toFixed(3)+'</span><strong>'+
+   (delta>=0?'+':'')+delta.toFixed(3)+'</strong></div></div>';
+  const map=node.querySelector('.matrix');
+  function axis(text){
+    const el=document.createElement('span');el.className='axis';el.textContent=text;map.append(el);
+  }
+  axis('');for(let h=1;h<=8;h++)axis(h);
+  const buttons=[];
+  function select(l,h){
+    choice[name]=[l,h];
+    buttons.forEach((button,j)=>{
+      const active=j===l*8+h; button.setAttribute('aria-pressed',String(active));button.tabIndex=active?0:-1;
+    });
+    const values=row.heads.map(metric=>metric[l][h]);
+    node.querySelector('.tip').innerHTML=
+     '<div class="detail"><b>Layer '+(l+1)+' · Head '+(h+1)+'</b><span>Peak '+pc(values[4])+' · Entropy '+values[5].toFixed(2)+' bits</span></div>'+
+     '<div class="breakdown">'+colors.map((c,i)=>'<span style="background:'+c+';width:'+pc(values[i])+'"></span>').join('')+'</div>'+
+     '<div class="legend">'+where.map((t,i)=>'<span><i style="background:'+colors[i]+'"></i>'+t+'<b>'+pc(values[i])+'</b></span>').join('')+'</div>';
+  }
+  matrix.forEach((layer,l)=>{
+    axis(l+1);
+    layer.forEach((v,h)=>{
+      const b=document.createElement('button');b.textContent=Math.round(100*v);
+      b.title=name+' · Layer '+(l+1)+' · Head '+(h+1)+' · '+pc(v);
+      b.setAttribute('aria-label',b.title);b.style.background=pctColor(v);
+      b.style.color=v>.57?'white':'#0a1e17';
+      b.onclick=()=>select(l,h);
+      b.onkeydown=e=>{
+        const key={ArrowUp:-8,ArrowDown:8,ArrowLeft:-1,ArrowRight:1}[e.key];
+        if(!key)return;
+        e.preventDefault();
+        const j=l*8+h+key;
+        if(j>=0&&j<64){buttons[j].focus();buttons[j].click()}
+      };
+      map.append(b);buttons.push(b);
+    });
+  });
+  select(...choice[name]);
+}
+function redraw(){
+  $('guide').textContent=guide[$('field').value];
+  $('piece').title=data.titles[+$('piece').value];
+  draw('Llama');draw('Qwen3');
+}
+for(const id of ['seed','piece','field'])$(id).onchange=redraw;
+redraw();
+</script>
+</html>

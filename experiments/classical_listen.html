@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme returns · Classical listening study</title>
+<style>
+:root{
+ --paper:oklch(97.8% .008 90);--sheet:oklch(99.1% .005 89);--ink:oklch(24% .03 184);
+ --soft:oklch(43% .023 184);--line:oklch(85.2% .013 151);--light:oklch(94.8% .014 151);
+ --green:oklch(39% .084 175);--orange:oklch(52% .157 40);--select:oklch(91.4% .038 166);
+ --mono:ui-monospace,SFMono-Regular,Consolas,monospace
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1140px,100%);margin:auto;padding:0 40px 72px}
+header,.row,.group,.brand,nav,#parts,#choices,.links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.row,#choices{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line)}
+.brand{font-size:17px;font-weight:650;letter-spacing:-.03em;gap:12px}
+.brand svg{height:34px;width:42px}
+h1,h2,h3{font-weight:620;letter-spacing:-.04em;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(29px,4.4vw,47px);margin:38px 0 12px}
+h2{font-size:clamp(25px,3vw,34px);margin:0 0 12px}
+h3{font-size:21px;margin:0 0 10px;letter-spacing:-.025em}
+p{margin:6px 0 14px;max-width:76ch;text-wrap:pretty}
+small,.tiny,th,td,#bar,.caption,output{font:13px/1.5 var(--mono);color:var(--soft)}
+p.note,.note,nav,.links{color:var(--soft);font-size:14px}
+a{color:var(--green);text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;background:var(--sheet);border:1px solid var(--line);padding:9px 16px;min-height:44px;border-radius:6px;font-weight:550}
+button:hover,select:hover{background:var(--light);border-color:var(--green)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+#pairs{gap:0;border-bottom:1px solid var(--line);margin:25px 0 22px}
+#pairs button{border:0;border-radius:0;background:transparent;padding:10px 24px;color:var(--soft);border-bottom:3px solid transparent}
+#pairs button[aria-pressed=true]{color:var(--green);border-color:currentColor}
+#pairs button:hover{background:var(--light)}
+#choices{gap:10px}
+#sides{display:flex}
+#sides button{border-radius:0 6px 6px 0;padding-inline:24px}
+#sides button:first-child{border-radius:6px 0 0 6px}
+#sides button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--sheet)}
+#name{font-size:19px;letter-spacing:-.024em;font-weight:600}
+#show{color:var(--green);font-size:15px}
+#score{background:var(--sheet);margin:18px 0 10px;position:relative}
+canvas{display:block;width:100%;height:238px;cursor:crosshair}
+#cursor{position:absolute;height:calc(100% - 23px);width:2px;background:var(--orange);left:0;top:23px;pointer-events:none}
+#cursor:before{content:"";position:absolute;top:-2px;left:-3px;border-top:7px solid var(--orange);border-left:4px solid transparent;border-right:4px solid transparent}
+#parts{gap:5px 16px;min-width:0;flex:1}
+#parts span{color:var(--soft);display:inline-flex;align-items:center;gap:7px;font-size:13px}
+#parts i{width:12px;height:7px;border-radius:1px}
+audio{display:block;width:100%;margin:16px 0 9px;min-width:0}
+#bar{white-space:nowrap} .links{gap:16px}
+#findings{margin:22px 0 20px;border-left:3px solid var(--green);padding:1px 0 1px 19px}
+#findings p:last-child{margin-bottom:0}
+#marks .group{gap:9px;margin:10px 0}
+#marks small{margin-left:8px}
+#marks button,#explore button{font-size:14px;padding:7px 12px}
+details{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+summary{color:var(--green);cursor:pointer;font-weight:600}
+#map{height:auto;aspect-ratio:1/1;max-width:400px}
+#explore{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:center;gap:30px;margin:16px 0}
+#explore input{width:100%;display:block;accent-color:var(--green);min-height:30px}
+#explore label{display:block;font:13px var(--mono);margin:15px 0}
+#results{border-top:1px solid var(--line);padding-top:32px;margin-top:38px;scroll-margin-top:12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:16px 0 12px}
+th,td{text-align:right;vertical-align:middle;border-bottom:1px solid var(--line);padding:11px 6px;color:var(--ink);font-size:15px}
+th{color:var(--soft);font-size:13px}
+th:first-child,td:first-child{text-align:left;font:15px/1.4 system-ui,sans-serif;padding-left:0;width:46%}
+th:last-child,td:last-child{padding-right:0}
+#generated tr:first-child td{font-weight:650}
+#generated td:nth-child(3){color:var(--green)}
+#loss{margin-top:32px}
+#activation{margin-top:32px}
+#chart{display:block;width:100%;height:205px;margin-top:20px;overflow:visible}
+#chart text{fill:var(--soft);font:12px var(--mono)}
+#reading{margin:20px 0 0;display:block}
+#method{padding:18px 0 0;margin-top:30px}
+@media(max-width:680px){
+ main{padding:0 18px 44px}header{height:auto;padding:15px 0;gap:10px}
+ .brand{font-size:15px;gap:7px}.brand svg{width:30px}nav{gap:12px;font-size:13px}
+ h1{margin-top:27px} #choices .group{display:contents}#name{order:3;flex-basis:100%;font-size:17px}
+ #sides button{padding-inline:13px}#show{padding-inline:12px}
+ #pairs{margin:18px 0 16px;justify-content:space-between}
+ #pairs button{padding:9px 6px;font-size:14px;flex:1}
+ canvas{height:198px}#bar{font-size:12px}#parts{gap:2px 9px}
+ #parts span{font-size:12px}#playback{gap:7px}
+ #explore{display:block}#map{margin:auto}#explore p{margin-top:14px}
+ #results{margin-top:24px;padding-top:24px}th,td{font-size:12px;padding:10px 3px}
+ th:first-child,td:first-child{font-size:13px;width:39%} #length{font-size:14px}
+ .row{gap:6px 12px} #results h2{margin-bottom:4px} #marks small{margin-left:0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 48 36" aria-hidden="true" fill="none">
+   <path d="M1 7H47M1 14H47M1 21H47M1 28H47" stroke="var(--line)"/>
+   <path d="M2 25h8v5H2zm9-7h4v5h-4zm5-7h6v5h-6zM26 25h8v5h-8zm9-7h4v5h-4zm5-7h6v5h-6z" fill="var(--green)"/>
+  </svg>Classical study
+ </div>
+ <nav><a href="#listen">Listen</a><a href="#results">Results</a></nav>
+</header>
+<section id="listen">
+ <h1>Can you hear a theme return?</h1>
+ <p>Listen to A and B before revealing the models. Each pair starts from the same random seed and a request for 48 bars. Both players choose their own notes and instruments.</p>
+ <div class="group" id="pairs" role="group" aria-label="Listening pair"></div>
+ <div id="choices">
+  <div class="group">
+   <div id="sides" role="group" aria-label="Recording">
+    <button id="a" aria-pressed="true">Take A</button><button id="b" aria-pressed="false">Take B</button>
+   </div>
+   <span id="name" aria-live="polite"></span>
+  </div>
+  <button id="show" aria-pressed="false">Reveal models</button>
+ </div>
+ <div id="score">
+  <canvas id="roll" role="img" aria-label="Notes by pitch and time. Select a position to seek or use the audio controls."></canvas>
+  <div id="cursor"></div>
+ </div>
+ <div class="row"><div id="parts"></div><span id="bar"></span></div>
+ <audio id="audio" preload="metadata" controls aria-label="Selected take"></audio>
+ <div class="row" id="playback">
+  <span class="note" id="status"></span>
+  <div class="links"><a id="mp3" download>Save MP3</a><a id="midi" download>Save MIDI</a></div>
+ </div>
+ <div id="findings" hidden>
+  <div id="reason" class="tiny"></div><div id="marks"></div>
+  <p id="warning" class="note"></p>
+ </div>
+ <details id="structure">
+  <summary>Explore four-bar similarities</summary>
+  <div id="explore">
+   <canvas id="map" role="img" aria-label="Similarity matrix of earlier and later phrases. Use the sliders to select a comparison."></canvas>
+   <div>
+    <p>Each square compares two four-bar phrases. Darker squares mean the pitch patterns match more closely, allowing for a change of key. Select a square or use the sliders.</p>
+    <p class="note">Earlier phrases run across the top. Later ones run down the side. Blank squares fall outside the comparison.</p>
+    <label>Earlier start <input type="range" min="1" id="from"></label>
+    <label>Later start <input type="range" min="1" id="to"></label>
+    <output id="match"></output>
+    <div class="group" style="margin-top:12px"><button id="before"></button><button id="after"></button></div>
+   </div>
+  </div>
+ </details>
+</section>
+<section id="results">
+ <div class="row"><h2>What changed?</h2>
+  <select id="length" aria-label="Generation length"><option value="48">48 bars</option><option value="160">160 bars</option></select>
+ </div>
+ <p id="population"></p>
+ <table aria-label="Raw generation and validation comparisons">
+  <thead><tr><th>Measure</th><th>Baseline</th><th>Motif</th><th>Scores</th></tr></thead>
+  <tbody id="generated"></tbody>
+ </table>
+ <p id="inference"></p>
+ <p class="note" id="similarity"></p>
+ <p class="note" id="piano"></p>
+ <p id="replication" hidden></p>
+ <div id="loss">
+  <h3>Validation loss by training step</h3>
+  <p class="note">Motif minus baseline, in bits per sounding note. Values below zero favor the motif model.</p>
+  <svg id="chart" role="img" aria-label="Difference in validation loss at every full evaluation"></svg>
+  <div id="reading" class="tiny"></div>
+  <table aria-label="Selected checkpoints">
+   <thead><tr><th>Selected model</th><th>Step</th><th>Validation</th><th>Test</th></tr></thead>
+   <tbody id="losses"></tbody>
+  </table>
+  <p id="held"></p><p id="prediction" class="note"></p>
+ </div>
+ <div id="activation" hidden>
+  <h3>What does the return signal change?</h3>
+  <p>We nudged the model’s internal state in two directions to weaken or strengthen the return signal. The table shows how likely the first instrument was to reuse a part from at least eight bars back.</p>
+  <table aria-label="Chance of an older whole-part copy on validation scores">
+   <thead><tr><th>Previous two bars</th><th>Weaker</th><th>Original</th><th>Stronger</th></tr></thead>
+   <tbody id="effects"></tbody>
+  </table>
+  <p class="note" id="effectNote"></p>
+ </div>
+ <details id="method">
+  <summary>How to read this study</summary>
+  <p>Both models learned to predict the next score event from scratch. The motif model also estimated whether a phrase would return, before any notes in that bar. The added prediction was switched off during sampling. The lowest full validation loss chose each checkpoint.</p>
+  <p>A return needs eight single notes in one part, with matching pitch intervals and onset spacings, starting at least eight bars apart. The source must finish before the return bar. Overlapping matches in a part count once. This test misses variations in rhythm and melody.</p>
+  <p>The four-bar check compares pitch-class counts in both halves of each bar. We search for the strongest earlier match across all transpositions, then repeat with each other ordering of the four target bars. The gain is the average difference. Phrases need three sounding bars and four pitch classes.</p>
+  <p>After listening we checked the subset with piano attacks at most two beats apart. A sudden accent means an increase of at least 36 MIDI velocity units between adjacent attacks in one piano part. For chords we use the maximum velocity. Loudness also depends on the number, register and timbre of the notes.</p>
+  <p>Each player generated at temperature 0.95. All sample statistics use the original events. Playback releases a note when the same key is struck again. A and B were randomized independently within each pair. The first two seeds were fixed in advance. The last pair was added after scoring to illustrate a match in both takes.</p>
+  <p>Intervals cover paired generation seeds or groups of related scores within a training run. They omit uncertainty from retraining. The longer examples are exploratory.</p>
+ </details>
+</section>
+</main>
+<script type="application/json" id="study">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {pairs,results}=JSON.parse($('study').textContent);
+$('study').remove();
+const player=$('audio'), palette=[175,41,265,90,322,222,10,135];
+const label={baseline:'Baseline',motif:'Motif model'};
+const color=i=>'oklch('+(45+Math.floor(i/palette.length)*7)+'% .115 '+palette[i%palette.length]+')';
+const more=(node,tag,text)=>{
+ const el=document.createElement(tag);el.textContent=text;node.append(el);return el;
+};
+const clear=id=>$(id).replaceChildren();
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
+const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const fmt=(n,d=3)=>n==null?'—':Number(n).toFixed(d).replace(/^-0\.000$/,'0.000');
+const signed=(n,d=3)=>(n>0?'+':'')+fmt(n,d);
+const pct=n=>n==null?'—':fmt(100*n,1)+'%';
+const colors=getComputedStyle(document.documentElement);
+const ink=name=>colors.getPropertyValue('--'+name).trim();
+let pair=0,side=0,revealed=false,clip,frame=0;
+function canvas(id){
+ const el=$(id), w=el.clientWidth, h=el.clientHeight;
+ const d=Math.min(3,window.devicePixelRatio||1);
+ el.width=Math.round(w*d);el.height=Math.round(h*d);
+ const ctx=el.getContext('2d');ctx.scale(d,d);
+ ctx.font='12px '+ink('mono');
+ return [ctx,w,h];
+}
+function draw(){
+ const [ctx,w,h]=canvas('roll');
+ const pitches=clip.voices.flatMap(v=>v[1].map(n=>n[2]));
+ const lo=Math.min(...pitches)-2, hi=Math.max(...pitches)+2;
+ const unit=(h-24)/(hi-lo+1), px=w/clip.seconds;
+ const stride=w<550?8:4;
+ for(let p=lo;p<=hi;p++)if(p%12===0){
+  ctx.fillStyle=ink('light');ctx.fillRect(0,24+(hi-p)*unit,w,1);
+ }
+ clip.starts.slice(0,-1).forEach((t,b)=>{
+  const x=Math.floor(t*px);
+  ctx.fillStyle=ink(b%stride?'light':'line');ctx.fillRect(x,23,1,h-23);
+  if(!(b%stride)&&x<w-25){ctx.fillStyle=ink('soft');ctx.fillText(String(b+1),x+4,15)}
+ });
+ clip.voices.forEach((v,i)=>{
+  ctx.fillStyle=color(i);
+  for(const [t,d,p,vel] of v[1]){
+   ctx.globalAlpha=Math.min(.99,.62+.42*vel/100);
+   ctx.fillRect(t*px,24+(hi-p)*unit,Math.max(1.6,d*px-.45),clamp(unit-.3,2,7));
+  }
+ });
+ ctx.globalAlpha=1;
+}
+function cursor(){
+ const now=player.currentTime||0;
+ $('cursor').style.left='min(calc(100% - 2px), '+clamp(now/clip.seconds*100,0,100)+'%)';
+ const index=clip.starts.findIndex(t=>t>now);
+ const b=index<0?clip.starts.length-1:index;
+ $('bar').textContent='Bar '+Math.max(1,b)+' / '+(clip.starts.length-1);
+}
+function tick(){
+ cancelAnimationFrame(frame);cursor();
+ if(!player.paused&&!player.ended)frame=requestAnimationFrame(tick);
+}
+player.addEventListener('play',tick);
+for(const event of ['pause','seeked','timeupdate','loadedmetadata'])player.addEventListener(event,cursor);
+function seek(t,play=false){
+ player.currentTime=clamp(t,0,clip.seconds);
+ if(play)player.play().catch(()=>{$('status').textContent='Press play to hear this passage.'});
+ cursor();
+}
+$('roll').onclick=e=>seek(e.offsetX/$('roll').clientWidth*clip.seconds);
+function identify(){
+ $('show').textContent=revealed?'Hide models':'Reveal models';
+ $('show').setAttribute('aria-pressed',String(revealed));
+ $('name').textContent=revealed?label[clip.arm]+' · '+clip.ensemble:clip.ensemble;
+ $('findings').hidden=!revealed;
+ clear('marks');
+ if(!revealed)return;
+ $('reason').textContent='Seed '+pairs[pair].seed+' · '+pairs[pair].reason;
+ $('warning').textContent=clip.warning||'';$('warning').hidden=!clip.warning;
+ if(!clip.returns.length)more($('marks'),'p','No qualifying eight-note return in this take.');
+ else {
+  more($('marks'),'p','Compare the original phrase and its return. Each button starts just before the first matching note.');
+  for(const r of clip.returns){
+   const line=more($('marks'),'div','');line.className='group';
+   more(line,'button','Play bar '+r.source).onclick=()=>seek(r.at[0]-.4,true);
+   more(line,'button','Return at '+r.target).onclick=()=>seek(r.at[1]-.4,true);
+   more(line,'small',r.part+' · '+(r.shift?signed(r.shift,0)+' semitones':'same pitch'));
+  }
+ }
+}
+function select(i,j){
+ player.pause();
+ if(i!==pair)revealed=false;
+ pair=i;side=j;clip=pairs[i].clips[j];
+ [...$('pairs').children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
+ ['a','b'].forEach((id,k)=>$(id).setAttribute('aria-pressed',String(j===k)));
+ $('mp3').href=player.src='data:audio/mpeg;base64,'+clip.mp3;
+ $('midi').href='data:audio/midi;base64,'+clip.midi;
+ $('mp3').download=clip.filename+'.mp3';$('midi').download=clip.filename+'.mid';
+ clear('parts');
+ clip.voices.forEach(([part],k)=>{
+  const tag=more($('parts'),'span',part);
+  const mark=document.createElement('i');mark.style.background=color(k);tag.prepend(mark);
+ });
+ $('status').textContent=time(clip.seconds)+' · Select a point in the score to seek.';
+ identify();draw();cursor();setupMap();
+}
+pairs.forEach((p,i)=>more($('pairs'),'button','Pair '+(i+1)).onclick=()=>select(i,0));
+$('a').onclick=()=>select(pair,0);
+$('b').onclick=()=>select(pair,1);
+$('show').onclick=()=>{revealed=!revealed;identify()};
+function setupMap(){
+ const mat=clip.matrix;$('structure').hidden=!mat;
+ if(!mat)return;
+ let source=0,target=8,best=-1;
+ mat.forEach((row,j)=>row.forEach((v,i)=>{if(v>best){source=i;target=j;best=v}}));
+ $('from').max=mat.length-8;$('to').max=mat.length;$('to').min=9;
+ $('from').value=source+1;$('to').value=target+1;
+ map();
+}
+function map(){
+ if(!clip.matrix||!$('structure').open)return;
+ const mat=clip.matrix,n=mat.length;
+ const s=Number($('from').value),t=Number($('to').value);
+ const [ctx,w,h]=canvas('map'),u=w/n;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const v=mat[j][i];if(v<0)continue;
+  ctx.fillStyle='oklch('+(97-62*v**3)+'% '+(.018+.065*v)+' 171)';
+  ctx.fillRect(i*u,j*u,Math.ceil(u),Math.ceil(u));
+ }
+ ctx.strokeStyle=ink('orange');ctx.lineWidth=2;
+ ctx.strokeRect((s-1)*u+.5,(t-1)*u+.5,u-1,u-1);
+ const score=mat[t-1][s-1];
+ $('match').textContent='Bars '+s+' and '+t+' · '+(score>=0?'Similarity '+fmt(score):'Outside comparison');
+ $('before').textContent='Play bar '+s;$('after').textContent='Play bar '+t;
+ $('before').onclick=()=>seek(clip.starts[s-1],true);$('after').onclick=()=>seek(clip.starts[t-1],true);
+}
+$('map').onclick=e=>{
+ const n=clip.matrix.length;
+ const s=Math.floor(n*e.offsetX/$('map').clientWidth);
+ const t=Math.floor(n*e.offsetY/$('map').clientHeight);
+ if(!(clip.matrix[t]?.[s]>=0))return;
+ $('from').value=s+1;$('to').value=t+1;map();
+};
+$('structure').ontoggle=map;
+$('from').oninput=()=>{$('to').value=Math.max(+$('from').value+8,+$('to').value);map()};
+$('to').oninput=()=>{$('from').value=Math.min(+$('to').value-8,+$('from').value);map()};
+function row(id,values){
+ const tr=more($(id),'tr','');
+ values.forEach((value,i)=>{const td=more(tr,i?'td':'th',value);if(!i)td.scope='row'});
+}
+function compare(){
+ const n=$('length').value,r=results.panels[n],s=r.summary;
+ const arms=['baseline','motif','validation'];
+ $('population').textContent='Each model generated '+s.baseline.pieces+' pieces. The last column shows the first '+n+' bars of '+s.validation.pieces+' classical validation scores.';
+ clear('generated');
+ const count=key=>k=>s[k].totals[key]+' / '+s[k].pieces;
+ const rate=key=>k=>pct(s[k].rates[key]);
+ for(const [title,fn] of [
+  ['Pieces with a return',count('any_return')],
+  ['Without a recent cue',count('any_fresh')],
+  ['Transposed return',count('any_shift')],
+  ['Exact four-bar replay',k=>s[k].pieces_with_four_bar_replay+' / '+s[k].pieces],
+  ['Bars in short loops',rate('loop_rate')],
+  ['Notes per bar',k=>fmt(s[k].rates.notes_per_bar,1)],
+  ['Four-bar similarity gain',k=>fmt(r.similarity[k].gain)]
+ ])row('generated',[title,...arms.map(fn)]);
+ const [d,lo,hi]=r.paired.difference.piece_return;
+ $('inference').textContent='The difference in pieces with a return is '+signed(d*100,1)+' percentage points. The paired 95% interval runs from '+signed(lo*100,1)+' to '+signed(hi*100,1)+' points.';
+ $('similarity').textContent='An exact replay brings back at least four complete sounding bars after eight or more bars. A short loop repeats a one- to four-bar unit at least three times. The similarity gain compares four-bar patterns with shuffled versions of the same bars.';
+ if(s.motif.piano){
+  const description=k=>s[k].piano.any_return+' of '+s[k].piano.pieces;
+  $('piano').textContent='Among pieces with comparable piano attacks, returns occurred in '+description('baseline')+' baseline generations, '+description('motif')+' motif generations and '+description('validation')+' written scores.';
+ }
+ const rep=results.replication;
+ $('replication').hidden=!rep||n!=='48';
+ if(rep&&n==='48'){
+  const [change,low,high]=rep.paired.difference.piece_return;
+  $('replication').textContent='We repeated pretraining with a new seed. On 64 fresh generations each, the baseline brought a phrase back in '+rep.summary.baseline.totals.any_return+' pieces and the motif model in '+rep.summary.motif.totals.any_return+'. The change was '+signed(100*change,1)+' percentage points, with a 95% interval from '+signed(100*low,1)+' to '+signed(100*high,1)+'.';
+ }
+}
+function chart(){
+ const el=$('chart'),w=el.clientWidth,h=205;
+ const add=(name,attrs,text='')=>{
+  const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+  node.textContent=text;el.append(node);return node;
+ };
+ clear('chart');el.setAttribute('viewBox','0 0 '+w+' '+h);
+ const rows=results.curve;
+ const bound=Math.max(.01,Math.ceil(Math.max(...rows.map(r=>Math.abs(r.motif-r.baseline)))*100)/100);
+ const y=d=>92-75*d/bound,step=(w-56)/rows.length;
+ for(const d of [bound,0,-bound]){
+  add('line',{x1:49,x2:w,y1:y(d),y2:y(d),stroke:ink(d?'line':'soft')});
+  add('text',{x:40,y:y(d)+4,'text-anchor':'end'},signed(d,2));
+ }
+ const read=r=>{
+  $('reading').textContent='Step '+r.step+' · Baseline '+fmt(r.baseline,4)+' · Motif '+fmt(r.motif,4)+' · Difference '+signed(r.motif-r.baseline,4);
+ };
+ rows.forEach((r,i)=>{
+  const d=r.motif-r.baseline,x=49+step*(i+.5);
+  add('rect',{x:x-.31*step,y:Math.min(y(d),y(0)),width:.62*step,height:Math.max(Math.abs(y(0)-y(d)),1),fill:ink(d>0?'orange':'green')});
+  if(w>650||i%3===1)add('text',{x,y:191,'text-anchor':'middle'},r.step);
+  const hit=add('rect',{x:x-step/2,y:0,width:step,height:175,fill:'transparent',tabindex:'0','aria-label':'Step '+r.step+', difference '+signed(d,4)});
+  hit.onpointerenter=hit.onfocus=hit.onclick=()=>read(r);
+ });
+ read(rows[rows.length-1]);
+}
+function losses(){
+ const t=results.test,v=results.validation;
+ for(const k of ['baseline','motif'])row('losses',[label[k],t[k].step,fmt(v[k].bits_per_note,4),fmt(t[k].bits_per_note,4)]);
+ const p=t.paired,a=t.timing.onset;
+ $('held').textContent='Across '+p.pieces+' held-out movements, the change was '+signed(p.difference,4)+' bits per note. The 95% interval across '+p.groups+' groups of related works was '+signed(p.interval[0],4)+' to '+signed(p.interval[1],4)+'.';
+ $('prediction').textContent='Within movements containing both outcomes, the motif head ranked a return bar above a non-return bar '+pct(a.movement_auc[0])+' of the time on average. This test supplied the real score up to each bar.';
+ const effect=v.intervention;
+ if(effect?.recent_return&&effect?.no_recent_return){
+  $('activation').hidden=false;
+  for(const [key,name] of [['no_recent_return','No recent cue'],['recent_return','Recent cue'],['all','All decisions']]){
+   const z=effect[key];
+   row('effects',[name,pct(z.down),pct(z.expected_copy),pct(z.up)]);
+  }
+  $('effectNote').textContent='We held the instrument fixed for '+effect.all.bars.toLocaleString('en-US')+' eligible decisions in validation scores. A cue means a recently completed return or a distant part copy. This measures a single decision. The recordings above use untouched states.';
+ }
+}
+$('length').onchange=compare;
+window.addEventListener('resize',()=>{draw();map();chart()});
+select(0,0);compare();chart();losses();
+</script>
+</body>
+</html>

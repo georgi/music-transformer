@@ -1,0 +1,352 @@
+group,reason,source,source_index,digest,bars,pitched,fx_share,loop_run_share,distinct_bars,empty_run
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,52147,6a98f51dfaab85e46c41a69992bc1fce8d9c5772000ef35cd5165cf98a4fbdb2,100,822,0.0,0.84,0.15463917525773196,2
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,12036,0c5a12f854590405f37534a3d6502f85b59bc464da826e3d124b33eb0bb2026c,114,4868,0.0,0.9035087719298246,0.09734513274336283,1
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,50351,cb79235189fcf599a204e0155a4434f813f24cbab5361190a1751da59a22506f,121,5535,0.0,0.9917355371900827,0.06666666666666667,1
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,15577,d8d9c5a709f17506836d57288d4f4ec585986de905e823d64741241b11a86536,37,508,0.0,0.9459459459459459,0.16666666666666666,1
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,46825,e24289d5c73c9d1e78e44ec819b95e57169aaa430e6a1a0a6f6517e6d5dc2e77,90,3778,0.0,0.8888888888888888,0.19101123595505617,1
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,28138,e7224bcca1c713dcc44205bc34a8e36fca52f329621786a056610a396203ecb0,34,274,0.0,0.9117647058823529,0.12121212121212122,1
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,21308,ea62ad3c2c40d175b2b550ba8564813e15c32751d5095a2e073c4807617468c0,54,1681,0.0,0.9629629629629629,0.1320754716981132,1
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,5013,00d5057f76a8642a7c384b091d59e4d0f817441cf65e019f66b274ca9ec08569,88,4246,0.0,1.0,0.045454545454545456,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,19432,0884f20569a80ae46e7babc15cc5beabd2678894c86d8b74dde4b4cd129463af,76,2370,0.0,0.9473684210526315,0.13157894736842105,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,29044,09a7d233eb62db1ecec449f3b5de99e07d9450057deed390daa538dcaa4bf586,33,432,0.0,0.9393939393939394,0.18181818181818182,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,11348,09d5d6b70deae8c1ef734e65c7a14cb1dfe120b261e1fbea8c3542b019699607,89,1030,0.0,0.9887640449438202,0.056179775280898875,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,40609,0a040df2d0f2f048775e70a51b6776f29bdb28a62aafd651919d4050d540afc7,144,4577,0.0,0.9166666666666666,0.04411764705882353,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,41498,12b0936bed216391e4cbf729f6d664772b366cf1b150f8e720b4f18e8f292d79,112,2380,0.0,1.0,0.03571428571428571,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,23051,15e689dd642e4e859b2b3052187561fe3d483a845f9ac1bb957a3adcb81f0e9e,88,902,0.0,1.0,0.045454545454545456,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,32067,1a2fb3c20fea5a3b6c3706995e2267202360c52305b2d7747ce2c62b16ecf8a8,25,552,0.0,0.96,0.16666666666666666,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,14382,280bdc7583119d0bd1c89f9596f93f6edfac29de1e9db3017f3dea6239d9058b,74,3468,0.0,0.972972972972973,0.04054054054054054,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,12403,2a8f4d3417c82510b6db991c92274ee305da28ac27ada64b190c99a5a91e1ca8,96,2634,0.0,0.9166666666666666,0.15625,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,47528,402a3bf9a03cf41d10379bd5e5c5f93ff9272b9fab71a881133806eabde5d9bc,49,894,0.0,0.6530612244897959,0.16666666666666666,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,2592,4065c38745bb8ec9bcf2abb9d0c4cf80dc753851ca31dc1acbdfb08def3f2f32,43,843,0.0,0.9069767441860465,0.18604651162790697,0
+Inspect arrangement,Extended exact cycle across pitched parts,clean,4006,4567372cc1b69089492a0601182881341da41b3a7832597264894aa86ebb4349,36,641,0.0,0.8888888888888888,0.1388888888888889,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,38776,55f6d97f17b990469f49a5a7440fd438f2f09b3505265e9dd48e7e4cf63765c1,32,856,0.0,1.0,0.09375,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,28196,55ff63aeac23ddb466c758c94c9e31d9a5c41974380ff4875dcccf866cc9f1e4,137,1477,0.0,0.8978102189781022,0.051094890510948905,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,51538,579c1a056be7b16860b4381461ae18531c7ba81571f120283618cef6a0df4d5b,101,829,0.0,0.9900990099009901,0.04950495049504951,0
+Inspect arrangement,Extended exact cycle across pitched parts,clean,11776,5840ec2eff2848ae747a5a7ca00a083e7716b195fa4a2277062496242697a01e,104,2975,0.0,0.8461538461538461,0.08653846153846154,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,25199,5b2bad13832d7aeaa9b52d8f1330809978879f8f9bdba2b4ebe2e29d7a49dbf2,32,992,0.0,1.0,0.125,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,20184,6017ecf4b85e8202bf4a08337b00f941dd0c4f67c2ef531facf07e9903dc4264,32,272,0.0,0.75,0.1875,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,28106,67edbdf724fd9898c811d557929621002bc22749a89f428d746c1a80fa09761c,31,364,0.0,0.9354838709677419,0.1935483870967742,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,14099,68e410a7893cc33e27060812746c1d062d5ceb16363de724af11e01879c9f2c9,32,344,0.0,1.0,0.09375,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,41887,6a2aba1d23141b2506c503cfc35d6603a4a8a5c752081bf6d5f499c91442fec9,90,1968,0.0,0.6888888888888889,0.1348314606741573,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,11071,6ad37221b3022dc7d74691f44d478f06bbbbd030701751d919bbeb7fc3d425c5,32,368,0.0,1.0,0.09375,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,15512,72b600fd8c5d49bd1dbd936e8171a88c89589d3f711f406458fab522f2d76bcb,32,428,0.0,1.0,0.1875,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,41395,76b6858d8db10d4f1f25edfe659cd8759fbe9e8237ab8df3c1c589b601cca9ce,24,1140,0.0,1.0,0.125,0
+Inspect arrangement,Extended exact cycle across pitched parts,pdmx,519,773a6dcd76c14843b11392be2e2ac55bf71127ccfb61451c09ea17047fbf302c,50,2974,0.0,0.96,0.16,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,24293,773b56fb7309eec645c6e4803ca6dfb24f4c53c403d469373058a55451864727,68,2190,0.0,0.9264705882352942,0.1791044776119403,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,33516,7de9be2a170302bbb64aae78217646e213421bbd8db17ff8d707b785e7fba35f,24,696,0.0,0.6666666666666666,0.16666666666666666,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,18556,818d568a6d5ae274fde75f833474848b265211bddee21aac72cde17cffcc36a3,116,1554,0.0,0.6724137931034483,0.07758620689655173,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,46235,850d49280be46e6aab132e36191bf8b6637fd4d8cb6074aa36b26f9ec3a1f130,32,361,0.0,0.96875,0.1875,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,19319,86633bd90823170608ff8cc2ce04162fa2d975a8d5a8ae8f89cd0b601a39faaf,116,2072,0.0,0.9655172413793104,0.07142857142857142,0
+Inspect arrangement,Extended exact cycle across pitched parts,clean,13620,8d6af0c7c7f8de7730b6cab74844580105acc2d976dc9d0331933f31810da818,30,196,0.0,1.0,0.1,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,49071,918b78c154d05892ff10002e383d4547fedd3fdd7b94cd33c7f2d3cb78e58f27,52,885,0.0,0.8269230769230769,0.11538461538461539,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,18754,948619ada6cde0e917b540b01ac2f5aedeb75c8740d94f86eb514d7176c57a4c,86,1139,0.0,0.9302325581395349,0.046511627906976744,0
+Inspect arrangement,Extended exact cycle across pitched parts,clean,11777,9b4bb97621b1ad0f5be7527b8728b062779d0efa298dbbf150c750d21cf81d6d,78,696,0.0,0.7051282051282052,0.0641025641025641,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,42488,9b588c892ba567c607ff88016bbdb48deae3745893a387256230bd186436ec16,24,454,0.0,0.6666666666666666,0.16666666666666666,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,19063,a1a483f49ca3968d174c7e3f855387a00bdeaef0e4fca9ed4736262019c52075,84,1081,0.0,0.9404761904761905,0.14285714285714285,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,15480,a1b7c6770a272f75148dc6693f9e2b7fd7d6de66a9ad951ba527030a95de99d2,30,1018,0.0,0.9666666666666667,0.16666666666666666,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,50866,a343e7e66ca2cfdedb26f955362c037b1f07ee946b8827a8410e7d3f54f52167,114,3206,0.0,0.9824561403508771,0.06140350877192982,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,42359,a3ee99c2215e912b2542bec0c1299b4bc9821cee8ac6e4b824b49be05b51d124,96,2712,0.0,1.0,0.041666666666666664,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,33170,a40065366456eea5a14560520ccbe0b894faaaa3a69fbd2cdeade21e439fac30,98,2097,0.0,0.9693877551020408,0.10204081632653061,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,17489,a4826692f05195df10e1a2fc39cc10bad7f1fd60c9b479c8129040d2b72beeb6,39,507,0.0,0.9743589743589743,0.1282051282051282,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,41588,a7b5d8755ae4935d4566c4edaf6b32d3ef92317ac21d6e5a9f483c44e8ba651c,58,439,0.0,0.8448275862068966,0.1206896551724138,0
+Inspect arrangement,Extended exact cycle across pitched parts,clean,11351,a974187465cd36e0b58ae1d8d24e69da2103302ad272c42e83152d36fb212de5,41,896,0.0,1.0,0.1951219512195122,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,45171,a9ee45036589239f2308d8502e1c2e996985a9f96f71b4c9a4009fb68cf15ffe,68,950,0.0,0.9411764705882353,0.15151515151515152,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,38714,abac4eba9e8e7b209682235a4985f41e8316e5ebb7f545ec71d4a3cf6d68a916,31,620,0.0,1.0,0.03225806451612903,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,19463,b37a39a3ccdcb3ade00fd783b313fb9073d71fca1ef9a5ca33d8555596576891,49,672,0.0,0.9795918367346939,0.10416666666666667,0
+Inspect arrangement,Extended exact cycle across pitched parts,clean,3478,b7b4affb4c1a26f6d490216ce0afc9287520c1ab5b621e736acc0dc44a6195a8,96,2149,0.0,0.9166666666666666,0.09473684210526316,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,10100,bb8b8a341224074300344524047567086e8b5e751ae9377e71013ec1eaaffaac,91,7065,0.0,0.945054945054945,0.06593406593406594,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,39255,bd55091582e924e77b84b624a72b55dcfd35e0ec27179a9c2361f07eafe629af,50,2404,0.0,0.66,0.125,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,35012,c142f83a36846a015708bc848135be73bc0e27b21e127e3f6ba0d166e2211c7b,122,4514,0.0,1.0,0.01639344262295082,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,48883,c7e308d41485c515583cd183d5c524db5acaf476854908698a59487645518c91,72,1260,0.0,1.0,0.06944444444444445,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,16064,c7f10e65a5c1df33a9ccea62c5283e6d5a9fc574c3dc5dc57d378c89efb9324c,33,424,0.0,0.9696969696969697,0.15625,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,29351,c8a3931f244d662380484b00ee3c88fbcf67d8a3a53383794e14947496849461,32,384,0.0,1.0,0.0625,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,29505,c9ac886279dc454865dc41a1a0bce276a18ec4fe565d23e4364ddd49eb69cb60,43,419,0.001277139208173691,0.7906976744186046,0.11627906976744186,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,28295,cae0181ff85977a13b275e1911712d995af72e7137ee77c947a820fb1e2a48e7,60,720,0.0,1.0,0.03333333333333333,0
+Inspect arrangement,Extended exact cycle across pitched parts,clean,3458,ce9c26838e5f6831a3363f8b441d676c23813c7d9a297707593bd603341e78a0,31,563,0.0,0.9032258064516129,0.1935483870967742,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,34589,d19a8d01d66002ce9d544fa71f140198f31d69ca2ea15c04a846e6afa1174e21,37,572,0.0,0.7567567567567568,0.1891891891891892,0
+Inspect arrangement,Extended exact cycle across pitched parts,pdmx,5705,d37add5f1148e32795e413fa70164b07d3d6c819cd950004e3a3f8df27d3ab83,120,6180,0.0,1.0,0.03333333333333333,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,26496,d698bc32b0d7d65b0dabd9a623fb9e7f2c2acdcb3d20e423ae7fd1e63e038b4e,25,356,0.0,0.96,0.16,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,11241,d8da2ae809a3c1902bbb32989e70ee21963109c67f38f517f1584ae98dbe9842,49,291,0.0,0.9795918367346939,0.10204081632653061,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,294,d8ef26f0573156c92f3c87d60c12294124eb933d02f8aeadb2a5106c79e6332d,104,2149,0.0,0.9230769230769231,0.0673076923076923,0
+Inspect arrangement,Extended exact cycle across pitched parts,clean,10270,e41db1d729faedfbdb32cabfe89198b6d1f40cc3c3720f153fce8adde7a9f033,125,2686,0.0,0.92,0.04065040650406504,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,26391,e65bc503564fbccdf257c2367448a760221c6dd77b4e54b70b37ea9f6e74c9f3,32,248,0.0,1.0,0.1875,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,40012,e963fd4df2980a7726a32fb8e4ad0bf51d9277950e6f136278e9f8397fbebf12,150,2200,0.0,0.9933333333333333,0.06,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,47534,e9defb7c0bbb3ccd2f967f42b46afd001dd6f29a687a4414a8db74bc6ac40826,33,792,0.0,0.9393939393939394,0.18181818181818182,0
+Inspect arrangement,Extended exact cycle across pitched parts,pdmx,3957,ea256839e3aea939fcf1c7ba4bb6084249b89a51d4f9e323253985bd980234db,32,424,0.0,1.0,0.09375,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,6611,ea4b4d94fa3b29579c9ff3699b35d73e26585260e3d8b217ec431c7fd093c55a,94,2504,0.0,0.851063829787234,0.11702127659574468,0
+Inspect arrangement,Extended exact cycle across pitched parts,lmd-full,12522,ef7f46f6ba4458566d2bce1e5734869a3dca2d4749a23111c1edc74da7c290a3,116,2869,0.0,0.9655172413793104,0.10344827586206896,0
+Inspect arrangement,More than 10% effects program notes,clean,13635,18b50f0f8f85c72ed524824dac51ea7e8febc3fb1c5c16a2454269d1db555073,196,4752,0.13844945585100416,0.04591836734693878,0.6145833333333334,2
+Inspect arrangement,More than 10% effects program notes,clean,13630,246272d6323bbbd7575872880abaf48795de736c91b06cce1636b0f4a5a8162f,99,3207,0.21899606299212598,0.020202020202020204,0.4659090909090909,2
+Inspect arrangement,More than 10% effects program notes,clean,2925,36cf244f8ba9e48e7b75530df51c037cd65dae15a6e7f3f3932f5e8632794f25,81,4260,0.2258694802657288,0.19753086419753085,0.5316455696202531,2
+Inspect arrangement,More than 10% effects program notes,clean,8644,587a66ef404af2260c9415ef0d52dd0dd78aa59fff66b32308e75afb3c6b35bd,176,8217,0.3592121250879325,0.045454545454545456,0.7471264367816092,2
+Inspect arrangement,More than 10% effects program notes,clean,13610,e9e106f716f579d035cc697128ebe39340f9738f1ee3ef0372159b6c152ccfdc,196,5346,0.12979909540338697,0.04591836734693878,0.6145833333333334,2
+Inspect arrangement,More than 10% effects program notes,clean,9112,05cc2d00a851d1ff03b285e6d5f2bc2e7f39ac2f6fac1743110b9c7dcc124171,150,2792,0.10167058209344819,0.23333333333333334,0.6283783783783784,1
+Inspect arrangement,More than 10% effects program notes,clean,11597,12e1db04ca852722588a807f93f38d534381eef569f6ee05e3a5c7e2914c576d,108,2099,0.12814950775905223,0.018518518518518517,0.9528301886792453,1
+Inspect arrangement,More than 10% effects program notes,clean,619,18ccc85f29879a2d54326d1b6bf09832ab09fb1ddced5a0a4f0142c91e4cc73c,176,337,0.8768724881256851,0.03409090909090909,0.21100917431192662,1
+Inspect arrangement,More than 10% effects program notes,clean,650,22a6865a18f1367e0ee3357b47e6cc854f90b6b5a2ed09c17d537c974bdcc066,122,1441,0.2721387283236994,0.03278688524590164,0.575,1
+Inspect arrangement,More than 10% effects program notes,clean,5674,28481534f3c891be3247f8e29bff16028966168dd8d1ea4a419f7db9dbf85380,98,1512,0.21964751958224543,0.04081632653061224,0.8829787234042553,1
+Inspect arrangement,More than 10% effects program notes,clean,7701,2b9e52f44dbb3613a1164f2dca2182ee4bd3d908586bc5d700bb06c738a573cb,96,1559,0.20175773786778756,0.020833333333333332,0.8842105263157894,1
+Inspect arrangement,More than 10% effects program notes,clean,5398,476fd4bc3c88af079f53692ffca610554af42c3ef7e2feca3f0a5dd78ae12fb9,82,3179,0.12354139655491758,0.0,0.875,1
+Inspect arrangement,More than 10% effects program notes,clean,653,6b99b3bd74474741c009fda764d07fc1e73bbbeab1a447728b98ce1798dff7a5,122,1441,0.2721387283236994,0.03278688524590164,0.575,1
+Inspect arrangement,More than 10% effects program notes,clean,12462,930f95b6cf665befd518f1a1febf96f02693e13855a006e8d5ea4e3ee3b6f97e,179,3924,0.2578930915911222,0.1787709497206704,0.15730337078651685,1
+Inspect arrangement,More than 10% effects program notes,clean,745,9570b1d10ae19664b0700edc5c6fcb09b614da4833230d26fdd0c0cd2fed5028,60,4075,0.11153391943314525,0.0,0.8135593220338984,1
+Inspect arrangement,More than 10% effects program notes,clean,13406,9a5f7886ea87f0aef2828ecd11dee300fffa123ca4185b432958711a4bc09c35,123,3349,0.17557494052339412,0.016260162601626018,0.9590163934426229,1
+Inspect arrangement,More than 10% effects program notes,clean,1790,aa6e04173a22de28c0fce909d3e1b08ad28afd49f452fe1919984dfefc8f55e0,47,1004,0.33066666666666666,0.1702127659574468,0.1956521739130435,1
+Inspect arrangement,More than 10% effects program notes,clean,12480,aff9ad9a0c9a019fce7b68b44391f120d25b55f4be488768ebfe753346e45866,138,2563,0.2257556224036671,0.10144927536231885,0.5671641791044776,1
+Inspect arrangement,More than 10% effects program notes,clean,8468,b9c1486683af663b2439cef64c34624739faffa3101a4c8481ffea90516aa78e,34,350,0.40978077571669475,0.0,1.0,1
+Inspect arrangement,More than 10% effects program notes,clean,10934,cd5ad7aedf4be3f5bc245ceeb99ff2c23bd26b52e46e423cc0c4c5ea68d7c09d,98,1512,0.21964751958224543,0.04081632653061224,0.8829787234042553,1
+Inspect arrangement,More than 10% effects program notes,clean,5053,d04542bae7db4a5ba0b7e1acae1be65e6e1cc01b2d54b28b8e0ebf3e319f9df4,110,2071,0.1429204847768253,0.01818181818181818,0.6697247706422018,1
+Inspect arrangement,More than 10% effects program notes,clean,10530,d6e7e8e72b6094094578fb3ea19fd067f98c2ac3b79257bdddb1e0848afdddab,78,1937,0.17992047713717693,0.02564102564102564,0.5394736842105263,1
+Inspect arrangement,More than 10% effects program notes,clean,5557,dcc00c9e91fab72a84c1b3c2b82bfeac38bd12f387b0e865e95eb614cc3a0ae5,108,2977,0.11450201088242253,0.0,0.9905660377358491,1
+Inspect arrangement,More than 10% effects program notes,clean,4593,f89516a108a2d4f2edc2dc4ba787dd0064f7baed51ac990975aa7b33ae888d1c,120,1474,0.3144186046511628,0.0,0.8632478632478633,1
+Inspect arrangement,More than 10% effects program notes,clean,11918,017b8890efd27243af06ef9f03daea24dd35d60ee89be048d61068781f09b32d,156,973,0.6128133704735376,0.0,0.5806451612903226,0
+Inspect arrangement,More than 10% effects program notes,clean,1803,0fd5ad36be91c4f480079fb0e6545615b658953e59d89c0c93c32c974fbd0578,121,3060,0.4028103044496487,0.06611570247933884,0.15702479338842976,0
+Inspect arrangement,More than 10% effects program notes,clean,10859,1054d25fc9afae06bf2b8f27ba1d63e08dd5d29008549d1e3c0119a0a7e68837,129,1734,0.1396476482948117,0.06201550387596899,0.528,0
+Inspect arrangement,More than 10% effects program notes,clean,8406,239d733d578b62df0995b3c64edda9c98cb779434ad186a1d7862912f43e9476,81,2911,0.13109826589595375,0.0,0.8518518518518519,0
+Inspect arrangement,More than 10% effects program notes,clean,8193,34f632839aae24a0ec17679e0ad814899bf9103c9efe5eb7535de73ea7cde97a,92,1547,0.33661102218156874,0.21739130434782608,0.2391304347826087,0
+Inspect arrangement,More than 10% effects program notes,clean,4035,3c47981213488f80cea8fcca9976705ddab687f9026b340fea0a6f6bc7fcc53c,72,1423,0.36783651710350956,0.2222222222222222,0.6818181818181818,0
+Inspect arrangement,More than 10% effects program notes,clean,81,5e0ad32f966bdb3c8fc4ac72e4799904d498d8f0ba7eb02ff86e430bacb9e45d,82,1665,0.15039232781168266,0.0,0.975609756097561,0
+Inspect arrangement,More than 10% effects program notes,clean,5220,620f8203b21b76d1ce9ac6041a1d66e385d87b8d0d5b97dca6754d4bfbd96610,120,905,0.11016291698991466,0.0,0.6018518518518519,0
+Inspect arrangement,More than 10% effects program notes,clean,744,6246fc7a9eaf482a4fb722d56c8dce221cc6ebc8dcbc1bc7ff15e8e742b10cb2,90,1392,0.30111524163568776,0.08888888888888889,0.48863636363636365,0
+Inspect arrangement,More than 10% effects program notes,clean,3514,7d2bca6090cdd1fcbb4efdee93844fe48e7be9c082e314eaf388195b97a133d3,34,1066,0.12173913043478261,0.23529411764705882,0.34375,0
+Inspect arrangement,More than 10% effects program notes,clean,7549,b3f905a3874019136f22eb72a406f7b4cb1230ba6ab37e8d51d27ab5b659fa4d,37,1646,0.35703125,0.13513513513513514,0.6756756756756757,0
+Inspect arrangement,More than 10% effects program notes,clean,10962,b908270e6b9794ced0ecc327cd78764c90079a3f1b58599aa9e644d76272e6c6,207,2429,0.14139740403203535,0.057971014492753624,0.458128078817734,0
+Inspect arrangement,More than 10% effects program notes,clean,48,bc2249c3962c49c363dbb55483660bd1ff2b8f50e53aa3d48c38ea5c3f5f809b,82,1665,0.15039232781168266,0.0,0.975609756097561,0
+Inspect arrangement,More than 10% effects program notes,clean,3942,d1457e357a782707556d63743c1cebee035fb63155b204456e46c2edea4b826b,86,1555,0.11592409240924093,0.09302325581395349,0.37209302325581395,0
+Inspect arrangement,More than 10% effects program notes,clean,5209,e1bf643381a8088fa82d4b9a6805e45b9138119914f9d067c46621c4fcc16a13,84,1632,0.1119368323269856,0.09523809523809523,0.7619047619047619,0
+Inspect arrangement,No pitched instrument attacks,clean,7533,9842a6e40a63bb2f428f82680eb4e6a19b055bcddb053c3fd8ef0f84f9aa10f6,161,0,0.0,0.0,0.0,2
+Inspect arrangement,No pitched instrument attacks,clean,7568,f817bc77c5bb7125fb81ecdc8cdba75e55b85dcc9d826af19fcc862bc4b44c14,161,0,0.0,0.0,0.0,2
+Inspect arrangement,No pitched instrument attacks,clean,7594,31b1aae6a4171fb4d36dc8825eb6b1d0161509fd5e806d6dfd3dcb1d9b1c2155,89,0,0.0,0.0,0.0,0
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,414,c3a7dab4464bb6890dc207a6cb2c29bbf2f47d79f00fbdf358dac31a01f84bc4,16559,2341,0.0,0.0,1.0,16477
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,1062,073a83759106273d9e5cfbb4c6cafecf671bfb59f0b4fde91692d9f3cc9554f1,5316,3326,0.0,0.0,0.6595744680851063,3325
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,1517,f3bcbf20b9a271281246866b58114f307f91f93d29171610994459686c9be78d,1282,3301,0.0,0.014040561622464899,0.6354166666666666,1021
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,11222,47480eb1bb74e300599e5d0f26e35fd1df9515a1a12e93641bd5ab1b553b1661,1004,2533,0.0,0.0,0.9883720930232558,917
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,11214,5217254133730e2fbc5479a37603db57549804e0ffa58fa984f007692ae5888f,1004,2533,0.0,0.0,0.9883720930232558,917
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,11480,f5ed3b8f85267b8d0975b32de3a84d1a5a54789f3298f29d98b4dc167837b0fc,377,1767,0.0,0.010610079575596816,0.7948717948717948,296
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,7142,ecb4d8ede56d0de6525d98c5c08e964e85ff6219dfbfef7476dfa34a2284f2a4,923,11151,0.013567062932366177,0.01733477789815818,0.671304347826087,242
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,2715,5340cbd8e1e1dbae0510a35963644562f7377b7ae5fe842f4b7be4f10085bf4b,409,2815,0.0,0.0,0.9214285714285714,215
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,4380,8a7f5b573d964d177a5b5648ac753c2958171d9b827f96ab2342e17e8cfd062d,430,5103,0.0018742791234140715,0.02558139534883721,0.8666666666666667,188
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,9199,e49b31b950d2393f786d0b8dcf3f2cc422729bfcfc3db214c1d8e97d5a00f39c,309,3025,0.0,0.0,0.9105691056910569,184
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,11778,f729108ffa7c3a4a7f3459e7d254dc89e80200e988019d7af805702ca815f3bb,365,6115,0.0,0.1095890410958904,0.7049180327868853,170
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,4411,108a006b9fb278923c61645aed9cf67ed8d906b69b79fad3b701ce286462f5ae,430,15491,0.0,0.004651162790697674,0.9186046511627907,169
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,9184,b0afa566addcb0430092f1bf5051396779038daa02743286f4d3bd48c8d06d9b,199,1665,0.0,0.0,0.9206349206349206,133
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,13452,9e95310d1537a6d4eadc8997ce479365216482539ef416d9127cae4209b7c786,203,1618,0.0,0.04433497536945813,0.6956521739130435,86
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,21440,83349b247dc45c61342066364429735933bdd2e9eecd11be2524db77c99afc14,183,2554,0.0,0.0,0.68,83
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,36312,7ef16a3f103a641a6fa4aad322bceee7545be3ba3ba1e790d41d344023930b2a,201,2555,0.0,0.0,0.7226890756302521,81
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,6718,57e46cfd9011141d15ab8261429b6cdd728ef4f8858ecc774009d57ffe232e0d,496,4816,0.0,0.010080645161290322,0.652027027027027,77
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,6735,2c2101f0375ed4374a203b2592f55559234f09cefb1ff1faa3b7c36978836bd1,98,1203,0.0,0.0,0.9615384615384616,70
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,5417,70fd58ce75b45070a226cb9b52779b47e8464d3883219f4b1cb2039d303bf3d7,197,4426,0.016598220396988363,0.0,0.8681318681318682,67
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,45275,ec0cce67f5f54b4ab2ac5ee7a9bb344b2bad3a86c0475c51ad30f1d37c2c0fc4,204,2326,0.0,0.0,0.9856115107913669,64
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,6610,0366f37fffeeeaa5e5f0753eb15fc6a94cdd1f5d552a4175ec1cd9c6c29a8b1a,137,615,0.0,0.0,0.6756756756756757,63
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,22689,4d2c0a5e216d192639bb94854f2d9b1db1a25856d94d0ea2bb14a4c7f9f288ff,157,2720,0.0,0.012738853503184714,0.6129032258064516,62
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,4119,b371b169394c6531a6a65e7734ba723c509845ebdc6dd1a25e41bd548949848c,207,1822,0.0,0.0,0.6986301369863014,60
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,995,7541ee994029abf0b3bdc9f29dab7527536713b35823594bc7d9fa3b865f2703,311,1893,0.0,0.1607717041800643,0.610062893081761,59
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,30236,b7a2042f02cc22d54045ae951a88ef952937c774d96a921a40de99644fbf59fa,250,1559,0.0,0.032,0.8115183246073299,58
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,6574,3e010bb5f129d510a94e3e44cdd214ac0214dde95b0f270806abb39f7d43fb1c,207,3578,0.0,0.0,0.5769230769230769,57
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,6690,09cdba669967fe7cfbe3a0bbf5e8c3a14cb87333212c981b4130f6a831d81299,128,3117,0.0,0.0,0.7534246575342466,54
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,40902,228f903b806029f2a002e5d4f675b8e325d907e7c8d379402d7f24256e2844e7,185,7421,0.0,0.0,0.6307692307692307,53
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,47255,752a9ec5c919382edf583a35858789f49c860c5a263fcc42756e55c24a45af2d,127,4390,0.0,0.0,0.7397260273972602,53
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,45647,de060cbb26fde3fd4f3abbeb15f302bdc10e4c48862602cf857360bdb74f8234,132,2843,0.0,0.0,0.961038961038961,53
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,31805,e03c4deeffc5199329f7ffd96f3624e63391bfc25f2adbdd4d858a584ffdab08,131,2495,0.0,0.0,0.7297297297297297,53
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,30308,e0a044d30b3c235650135f42f912f1f5b4cf5e0a3d2b83777dac1ab835e3dc65,122,3439,0.0,0.0,0.6911764705882353,53
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,23265,18fb1f2ef77f185b6bc8a730dd7117d9327afb080693023540572a6febc8493f,109,2060,0.0,0.0,0.47368421052631576,52
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,13652,3898e3a538d01f08cb0868d9190ddac86143f3621f1ef5e1e7fd30c19582b472,5868,3627,0.0,0.001874573960463531,0.6238532110091743,51
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,6859,71afea468e304314b3d9881f3c5afd1114c2fd2e9deb0baedbea3443116355ad,175,2574,0.0,0.0,0.9734513274336283,51
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,6875,71f839a4f4d5fc99edffd3c70cee63c45e5121031d43305fa3678b578a85fabf,175,2574,0.0,0.0,0.9734513274336283,51
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,4687,2a4a602c6821d4c84a032a1e4e1d4dd2200da2991e21e04c839c6b13f6d9e518,150,3683,0.0,0.02666666666666667,0.9791666666666666,49
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1640,258178b707f116f6a6a8b78b22bb9cc1977f009bff04b3812dc0d57bb3b456f0,142,901,0.0,0.0,0.8045977011494253,48
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,3891,3d0e51ecef0ef4faee5cfab6230e272cf571201caae6f168249bcc0c4d1fa68f,168,3167,0.0,0.10119047619047619,0.425,48
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,22260,a4f70a8e742137fe3e914d0318eacefcf6d5aab7945e6eed7c22813c2b1a5b0d,144,2382,0.00034281796366129587,0.0,1.0,48
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,13678,ede12885ef1a0a3f5b78f1ca97c5eb5dab43ea163232c30561b325c95e9b3542,114,2940,0.0,0.03508771929824561,0.7285714285714285,44
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,6747,f92b9f5c8b2e80d7f0afda0443fc84e02e0f404c91f68e5796b96457df7902dd,98,2063,0.0,0.0,0.8363636363636363,43
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,13012,1f5c610005c3dae699f975ab65381f20b1661ef89b703a9eed0d2715f5379b3c,133,5018,0.0,0.0,1.0,42
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,11762,481ce6f741d75a0f8e98334159a73c6f67b0045c6a5b0e383d86e602faab55a7,156,7824,0.0,0.0,0.9316239316239316,38
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,6247,711f007d7ab4befa87aa0b529cecd3b710b80c232023b6fdc03da6f32bab1d45,93,1004,0.0,0.11827956989247312,0.7678571428571429,37
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5753,cf0fc25d1545428b7b9795a534aebd90a4a170d48e4eb85c0df52323a98521e1,159,1690,0.0,0.050314465408805034,0.797752808988764,37
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1480,209247b5e6d490e38d898776729310821e0de27321c88502e90fb3230d76219a,172,2326,0.0,0.05232558139534884,0.5769230769230769,34
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5864,203d3dd0e76153951bb513312e4edd4cfcb2527d718ee5dbb59ec6ff24b89a36,160,1066,0.0,0.0,0.5232558139534884,33
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,3242,432b973a42ded95c3f2084e436f80d9ef125add9835d37a1554235ad9d16666a,146,1057,0.0,0.1095890410958904,0.4823529411764706,33
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,38998,d011e039b10edc4a3ad595cb4b1bd0b0af735638b41a60b8d9843376b768c8d9,115,3922,0.0,0.06956521739130435,0.345679012345679,33
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1451,d3d349fe457bbf64df1ca05971a58d915fd590fb6aa2fb2d08228ba850a1d3b0,209,3850,0.0,0.0,0.9602649006622517,33
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,6189,0a6b658038bcb8955879a062c8b079e52898ded6132a38243174e9a8a8d0b1f4,158,1227,0.0,0.012658227848101266,0.9661016949152542,32
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,45450,33fd4ace3df27d32c05e619c6ab8a6f8c7309f9f96a7b657ecba612315c6244d,112,388,0.0,0.0,0.9310344827586207,32
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,7023,549b398d49dab38869b9f5ce3b41ecc88e2f059fa0e896cba561c7f6e38a6ce0,105,784,0.0,0.0,0.9315068493150684,32
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,4441,f921ce403735b6a5694b32e8c96b58a42208beb92a1229ab47ae144b7230b9fd,83,920,0.0,0.04819277108433735,0.5102040816326531,32
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,2915,1c6a9b0c1cc5ecf99c888f5887c5c11479adab1cff8d12fd928f701a93c14920,81,1079,0.0,0.19753086419753085,0.5714285714285714,31
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,9948,3876739fadaa84413d1be6567f3ba8c869f080de0fdeb45b1421463aaee9cb03,185,1646,0.0,0.021621621621621623,0.9424460431654677,31
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1176,e948ca5ac99623926cac7195ec06df00761184f578013e9ff89b373f2350daa8,126,3298,0.0,0.015873015873015872,0.8148148148148148,30
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5735,640e571f5bdf8ec956cd7ae3aade15f61f937fbaa4f06940898c80926a49cbb8,117,5079,0.0,0.06837606837606838,0.898876404494382,28
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,124,e43839c728c28a9f91c0565a4d3a6bf886717a53a352fe2bc2e7513f5a691aff,195,6476,0.0,0.1641025641025641,0.26785714285714285,27
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,2995,1bd4eeb5f31f6b71881b42096477cf554f47cc645f2ae7d290f770a7b182ed49,102,607,0.0,0.0196078431372549,0.88,26
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,9296,dc4e7ec590e1467e076be073c64ffd5de0bb8af9cf715a9c814425390e3eb817,105,2100,0.0,0.14285714285714285,0.7922077922077922,26
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,3815,e60b6d89605ca222f0f582894ec2e79c49ce4732df28398905f1d188296859da,64,562,0.0,0.046875,0.8108108108108109,26
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,8386,3e5d78c252495c0780e5c4b4b6b31cf5daaa827965f2f0f509e4581cd07fcd5f,449,2504,0.0,0.0,0.9877049180327869,25
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1418,58943f5022a2c7324bcc02f41ef8db5629de6029ea363520de26cba3eee18488,91,1169,0.0,0.08791208791208792,0.7727272727272727,25
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,8380,0736c2787ecca6ce2548f1813d18c24f391836c695b7ddba42a286e36d66208f,68,675,0.0,0.19117647058823528,0.7045454545454546,24
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,4000,38d55410374bedddcac37436279b5df6f69fed5d769be1a6be21d7033718cb9d,72,1614,0.0,0.0,0.5,24
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,9722,4cc46fe99466040501085f3ecfef2479f9598df84749311a91b4bae616871d6e,58,766,0.0,0.13793103448275862,0.7647058823529411,24
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,10365,6bc17e69adc4327929dc6e81dd6ad6da0bdfe714c18b1ed7911e4f06d7d77dec,146,3359,0.0,0.0,0.9887640449438202,24
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1492,6bee130a85a4ff4399809f6f1e9bcdca9fe3dc383625915ae13764cc1ed34df8,72,570,0.0,0.05555555555555555,0.25,24
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,6855,776e0694ebbeaa5ee89b7fafe1fed392be3c937bf2c5e79b8dbbca4a46e62e15,137,522,0.0,0.11678832116788321,0.225,24
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,50649,4c9268ac5c3a67b88bd5e305e52e98fbb02eb26119fe653899b6adcee2bf7236,63,786,0.0,0.0,0.925,23
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,49263,640c3504d4e20498a0a8f9e80e1e3e7820e38982201c08d2e0c8386fbe310638,171,3359,0.0,0.04093567251461988,0.5103448275862069,22
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,7944,a1a070fae0074704c906791c6dd2dc31c312139b213ea450547bb653a6c7c24a,163,824,0.0,0.018404907975460124,0.504,22
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5442,b81b255a51e47ce1de1688fb7982f4a0757f7bcd85f3a09874cc1a1a154429ce,130,1777,0.0,0.18461538461538463,0.4444444444444444,22
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,1466,ba7247004dd70600a2b9d74006329e789f2b429883958caba5a7bce2aa572593,98,1665,0.0,0.2857142857142857,0.16,22
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,9351,1f902adb1b5a013d5249196e1bcb7c59297963fe3aaa9e1989dec9cb396a3469,119,3001,0.0,0.06722689075630252,0.5360824742268041,21
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,8403,5d3b2fa3c6b092350cc4fd6b41b417a5f43c3ef00faa93a547ef2f96dc746525,65,1400,0.0,0.0,1.0,20
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,9200,637809255cc9d1fac4ebbe935bc376ab97b8f6132d7760b10cc501d10cfacdb0,120,1569,0.0,0.0,0.9354838709677419,20
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,28318,daf985cc969c83d96fefb754f988594fe35b988bd3cdec9e5340709cab1fb275,90,1200,0.0,0.044444444444444446,0.4142857142857143,20
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,9143,210e1af6da383d2210acaed29db5a49b74623016bf7c5e80dfd14ad4f13e5b54,128,2123,0.0,0.0,0.9433962264150944,19
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,19862,738b0e90807b83e97da7b45e87954666e28efb830312c4c3aee6d581920925d5,42,801,0.0012468827930174563,0.19047619047619047,0.5454545454545454,19
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,9317,75c2eb5ce5252fd2a647a209104239c3259efe9b17ecabd4fb756836354d687f,84,3976,0.0,0.07142857142857142,0.890625,19
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,7648,d1c6eac5843b21f6ec6b376168e032568a6412fc4a10c857f803c0c7625b551c,45,358,0.0,0.17777777777777778,0.48,19
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,35160,d4c375fabb7b24e2b7547f14d33e40e41a2767179d0c15a3b8bfca3c71f8333a,101,2173,0.0,0.0,1.0,19
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,25077,fe630664f713ab2b2ea57627c1843edd67264bffa53697f3bcfd3aa5286a6c9f,51,816,0.0,0.0392156862745098,0.8125,19
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,9182,13007772dd380eeec1c3dfc4e5239aa7f5866ba90b81fe4e1812a9c2da376f04,73,1803,0.0,0.0,1.0,18
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,4837,3143c7c72989baeeee4a4fb0746ef5eddb89178b68d6254e6428b943db8543fc,84,1240,0.0,0.0,0.9545454545454546,18
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,296,721fb301ba19527a3664c1f2629cafc9b7a31a9fdcd84d10f467c3d9035869df,61,328,0.0,0.0,0.95,18
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,8409,15ef7ffb77b1677f3d9cd0cb847bc4658e78648ffdfe668f1d21d231e320469c,630,4924,0.0,0.006349206349206349,0.807909604519774,17
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,47316,23c72fcec3c1f2d9e8f78f9ca80d9f4ba5a7d18960358956ceb86da10fac3a70,85,1418,0.0,0.0,0.9818181818181818,17
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5326,551cc772276a68f8388fc8c106237e1929913de6b710126bacca7a4e6e6d0b37,115,557,0.0,0.1391304347826087,0.5774647887323944,17
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,4504,68fe2e8fbbf68745b6d1ee5d421a0e9d05d9c5b611b2d8c1e8db40c59f26e424,135,1816,0.0,0.014814814814814815,0.8349514563106796,17
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,3066,8ff187346293f71603776c150d74001e6332e16d54320914bfb52cca6ee82940,92,1665,0.0,0.0,0.7222222222222222,17
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,28931,9f49db37cc86a6b1ecea3383ea988bd85812ce43eccd7099c68779fa32308558,137,1811,0.0,0.0,1.0,17
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,7605,b31d6c7e49ed4782fa1f70803092ddd9e6aaad39fe7a3f89eb3897088e3bf5df,117,2113,0.0,0.1282051282051282,0.7272727272727273,17
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,25901,b7f24c4621542ff6215700a73e7f7f875444cdfa4035ed57eea3a2fb4fd57a74,148,9009,0.039307741876093164,0.0,0.9083969465648855,17
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,3833,79270cb11fe6c2d3ce715a2f7a4b9c099651a330cc1390e465a4c842e2671589,43,157,0.0,0.0,1.0,16
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,23275,9e306ed13ac1cd2c19bc4e00b547c56a1e567ecaced6e56edc4ca67e9de56e0f,123,1752,0.0,0.016260162601626018,0.7289719626168224,16
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,4017,b72519563eefce3611b07970797720dd1942f2ed1cb54f9c13d33a14aed7e2b5,57,616,0.0,0.0,1.0,16
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,22369,b747ecfcb5fe1c91c350a093f775854fb373dfab3a037d61036de881ea6ede6e,178,885,0.0,0.0,0.9852941176470589,16
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,2257,d425ba6a5d3ea796409865f48cb2c1564d6e6714c50cd6e029963138d34fdf61,136,3083,0.0,0.07352941176470588,0.7666666666666667,16
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,25319,e9416a64cdd243f82efee37b1360ff9cda9627f0951027db01c4c2df61f7abaa,109,3036,0.0,0.03669724770642202,0.8765432098765432,16
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,6156,0c37a1d2f33aa71da0807cec3b28ce6826590359064b9a10152c4a5d734c5ae2,129,1563,0.0,0.0,1.0,15
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,3982,249cc524443d1aba381f7f948dda2b38baaf4f538ecb7abe63c1666b6c67ec94,107,992,0.0,0.037383177570093455,0.5714285714285714,15
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1158,357c88211d8b364fd75c18c31c082e1d20f6b6b75c353d371682f3825641df9c,166,856,0.0,0.0,0.5310344827586206,15
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,7252,40320da742151e667f35510948419f33505acf62acf7dff7a014652f953ff6fc,37,272,0.0,0.0,1.0,15
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,8923,4223970c3b943303546d3312e631f6edd874478aa0db0a6147e2f157477d757a,95,2342,0.0,0.0,0.975,15
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,1321,43c5ac179fcfda5907a3760e4231b20a4df191d8b8a34d91ae8b515b580770bc,131,4767,0.00037376191366099795,0.0,0.8977272727272727,15
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,8910,461f9f9fe6846fe496aae6d351fd887ae431aa4af2abf633f8c02db5ab9a3a86,95,2342,0.0,0.0,0.975,15
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,27631,5dfcf0344e7dd572fe1695d5fa17efe006f753e692c2848d5dc8a9257087cd02,246,3646,0.0,0.008130081300813009,0.6490384615384616,15
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5991,703b2997cd21df2cc7609510581a1c932fa7ff3e31f51d79dfc57289fb9c91c7,54,413,0.0,0.037037037037037035,0.7,15
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,2851,7faa76f6bac8e816f66b8b7662f3cc1ab92309927149c008a5deb869cfc8404e,175,3181,0.0,0.0,0.9060402684563759,15
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,4582,8c0e4757ec5947a8b7b728d4268db229f98738fd9d5f5f0a38a9938835b4d7d0,208,2906,0.0,0.038461538461538464,0.5108695652173914,15
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,3788,99ee70fbf98d7dacbb7168f912e845e02399a8a831032fac1d0e50970ff6bcf2,95,913,0.0,0.07368421052631578,0.8,15
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,47986,beab7e72b8403991c150f46a1483a89e36d4103ac032d1176650965de3f8f068,103,1571,0.0,0.1553398058252427,0.20454545454545456,15
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5077,0958ce47dd4d9daa66e803eee40247a8f479b18de12f00be9d6567c1b92944e2,231,5703,0.0,0.017316017316017316,0.9122807017543859,14
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,9461,a29786ea9d5db5ebf06b639ec1eb1bdfc4f1bf4d8f5a6770b6c262c8f861bcc7,174,1688,0.0,0.09770114942528736,0.23026315789473684,14
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,18613,a5675b883d268febd4bf2b3c1b0dfa8e23f5bf65034e1636d8dd4fbdf1cb3378,120,1077,0.0,0.0,0.7358490566037735,14
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,14044,b2b3db104f64a5850478fa0b200533dd1f81267b4a4c29d8be4139a754f630c7,231,5440,0.0,0.03463203463203463,0.589622641509434,14
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,8464,c5dc1fc57e97f98b91fabe8e53a3c16eb5968e8dfb3672cda232033a78a62221,78,1664,0.0,0.05128205128205128,0.484375,14
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,10230,c7d3ea921a4e25e344e3d86b2ed77cd05ec14e0f8a287771e2b1b11a78609b6b,40,459,0.004343105320304018,0.0,1.0,14
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,12405,422f72b637f09e7297769ccfcfb9c8939f5b9f832aa361995da9927b37c4923b,62,1407,0.0,0.3548387096774194,0.14583333333333334,13
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,49400,45e33015480c4ec9adb5b8cfa708afdc17eb3a562d4e45b28db087df8cf684cf,45,1420,0.0,0.08888888888888889,0.375,13
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,20119,6a5f20240f8b42cb974677b33ef2f69fc0e38762bcb68af84b5d4c3c6667f6fd,73,1304,0.0,0.1095890410958904,0.45,13
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,7141,aa2393d5abdc1aebf284693681b13b865e9d022a93965419928b99e4c79d5fb2,160,2197,0.0,0.0,0.9770992366412213,13
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,7994,e0ff4988058b46fb8ee05f3701906f86715be0cc4807c239995ce7efd129b09e,174,1487,0.0,0.0,0.5590551181102362,13
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,4242,f6c4b5c20e441318dbf6c078e26633b8bed155d451e7d327785da5d72fdfa2d6,27,152,0.0,0.0,0.5,13
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,40507,0837f4de8c087c6789f8f90ed4a78adb5b45d097ac53148916c030dfa06dedd0,99,776,0.0,0.030303030303030304,0.4470588235294118,12
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,19216,30ec480e6d85c88ce58c900af5dabdc53bb24c4f955767856223388632970c0a,69,809,0.0,0.0,0.631578947368421,12
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,8393,37a75ea6f2cc74ec66867d6f48e40d5856720a9e63fbc31eda9121dd4f46ed1a,210,2580,0.0,0.07142857142857142,0.20212765957446807,12
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,12151,435dfe50fc007683fd1d3fb6f303023443cc362263dc1ca1e1674fb513c99646,103,1687,0.0,0.10679611650485436,0.4111111111111111,12
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,14563,4de6dbac488ab5b60a960edbdf0b4bf366318be3d5066cf13c3eb4e710681961,184,2893,0.0045355587808417995,0.09239130434782608,0.27058823529411763,12
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,29919,647196ff96b347e06bdddedd39ad9f4be6ea2d19c9fa0b8844ec71a6f4344d48,110,1768,0.0,0.0,1.0,12
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,33805,658f8c2f1ee65388e5eb9b934049c90fc1aaf1417c093ee335eff85806fe1db9,124,2970,0.0,0.06451612903225806,0.5980392156862745,12
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,13593,7399d450cc843985d39a43ce25c4be5384d805fed2a920ac53962478aa72edea,111,1354,0.005491153142159854,0.08108108108108109,0.686046511627907,12
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,3109,7cb60a1c32b87ec4fa28db78725b31f557041302518fa7b13f02d7d5f6af64d3,73,677,0.0,0.0547945205479452,0.4897959183673469,12
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,23132,8b37048e5cecfe75fbf0c79d4a816040c96908adc06e70b3b37f6cf936f28b20,126,1574,0.0,0.0,1.0,12
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,6460,95f128484279d7bf406355a244d5e5abab56826ab1f9a3e9f6799da198a55d8e,107,1018,0.0,0.056074766355140186,0.26666666666666666,12
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,2534,96b05e27d638dd41fdc625fcbd81b493d93577bd4c26ac3e89f46ff0d246694e,80,310,0.0,0.0875,0.7551020408163265,12
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,5190,b050700bb0f3722ef787cdb09d8d9edbbe5b269c1cda13b2570e0739f6977576,134,2250,0.0,0.0,0.9166666666666666,12
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,47278,b8e3142370742e33b2bc8511a0e3844ea433faecbbbf7cfcb8695ff10c2ac2c4,142,2891,0.0,0.0,0.9844961240310077,12
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,14825,d42f23008e3ecef54b6f984d507d1e118e2c6c858435aebc34e2b33e8ee2cb83,145,3261,0.0,0.0,0.813953488372093,12
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,8285,ee01f41a3138c7a5ace67beb90b07dcc144abdacd00bcbf7ddaccb78570f8bbe,130,1081,0.0,0.0,0.8018867924528302,12
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,2858,25239627716b1454d1426a22c2ac0814b05fd75c72a0e97f07ad7bf48f80a4ff,124,1418,0.0,0.0,1.0,11
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,16462,2deeae47e1fb0ce466a2dcae6d12526878603aa4dc6dd46995e4e903d832ac0e,132,6285,0.0,0.09090909090909091,0.16666666666666666,11
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,23605,2ef040f935fd55506b21d977bc4f28623f66b005470fa4f152d9e33b14f9439a,60,1138,0.0,0.03333333333333333,0.8958333333333334,11
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,2913,2ff2220f100a8c16b6ae39eb4e994be91b988c4ce11a89245bd00448ff3b653f,143,2626,0.0,0.0,0.984375,11
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,232,47b6c0912aaafc0595c1b555edfa291217d92878db8e4b6fe99d07c913ba674b,132,1216,0.0,0.0,0.43859649122807015,11
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1978,4e6243b2139433cba45f548c047bb576f3876f40ff81d020955e46e8d20c8a62,89,597,0.0,0.0898876404494382,0.5,11
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,11350,66eca3158ad9b606ff90ac32c45d85649e4e98d35aefa564003b7d68950e8b32,226,5543,0.0,0.0,0.7666666666666667,11
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1039,7ceb1e2b73a2c9daed83c49ca3af0b1cf6e2d13baf65662aedae0485caf914a7,83,1076,0.0,0.0,0.803030303030303,11
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,8392,8ae46a63e5d0c6c33d6962a8c64ccb24af14bc28df1a751ad85eac042c355720,221,5209,0.0021721422753190334,0.01809954751131222,0.819047619047619,11
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,8402,a92a6c85813412a957b79b16a97fa8a933362332182e8de2a45d286ee1316c75,221,5215,0.002170374389582203,0.01809954751131222,0.819047619047619,11
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1939,b138da2bef601d84d973dc0593e3f79cc9b9d7f89cea3ca2fe59ba29a9a926c7,104,456,0.0,0.038461538461538464,0.29577464788732394,11
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,8342,bdac25f9d0de43400b7b34bd2895d244ab77da56bffec4664b0a07788e298b76,221,5215,0.002170374389582203,0.01809954751131222,0.819047619047619,11
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,8765,cf19a2bfe4b00c883289d29db67d9a1d9eeca5913d0c6fa938ba21d31888e40e,95,4146,0.0,0.0,0.9285714285714286,11
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,8482,dc78eb140f2b652b8384a57d7bc09f507129c8917548c9d8ee116c86316a5962,188,3137,0.0004623208506703652,0.0425531914893617,0.6585365853658537,11
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,11375,e55594272b542f727f68a3068a2287410b927de1dcda2d47c555429a4d5a1696,113,3244,0.0,0.0,0.35294117647058826,11
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,9160,052fe0a1862a640e11ca5402964e45cf555dfb9c4f190b80215ca64af469a819,62,752,0.0,0.06451612903225806,0.46153846153846156,10
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,8967,0ce812db76500ed9da26e4cbf565427a250d167ee2a0b0e3f04784190c5c09f8,132,1512,0.0,0.12121212121212122,0.14545454545454545,10
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,6169,0ee56b0978400c7d7ef1b21beb7bcdad14bb8ed4b5f8f1aebff20219dc15ec29,86,4007,0.0,0.0,0.9577464788732394,10
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,43394,2d9323509fead894dbbfe3168be414d083555ec1232e0a50b27b7f2d59e39e16,91,392,0.0,0.0,0.8253968253968254,10
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,8693,39128365f1d30b2b429dde4f0d300432a43f288092e4166b4151295c6233931c,83,654,0.0,0.024096385542168676,0.4423076923076923,10
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,8397,3afda4bf94eba4d7a91c2cf4d210e68b93dc44097d54a33a6d316098543be067,263,2534,0.0,0.022813688212927757,0.7023809523809523,10
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,36784,4c31af8d5db626e0a329ea2efc9520167bcb71a706065d842203434a4bd0dda6,114,2335,0.0,0.0,0.8910891089108911,10
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,27895,84d5a0a4b84a4b14572fbaea60ed7e59f735f48b5da021dd6975ce93d5569510,104,306,0.0,0.15384615384615385,0.13043478260869565,10
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,13332,896790fe874e0eb9aea776a6e2bfa3cede6a2e20504b50e76c4bf3959c753a67,135,2946,0.0,0.0,0.992,10
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,13459,ac0c9277df3bae67077d991a7ae473d9fac3119afeb5a5e60ada144c358526c2,339,2359,0.0,0.014749262536873156,0.8595317725752508,10
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,12726,b4de23be16ab5add11c7c73918c481de399d7617f07063677cd147f223919441,130,2544,0.0,0.14615384615384616,0.35,10
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,2024,c82de0c930ab76f5515c155bffd026d8c3452166bea4c678b672fd9f6398a435,48,243,0.0,0.0,0.8846153846153846,10
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,26278,d603d3222e11eb04ac8f8fc790e7eb1a3d3f151857061354f585ac3a0127010d,66,2423,0.0,0.030303030303030304,0.9811320754716981,10
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,39864,ee41c624f0128819dadf1f4e87cf945da3fc50f3b900ef26fad17d5542874b6f,155,3110,0.0,0.1032258064516129,0.6896551724137931,10
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,7222,f9743dd46ac4623cc89cd8ef6a45ce09a0b8ff5ef66cf5f9b71e6b657d53fb8b,100,646,0.0,0.06,0.7916666666666666,10
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,44324,fa680d309efdff331bad602215922d64c357489fd8e1c0a72e26d43c9859e5db,44,728,0.0,0.0,0.9411764705882353,10
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,3595,0763584aefc9989c176e9fb0403fcc140cbbb70117d94170f13c959e22c99a27,102,691,0.0,0.1568627450980392,0.5679012345679012,9
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5881,11126c9c47f281aa5684fc566c6101f2225422b81ba97d53e20cc10779bbf94c,72,321,0.0,0.027777777777777776,0.6,9
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,7117,2c0ebdb735ffb0f5ec5b85e124b7f6bc8ccd8ffef016f4cf3cf5069fc1c8a7cb,115,2685,0.0038236617183985606,0.0,0.819047619047619,9
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5855,65775cc1228107ac6390320244be8323b054f93b970d4b1655cc1a9f4261402d,57,354,0.0,0.0,0.5945945945945946,9
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,13588,668b5717900b4e8cc12164c39826fdec01a4d91a369aeccb6985b8831f7b460b,107,873,0.0,0.24299065420560748,0.6020408163265306,9
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,5854,6fb0f865627ec1a8a3a2894eb70cd549e9fec29dba52e36e97b257afb7ca66d9,151,2692,0.0,0.026490066225165563,0.7801418439716312,9
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,8729,7a8ef8f1b4ed9354a998a0e2b07efd8b349a4e02b20b7ab650d4d63f0b1abf50,105,2306,0.0,0.0380952380952381,0.6875,9
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,1473,7d45662e655823d3f6e18948fa6c5def3c0f9a7ad22cf0c506c74409226e15a2,79,2856,0.0,0.0,0.8857142857142857,9
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5219,84a263b753bd6a4e1c7255d5122ff98539efeda0b3764e1337a0ce3a7d3973d5,76,769,0.0,0.11842105263157894,0.5,9
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,47216,8a80c71938c257ee43553f5e7b60da9523f7a0a280f8bb6e0707febc3c8cd6d7,78,1184,0.0,0.02564102564102564,0.25,9
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,45475,98270aa54907b5e82b06c0f2345cd9ff65a592a853e75a35c9f2636349ea19bd,110,5390,0.0,0.0,0.7029702970297029,9
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,31091,9f0f3cd54c4d472686f04f41a8ddc5aee29cd2e9a4077bb8b021d2637a2f6450,134,1989,0.0,0.0,0.896,9
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,9460,b4c36572d66bc72cf11fc0c2ce2d2b10bb7822a9e97a1287f39d1141532c29e3,111,572,0.0,0.14414414414414414,0.4482758620689655,9
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,44855,b7c0c6ddce59d7f73beedd85faefb6f9f91f730cfe11876c519ffccd5fe0e8bb,169,2970,0.0,0.029585798816568046,0.86875,9
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,6469,bf140d79b23dc23d35d2fca4ccbd430c6339fff2bf37be382421c13a469e9aa8,90,668,0.0,0.0,0.676056338028169,9
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1754,c9d2e1a7186e9762ac731fcf9a05fbe6e3843f8bded5a25faf032531ffbe9441,130,2176,0.0,0.08461538461538462,0.8487394957983193,9
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,13919,d32883c2174061811d3c9be3290bfe7a0c13711d737a85a311cbe7011c3e4346,250,2802,0.0,0.0,1.0,9
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,7144,d8e2bd40a8f2687e5a04a885c619507a8d971790e787436c8fdcdc8403b0aea2,107,1565,0.0,0.0,0.6804123711340206,9
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,44611,dc927f43ea98ee54f4fda2b8def1deb2f4dc27d2b96759a28dc05747cacdf81f,78,941,0.0,0.05128205128205128,0.8363636363636363,9
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,39623,f043afabef04e5e41abb5faeaa8fde302b935d8426fcdb2633f974e34f222417,164,4826,0.0,0.0,0.8311688311688312,9
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,8859,01671d91a1284aebfe1de933d83d1cde5a1d43174e8680c9fdf67dba2b85ebfb,196,2294,0.0,0.15306122448979592,0.2620320855614973,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,23020,0e587b909853c591030aa265418001268762fe0905dcf978f7d8a21fc6a14f3b,37,487,0.0,0.21621621621621623,0.5357142857142857,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,46241,1077f815dffb22591c54e8eeba73650ffba1962c378e18a59558f9cdc2ba1eb1,146,1659,0.0,0.0,0.8248175182481752,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,37323,18f6ca3099c9cc0faf6cec26a69b012c149f2c6ed199be73981ed410d49b55e3,250,990,0.0,0.0,0.2987551867219917,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,17693,1ad890381247aeaec0f6b277cf8e71fa112224921034de47b59480173bead3b8,33,533,0.0,0.0,1.0,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,40200,22cf617c607492b8a73c2b47c2b228580cb3663aa738a45fa17fb2a21174434e,75,961,0.0,0.02666666666666667,0.8656716417910447,8
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,5224,25c9418bc8f2ad27f76dde4c6b095ccf1db1c8ee8460798294bdf45af2f98c2c,88,1288,0.0,0.09090909090909091,0.2375,8
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,8073,2db524b5ace4bd1b8d5ae1119589000ad0a21cdf34d55ff1212b681505844454,43,360,0.0,0.09302325581395349,0.5769230769230769,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,39032,2dfee139a169487f69b12545ff9e7ef976c0b2ac94d2ec2227353a3be9d38d42,84,1851,0.0,0.0,0.9605263157894737,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,36248,31a4aa3ae72d474c23a86b91ced861356af5b87d65c53c7fbd4a3b6eb9dfe586,133,845,0.0,0.022556390977443608,0.5,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,12186,31c2f364f01bda98763d60716f6563841de4cf09550a60bb66dfe835963822a2,99,2401,0.0,0.0,1.0,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,27566,3924445cdc00854cb3fdf3ef981b6da44d7f4ecd1985f88ff62b002c84eff2ff,126,1536,0.0,0.0,1.0,8
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,7207,431a074d88cffdbe6f283bd07ff83ef09df6a7904bcd131e66f47fc314e55e04,906,35263,0.0,0.013245033112582781,0.6623376623376623,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,45043,48096b13bb3af5e9f7ba8d7df5cd0967a7ef03f3568b28f08513e31208cca3de,65,1787,0.0,0.0,0.8070175438596491,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,8143,49e3eac9bf9f5bc16528494810fdd629f6c664b855c4ab76525ebd5b11767d6d,185,2962,0.0,0.08648648648648649,0.5119047619047619,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,10949,4c041a4054d28ee390c1c6ffa6f56cc2135143a365df11ae1c93806abffe9870,79,1179,0.0,0.10126582278481013,0.2112676056338028,8
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,1391,4da860bf9b7afd741a951fa9c06dd8447cee25b8f1df19054ba96c7f81531d4c,139,2661,0.0,0.0,0.8740157480314961,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,24331,527437943882081a3dad03020b2097fa1f8c0ad42533023b35f281a061223c43,153,1543,0.0,0.0,0.958041958041958,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,18578,5877bda34c1cd6eb994d0b176642a0142270407473dde1374b223bd982dedb7f,136,3674,0.0,0.04411764705882353,0.7107438016528925,8
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,4730,659f19f4ec91d31610f15f4c8b49691481e3cde1cb36c554c8bb89b0926e4203,68,534,0.0,0.22058823529411764,0.43103448275862066,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,27087,66630f360db671744b9a55afaa2bbf87f06a859d3b89b11e4873cfdcf2e3d34f,164,2496,0.0,0.0,0.6709677419354839,8
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,6324,8d461422a84d6b663f5870ba659afb8b0be8cba0f611f75c9ecf455aaaa3b742,113,244,0.0,0.035398230088495575,0.5443037974683544,8
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,9079,a06a066d05ef2c590bc789a3bbc06d3a0fce740310c87146cbd21f854fa2cfb3,31,203,0.0,0.0,0.95,8
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,3507,a73be3e11813d026c4005e0092f127b71b967118d15cd94570c07a4ba60de0fe,100,1986,0.0,0.1,0.1744186046511628,8
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,1645,a8d7ca0b379aadac5ef742bf90e7b4d742d31672d140a42d45bff0002c06da47,75,528,0.0,0.10666666666666667,0.22413793103448276,8
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,11792,ad3149d90e50c7ce596d49e8a122ee23b282efba278e1e14610e1f1eff49141f,96,1803,0.0,0.041666666666666664,0.9655172413793104,8
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,3959,b522fb8f5867533362570465bcfb88683f93cfb0c25e0c3527a5562b84b5e95a,216,2268,0.0,0.018518518518518517,0.84,8
+Check for intentional rest,Eight or more consecutive bars without attacks,pdmx,746,ba96fa5c91626f343e0d3dae5ad0acfcb78f50d222dc8e2a05024c8cb553b5c7,75,1053,0.0,0.09333333333333334,0.3050847457627119,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,29813,baa1223cb14a75f237b258974ef02c473b09457fa11099d3b87cf9810fe0131f,25,492,0.0,0.28,0.5294117647058824,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,51496,c03e672213b034ff709f7bc722e8f504ab7d685d3ff2d74b91a95c99eee409e4,227,6045,0.0,0.11894273127753303,0.6912442396313364,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,40427,c51074573f5df8e22097100699403fc06deaf812fd852d301d44f4b84c867a06,46,1050,0.0,0.0,1.0,8
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,14676,d1260fe9974a04e831f19409210717d9501807fdbd58cf998a07bfeed239e20b,112,3649,0.0,0.0,0.970873786407767,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,26265,ecfaee8408af8535fe0a4f8586f191ead1cf1f124971958d28ed28dec6dd60b1,155,660,0.0,0.01935483870967742,0.5950413223140496,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,49712,f01c8e3d747563c99d30f070bce64aa0b91506de7f768dc8f464e65c71986b34,110,4526,0.0,0.07272727272727272,0.826530612244898,8
+Check for intentional rest,Eight or more consecutive bars without attacks,clean,1663,f09f7bc769724f21c49d223edbc4c541ed876ac2fce56256a35acce4a3c415a1,906,35269,0.0,0.013245033112582781,0.6623376623376623,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,1150,f8a208d8bffee938119b617c78685c63032949cfbb647e9a91baf9d141ca5b66,78,4201,0.0,0.0,1.0,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,51635,facee529ef1a72edfb962d3809f6aa2390b1ea5514f49689d3b9873662ee2af5,65,2991,0.0,0.0,1.0,8
+Check for intentional rest,Eight or more consecutive bars without attacks,lmd-full,51857,fe8bf5aa48eeafc63461f6b64308f960c7e92e8bb64c0096b96edb3d874c62aa,162,1973,0.0,0.012345679012345678,0.8831168831168831,8

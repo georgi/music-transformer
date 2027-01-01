@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakh MIDI · Training loss</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;margin:5vh auto;padding:0 4vw;background:#fafaf7;color:#182a33;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}header,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.05em;margin:.2em 0}small,footer,output{color:#51616a}a{color:#17665b}nav{margin:18px 0}button{font:inherit;border:1px solid #c9d5d3;border-radius:6px;cursor:pointer;background:white;padding:7px 12px;color:inherit}button[aria-pressed=true]{background:#183c46;color:white}.legend{justify-content:flex-start;gap:18px;font-size:13px}svg{width:100%;margin-top:8px;touch-action:pan-y}text{fill:#52656c;font:14px system-ui}output{display:block;min-height:3em;font-size:14px}footer{margin-top:20px;border-top:1px solid #ced8d6;padding:14px 0;font-size:13px}#summary{font-size:17px;font-weight:550}
+</style>
+<header><small>LAKH MIDI &nbsp; / &nbsp; PRETRAINING</small><a href="loss.csv" download>Download CSV ↓</a></header>
+<h1>Training and validation loss</h1>
+<nav><div id="runs"></div><label><input id="zoom" type="checkbox"> Last 2,500 steps</label></nav>
+<p id="summary"></p>
+<div class="legend"><span style="color:#597e97">━ Train</span><span style="color:#005974">━ 10-point mean</span><span style="color:#aa530e">● Quick validation</span><span style="color:#73329b">◆ Full validation</span></div>
+<svg viewBox="0 0 960 420" role="img" aria-label="Loss by optimizer step"></svg>
+<output></output>
+<footer>Saved __TIME__. Reload to see new steps. Loss is cross-entropy in nats per target token. The blue mean covers the last ten logged updates. Quick validation uses up to 256 fixed chunks. Full validation uses the entire validation split. Context length changes chunk boundaries, so the two runs are separate.</footer>
+<script>
+const data=__ROWS__, q=s=>document.querySelector(s), svg=q('svg'),fmt=n=>n.toLocaleString('en-US');
+let context=data[0].context;
+const colors={train_loss:'#afc8d6',train_mean_10:'#005974',quick_validation_loss:'#ba5806',full_validation_loss:'#73329b'};
+if(data.some(row=>Number.isFinite(row.motif_loss))){
+ colors.objective='#006f58';
+ q('.legend').insertAdjacentHTML('beforeend','<span style="color:#006f58">━ Combined objective</span>');
+ q('footer').append(' The green line adds the weighted motif-onset loss per eligible bar. Validation and checkpoint selection use note loss alone. Raw bar losses are in the CSV.');
+}
+if(data.some(row=>Number.isFinite(row.forecast_loss))){
+ colors.objective='#006f58';
+ q('.legend').insertAdjacentHTML('beforeend','<span style="color:#006f58">━ Train + forecast</span>');
+ q('footer').append(' The green line includes the weighted cost of predicting four bars of music at different distances. Hover for its contribution. Validation measures the score alone.');
+}
+function draw(){
+ const all=data.filter(r=>r.context===context),last=all.at(-1),end=last.step,start=q('#zoom').checked?Math.max(0,end-2500):0;
+ const rows=all.filter(r=>r.step>=start),values=rows.flatMap(r=>Object.keys(colors).map(k=>r[k]).filter(Number.isFinite));
+ const lo=Math.max(0,Math.min(...values)-.08),hi=Math.max(...values)+.08;
+ const x=n=>62+870*(n-start)/(end-start),y=n=>366-340*(n-lo)/(hi-lo);
+ const best=Math.min(...all.map(r=>r.full_validation_loss??Infinity));
+ q('#summary').textContent='Step '+fmt(end)+'   ·   Training loss '+last.train_loss?.toFixed(4)+(isFinite(best)?'   ·   Best full validation '+best.toFixed(4):'   ·   Full validation pending');
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.value===context));
+ let g='';
+ for(let i=0;i<=5;i++){
+  const n=lo+(hi-lo)*i/5,step=start+Math.round((end-start)*i/5);
+  g+='<path stroke="#d7ddde" d="M62 '+y(n)+'H932"/><text x="52" y="'+(y(n)+5)+'" text-anchor="end">'+n.toFixed(2)+'</text><text x="'+x(step)+'" y="391" text-anchor="middle">'+fmt(step)+'</text>';
+ }
+ for(const [k,c] of Object.entries(colors)){
+   const pts=rows.filter(r=>r[k]!=null);
+   g+='<polyline fill="none" stroke="'+c+'" stroke-width="'+(k==='train_mean_10'?2.8:1.3)+'" points="'+pts.map(r=>x(r.step)+','+y(r[k])).join(' ')+'"/>';
+   if(k.includes('validation'))for(const r of pts)g+='<rect x="-4" y="-4" width="8" height="8" rx="'+(k.startsWith('full')?0:4)+'" fill="'+c+'" transform="translate('+x(r.step)+' '+y(r[k])+') rotate(45)"/>';
+ }
+ svg.innerHTML=g+'<text x="495" y="417" text-anchor="middle">Optimizer step</text><path id="cursor" stroke="#435861" stroke-dasharray="3 4"/>';
+ function show(r){q('#cursor').setAttribute('d','M'+x(r.step)+' 25V366');q('output').textContent='Step '+fmt(r.step)+'   ·   '+[...Object.keys(colors),'forecast_loss'].filter(k=>r[k]!=null).map(k=>k.replaceAll('_',' ')+' '+r[k].toFixed(4)).join('   ·   ')+(r.test_loss!=null?'   ·   Test '+r.test_loss.toFixed(4):'');}
+ svg.onpointermove=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());show(rows.reduce((a,b)=>Math.abs(x(b.step)-p.x)<Math.abs(x(a.step)-p.x)?b:a))};show(last)
+}
+for(const c of new Set(data.map(r=>r.context))){const b=document.createElement('button');b.value=c;b.textContent=fmt(c)+' tokens';b.onclick=()=>{context=c;draw()};q('#runs').append(b,' ')}
+q('#zoom').onchange=draw;draw();
+</script></html>
